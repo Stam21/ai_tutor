@@ -190,6 +190,8 @@ describe('API contract', () => {
     expect((await call('PUT', `/practice/notes/${pubId}`, { ...sc, json: { body: 'hi' } })).status).toBe(200);
     expect((await call('GET', `/practice/notes/${pubId}`, sc)).body).toMatchObject({ body: 'hi' });
     expect((await call('GET', '/practice/mistakes', sc)).body).toEqual({ exerciseIds: [] });
+    expect((await hit('GET', '/practice/reviews/due', '/practice/reviews/due')).status).toBe(401);
+    expect((await call('GET', '/practice/reviews/due', sc)).body).toEqual({ reviews: [] });
     expect((await call('DELETE', `/practice/bookmarks/${pubId}`, sc)).status).toBe(204);
     outs.push(bad.text, ck.text);
     for (const t of outs) for (const sct of SECRETS) expect(t).not.toContain(sct);

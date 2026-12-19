@@ -8,6 +8,7 @@ import { AUTH } from '../identity/auth.token';
 import { getPublished, getPublishedAnswers } from '../content/public';
 import { checkAnswers, checkInput } from './check';
 import { addBookmark, bookmarkInput, exerciseIdParam, getNote, listBookmarks, mistakes, noteInput, putNote, removeBookmark } from './library';
+import { dueReviews } from './reviews';
 import { attemptInput, recordAttempt, revealFor, revealInput, startSession } from './practice';
 
 @Controller('practice')
@@ -112,6 +113,11 @@ export class PracticeController {
     const { body } = this.parse(noteInput, raw);
     await putNote(this.db, userId, await this.published(id), body);
     return { body };
+  }
+
+  @Get('reviews/due')
+  async reviewsDue(@HeadersParam() headers: Record<string, string>) {
+    return { reviews: await dueReviews(this.db, await this.userId(headers), new Date()) };
   }
 
   @Get('mistakes')
