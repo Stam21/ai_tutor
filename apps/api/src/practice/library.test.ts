@@ -13,7 +13,7 @@ describe('bookmarks, notes, mistakes', () => {
   let versionId = 0;
   let n = 0;
   const attempt = (correct: boolean) =>
-    ctl.attempt({ idempotencyKey: `k${n++}`, exerciseVersionId: versionId, answer: { type: 'numeric', value: 1 }, timeSpentMs: 1, correct }, {});
+    ctl.attempt({ idempotencyKey: `k${n++}`, exerciseVersionId: versionId, answer: { type: 'true_false', value: correct ? 'Σωστό' : 'Λάθος' }, timeSpentMs: 1 }, {});
   beforeAll(async () => {
     db = await createDb({ url: '', pgliteDir: 'memory://' });
     ctl = new PracticeController(db, { api: { getSession: async () => (user ? { user: { id: user } } : null) } } as never);

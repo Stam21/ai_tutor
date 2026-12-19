@@ -1,8 +1,10 @@
 import { and, count, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import type { AnswerPayload } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
 import { parseAnswerPayload } from '../content/answer-payload';
 import { getSolutionSteps, getVersionSpec } from '../content/public';
+import { checkAnswers } from './check';
 import { attempt, reveal, session } from './schema';
 
 const int = z.number().int().min(0).max(1e9);
@@ -11,7 +13,7 @@ export const attemptInput = z.object({
   exerciseVersionId: z.number().int().positive(),
   sessionId: z.number().int().positive().optional(),
   answer: z.unknown(), // checked against the answer-type union by parseAnswerPayload
-  correct: z.boolean().optional(),
+  correct: z.boolean().optional(), // ignored: correctness is graded server-side
   timeSpentMs: int,
   hintsUsed: int.default(0),
   stepsRevealed: int.default(0),
@@ -23,6 +25,23 @@ export async function startSession(db: Db, userId: string) {
   return s;
 }
 
+const selfScore = { 'Σωστό': true, 'Λάθος': false, 'Μερικώς': null } as const;
+
+/** Server-side correctness; null = ungraded (grader timeout/error, partial self-assessment, or not gradable). */
+// shortcut: attempts carry one answer, so only single-sub-question exercises are graded; multi-part ones stay null until attempts carry per-part answers.
+async function gradeAttempt(db: Db, input: z.infer<typeof attemptInput>, answer: AnswerPayload): Promise<{ correct: boolean | null; freeText: boolean }> {
+  const none = { correct: null, freeText: false };
+  const specs = await getVersionSpec(db, input.exerciseVersionId);
+  const keys = Object.keys(specs ?? {});
+  if (!specs || keys.length !== 1) return none;
+  if (specs[keys[0]].kind === 'free_text') return { correct: input.selfAssessment ? selfScore[input.selfAssessment] : null, freeText: true };
+  try {
+    return { correct: (await checkAnswers(specs, { [keys[0]]: answer }))?.[keys[0]] ?? null, freeText: false };
+  } catch {
+    return none; // grader timeout/unavailable/invalid expression: never store false
+  }
+}
+
 /** Throws zod/Bad Request errors via callers; returns the stored attempt id (existing one on a retry). */
 export async function recordAttempt(db: Db, userId: string, input: z.infer<typeof attemptInput>) {
   const answer = parseAnswerPayload(input.answer);
@@ -30,12 +49,13 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
     const [s] = await db.select().from(session).where(and(eq(session.id, input.sessionId), eq(session.userId, userId)));
     if (!s) return null;
   }
-  const { answer: _a, ...rest } = input;
+  const { correct, freeText } = await gradeAttempt(db, input, answer);
+  const { answer: _a, correct: _c, ...rest } = input;
   const [row] = await db
     .insert(attempt)
-    .values({ ...rest, answer, userId })
-    // Retry with the same key only updates the self-assessment (conflict target includes userId, so only the caller's own row).
-    .onConflictDoUpdate({ target: [attempt.userId, attempt.idempotencyKey], set: { selfAssessment: sql`excluded.self_assessment` }, setWhere: sql`excluded.self_assessment is not null` })
+    .values({ ...rest, answer, correct, userId })
+    // Retry with the same key only updates the self-assessment, and free_text correctness derived from it (same version only; conflict target includes userId, so only the caller's own row).
+    .onConflictDoUpdate({ target: [attempt.userId, attempt.idempotencyKey], set: { selfAssessment: sql`excluded.self_assessment`, ...(freeText && { correct: sql`excluded.correct` }) }, setWhere: sql`excluded.self_assessment is not null and ${attempt.exerciseVersionId} = excluded.exercise_version_id` })
     .returning({ id: attempt.id });
   if (row) return row.id;
   const [existing] = await db

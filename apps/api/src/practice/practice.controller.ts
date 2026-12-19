@@ -27,7 +27,6 @@ export class PracticeController {
     return { id: (await startSession(this.db, await this.userId(headers))).id };
   }
 
-  // shortcut: `correct` is client-reported until server-side grading is wired into attempts; upgrade when attempts must be trusted (scoring/mastery).
   @Post('attempts')
   async attempt(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     const userId = await this.userId(headers);

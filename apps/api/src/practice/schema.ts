@@ -21,7 +21,7 @@ export const attempt = practice.table(
     exerciseVersionId: integer('exercise_version_id').notNull(),
     idempotencyKey: text('idempotency_key').notNull(),
     answer: jsonb('answer').notNull(),
-    correct: boolean('correct'), // client-reported until server-side grading exists
+    correct: boolean('correct'), // graded server-side in recordAttempt; null = ungraded
     timeSpentMs: integer('time_spent_ms').notNull(),
     hintsUsed: integer('hints_used').notNull().default(0),
     stepsRevealed: integer('steps_revealed').notNull().default(0),
