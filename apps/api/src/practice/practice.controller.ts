@@ -1,0 +1,119 @@
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, Body, Controller, Delete, Get, HttpCode, Param, Put, Headers as HeadersParam, Inject, Post, UnauthorizedException } from '@nestjs/common';
+import { z } from 'zod';
+import { DB } from '../db.module';
+import type { Db } from '../db';
+import type { Auth } from '../identity/auth';
+import { AUTH } from '../identity/auth.token';
+import { getPublished, getPublishedAnswers } from '../content/public';
+import { checkAnswers, checkInput } from './check';
+import { addBookmark, bookmarkInput, exerciseIdParam, getNote, listBookmarks, mistakes, noteInput, putNote, removeBookmark } from './library';
+import { attemptInput, recordAttempt, revealFor, revealInput, startSession } from './practice';
+
+@Controller('practice')
+export class PracticeController {
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(AUTH) private readonly auth: Auth,
+  ) {}
+
+  private async userId(headers: Record<string, string>) {
+    const session = await this.auth.api.getSession({ headers: new Headers(headers) });
+    if (!session) throw new UnauthorizedException();
+    return session.user.id;
+  }
+
+  @Post('sessions')
+  async start(@HeadersParam() headers: Record<string, string>) {
+    return { id: (await startSession(this.db, await this.userId(headers))).id };
+  }
+
+  // shortcut: `correct` is client-reported until server-side grading is wired into attempts; upgrade when attempts must be trusted (scoring/mastery).
+  @Post('attempts')
+  async attempt(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    const userId = await this.userId(headers);
+    const p = attemptInput.safeParse(raw);
+    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    const id = await recordAttempt(this.db, userId, p.data);
+    if (id === null) throw new BadRequestException('Unknown session');
+    return { id };
+  }
+
+  @Post('check')
+  @HttpCode(200)
+  async check(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    await this.userId(headers);
+    const p = checkInput.safeParse(raw);
+    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    const specs = await getPublishedAnswers(this.db, p.data.exerciseId);
+    if (!specs) throw new NotFoundException();
+    const results = await checkAnswers(specs, p.data.answers);
+    if (!results) throw new BadRequestException('Unknown sub-question');
+    return { results };
+  }
+
+  @Post('reveal')
+  @HttpCode(200)
+  async reveal(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    const userId = await this.userId(headers);
+    // Any extra key (e.g. a step index) is an attempt to choose a step: refuse.
+    if (raw && typeof raw === 'object' && Object.keys(raw).some((k) => k !== 'attemptId' && k !== 'level')) throw new ConflictException('Steps are revealed in order only');
+    const p = revealInput.safeParse(raw);
+    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    const r = await revealFor(this.db, userId, p.data);
+    if (r.status === 200) return r.body;
+    throw new (r.status === 403 ? ForbiddenException : r.status === 404 ? NotFoundException : ConflictException)(r.message);
+  }
+
+  private parse<T>(schema: z.ZodType<T>, raw: unknown) {
+    const p = schema.safeParse(raw);
+    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    return p.data;
+  }
+
+  private async published(raw: unknown) {
+    const id = this.parse(exerciseIdParam, raw);
+    if (!(await getPublished(this.db, id))) throw new NotFoundException();
+    return id;
+  }
+
+  @Post('bookmarks')
+  @HttpCode(204)
+  async addBookmark(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    const userId = await this.userId(headers);
+    await addBookmark(this.db, userId, await this.published(this.parse(bookmarkInput, raw).exerciseId));
+  }
+
+  @Delete('bookmarks/:exerciseId')
+  @HttpCode(204)
+  async removeBookmark(@Param('exerciseId') id: string, @HeadersParam() headers: Record<string, string>) {
+    const userId = await this.userId(headers);
+    await removeBookmark(this.db, userId, this.parse(exerciseIdParam, id));
+  }
+
+  @Get('bookmarks')
+  async bookmarks(@HeadersParam() headers: Record<string, string>) {
+    return { exerciseIds: await listBookmarks(this.db, await this.userId(headers)) };
+  }
+
+  // Notes are keyed by (caller's user id, exercise): another user's note is never addressable.
+  @Get('notes/:exerciseId')
+  async getNote(@Param('exerciseId') id: string, @HeadersParam() headers: Record<string, string>) {
+    const userId = await this.userId(headers);
+    const n = await getNote(this.db, userId, this.parse(exerciseIdParam, id));
+    if (!n) throw new NotFoundException();
+    return n;
+  }
+
+  @Put('notes/:exerciseId')
+  async putNote(@Param('exerciseId') id: string, @Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    const userId = await this.userId(headers);
+    const { body } = this.parse(noteInput, raw);
+    await putNote(this.db, userId, await this.published(id), body);
+    return { body };
+  }
+
+  @Get('mistakes')
+  async mistakes(@HeadersParam() headers: Record<string, string>) {
+    return { exerciseIds: await mistakes(this.db, await this.userId(headers)) };
+  }
+}

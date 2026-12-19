@@ -1,0 +1,152 @@
+import { eq } from 'drizzle-orm';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { createDb, type Db } from '../db';
+import { seedCurriculum } from '../curriculum/seed';
+import { createAuth, type Auth } from './auth';
+import { confirmConsent } from './consent';
+import { ageOn, completeProfile, validateProfile } from './profile';
+import { user } from './schema';
+
+const yearsAgo = (y: number, extraDays = 0) => {
+  const d = new Date();
+  d.setUTCFullYear(d.getUTCFullYear() - y);
+  d.setUTCDate(d.getUTCDate() + extraDays);
+  return d.toISOString().slice(0, 10);
+};
+
+describe('ageOn', () => {
+  it('counts a birthday only once it has happened', () => {
+    const today = new Date('2026-12-06T10:00:00Z');
+    expect(ageOn(new Date('2011-12-06'), today)).toBe(15);
+    expect(ageOn(new Date('2011-12-07'), today)).toBe(14);
+  });
+});
+
+describe('validateProfile', () => {
+  let cdb: Db;
+  beforeAll(async () => {
+    cdb = await createDb({ url: '', pgliteDir: 'memory://' });
+    await seedCurriculum(cdb);
+  });
+  const base = {
+    email: 'kid@example.com',
+    schoolType: 'GEL',
+    schoolClass: 'C',
+    orientationGroup: 'sciences',
+  };
+  it('rejects a group that does not exist in that class', async () => {
+    const v = async (x: object) => (await validateProfile(cdb, { ...base, ...x })).ok;
+    expect(await v({ birthDate: yearsAgo(17), schoolClass: 'B', orientationGroup: 'health' })).toBe(
+      false,
+    );
+    expect(
+      await v({ birthDate: yearsAgo(15), schoolClass: 'A', orientationGroup: 'sciences' }),
+    ).toBe(false);
+    expect(await v({ birthDate: yearsAgo(17), orientationGroup: null })).toBe(false);
+    expect(await v({ birthDate: yearsAgo(17) })).toBe(true);
+  });
+  it('requires a parent email (not their own) under 15', async () => {
+    const young = { ...base, schoolClass: 'A', orientationGroup: null, birthDate: yearsAgo(15, 1) };
+    expect((await validateProfile(cdb, young)).ok).toBe(false);
+    expect((await validateProfile(cdb, { ...young, parentEmail: 'KID@example.com' })).ok).toBe(
+      false,
+    );
+    const ok = await validateProfile(cdb, { ...young, parentEmail: 'parent@example.com' });
+    expect(ok.ok && ok.profile.consentStatus).toBe('pending');
+  });
+});
+
+describe('sign-up and parent consent (embedded Postgres)', () => {
+  let db: Db;
+  let auth: Auth;
+  const sent: string[] = [];
+
+  beforeAll(async () => {
+    db = await createDb({ url: '', pgliteDir: 'memory://' });
+    await seedCurriculum(db);
+    auth = createAuth(db, async (_to, _subject, text) => void sent.push(text));
+  });
+
+  const signUp = (email: string, birthDate: string, extra: Record<string, unknown> = {}) =>
+    auth.api.signUpEmail({
+      body: {
+        name: 'Μαρία',
+        email,
+        password: 'kodikos123',
+        birthDate,
+        schoolType: 'GEL',
+        schoolClass: 'A',
+        ...extra,
+      } as never,
+    });
+
+  it('16-year-old needs no consent and no email is sent', async () => {
+    const res = await signUp('a@example.com', yearsAgo(16));
+    const [row] = await db.select().from(user).where(eq(user.id, res.user.id));
+    expect(row.consentStatus).toBe('not_required');
+    expect(sent).toHaveLength(0);
+  });
+
+  it('client cannot set role or consentStatus itself', async () => {
+    const res = await signUp('b@example.com', yearsAgo(16), {
+      role: 'admin',
+      consentStatus: 'granted',
+    });
+    const [row] = await db.select().from(user).where(eq(user.id, res.user.id));
+    expect(row.role).toBe('student');
+  });
+
+  it('14-year-old is pending until the parent confirms once', async () => {
+    const res = await signUp('c@example.com', yearsAgo(14), { parentEmail: 'mama@example.com' });
+    const token = /token=([\w-]+)/.exec(sent.at(-1) ?? '')?.[1];
+    expect(token).toBeTruthy();
+
+    expect(await confirmConsent(db, 'wrong-token-wrong-token')).toBe(false);
+    expect(await confirmConsent(db, token!)).toBe(true);
+    expect(await confirmConsent(db, token!)).toBe(false);
+
+    const [row] = await db.select().from(user).where(eq(user.id, res.user.id));
+    expect(row.consentStatus).toBe('granted');
+  });
+
+  it('under-15 without parent email is rejected', async () => {
+    await expect(signUp('d@example.com', yearsAgo(14))).rejects.toThrow();
+  });
+
+  describe('OAuth profile completion', () => {
+    const oauthUser = async (id: string) => {
+      await db.insert(user).values({
+        id,
+        name: 'Νίκος',
+        email: `${id}@example.com`,
+        consentStatus: 'needs_profile',
+      });
+    };
+    const profile = { schoolType: 'GEL', schoolClass: 'A' };
+
+    it('16-year-old is completed without consent', async () => {
+      await oauthUser('o16');
+      const before = sent.length;
+      const res = await completeProfile(db, async () => {}, 'o16', {
+        ...profile,
+        birthDate: yearsAgo(16),
+      });
+      expect(res).toEqual({ ok: true, consentStatus: 'not_required' });
+      expect(sent).toHaveLength(before);
+    });
+
+    it('14-year-old needs a parent email, then goes pending and mails the parent', async () => {
+      await oauthUser('o14');
+      const body = { ...profile, birthDate: yearsAgo(14) };
+      const mail: string[] = [];
+      const send = async (_t: string, _s: string, text: string) => void mail.push(text);
+      expect((await completeProfile(db, send, 'o14', body)).ok).toBe(false);
+      const res = await completeProfile(db, send, 'o14', { ...body, parentEmail: 'p@example.com' });
+      expect(res).toEqual({ ok: true, consentStatus: 'pending' });
+      expect(mail).toHaveLength(1);
+      expect(
+        (await completeProfile(db, send, 'o14', { ...body, parentEmail: 'p@example.com' })).ok,
+      ).toBe(false);
+    });
+  });
+});

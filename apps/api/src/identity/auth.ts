@@ -1,0 +1,76 @@
+import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
+import type { Db } from '../db';
+import { sendConsentRequest, WEB_URL } from './consent';
+import { consoleEmail, type SendEmail } from './email';
+import { validateProfile } from './profile';
+import * as schema from './schema';
+
+export function createAuth(db: Db, sendEmail: SendEmail = consoleEmail) {
+  const webUrl = WEB_URL();
+  return betterAuth({
+    baseURL: webUrl, // the web app proxies /api/* to us, so cookies live on the web origin
+    secret: process.env.BETTER_AUTH_SECRET,
+    trustedOrigins: [webUrl],
+    // shortcut: sessions live in Postgres; add Redis `state` as Better Auth secondaryStorage once Redis is provisioned.
+    database: drizzleAdapter(db, { provider: 'pg', schema }),
+    emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    // Providers stay off unless their credentials are in the environment.
+    socialProviders: {
+      ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+        ? {
+            google: {
+              clientId: process.env.GOOGLE_CLIENT_ID,
+              clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            },
+          }
+        : {}),
+      ...(process.env.APPLE_CLIENT_ID && process.env.APPLE_CLIENT_SECRET
+        ? {
+            apple: {
+              clientId: process.env.APPLE_CLIENT_ID,
+              clientSecret: process.env.APPLE_CLIENT_SECRET,
+            },
+          }
+        : {}),
+    },
+    user: {
+      additionalFields: {
+        birthDate: { type: 'date', required: false },
+        parentEmail: { type: 'string', required: false },
+        schoolType: { type: 'string', required: false },
+        schoolClass: { type: 'string', required: false },
+        orientationGroup: { type: 'string', required: false },
+        role: { type: 'string', input: false, defaultValue: 'student' },
+        consentStatus: { type: 'string', input: false, defaultValue: 'not_required' },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (u, ctx) => {
+            // OAuth sign-ins arrive without a birth date; the profile is completed later.
+            if (ctx?.path?.startsWith('/callback/')) {
+              return { data: { ...u, consentStatus: 'needs_profile' } };
+            }
+            const result = await validateProfile(db, u);
+            if (!result.ok) throw new APIError('BAD_REQUEST', { message: result.error });
+            return { data: { ...u, ...result.profile } };
+          },
+          after: async (u) => {
+            const { consentStatus, parentEmail } = u as {
+              consentStatus?: string;
+              parentEmail?: string | null;
+            };
+            if (consentStatus === 'pending' && parentEmail) {
+              await sendConsentRequest(db, sendEmail, { ...u, parentEmail });
+            }
+          },
+        },
+      },
+    },
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;

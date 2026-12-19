@@ -1,0 +1,58 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { el } from '@ai-tutor/i18n';
+import { authClient } from '@/lib/auth-client';
+
+// Desktop account popover (hidden below 768px, where the tab bar sheet takes over).
+export function AccountMenu({ name, canCms }: { name: string; canCms: boolean }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const first = name.trim().split(/\s+/)[0] ?? '';
+
+  async function signOut() {
+    setFailed(false);
+    try {
+      const r = await authClient.signOut();
+      if (r?.error) throw new Error();
+      setOpen(false);
+      router.push('/');
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <div
+      className="account"
+      onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+    >
+      <button type="button" className="account-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="avatar" aria-hidden="true">{first.charAt(0).toUpperCase()}</span>
+        <span>{first}</span>
+      </button>
+      {open && (
+        <ul className="popover">
+          <li>
+            <Link href="/pinakas" onClick={() => setOpen(false)}>{el.nav.dashboard}</Link>
+          </li>
+          {canCms && (
+            <li>
+              <Link href="/cms" onClick={() => setOpen(false)}>{el.nav.cms}</Link>
+            </li>
+          )}
+          <li>
+            <button type="button" onClick={signOut}>{el.nav.signOut}</button>
+          </li>
+          {failed && (
+            <li role="alert" className="error">{el.form.genericError}</li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}

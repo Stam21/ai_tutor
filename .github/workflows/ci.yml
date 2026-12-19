@@ -1,0 +1,32 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  e2e-answer-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      # The math tests need the grader (the API defaults to 127.0.0.1:8099); the playwright config starts the API and web.
+      - run: pip install -r requirements.txt
+        working-directory: apps/math-grader
+      - run: nohup python -m uvicorn service:app --port 8099 &
+        working-directory: apps/math-grader
+      - run: npm run test:e2e -w web -- answer-types

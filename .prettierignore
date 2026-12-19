@@ -1,0 +1,9 @@
+dist
+.next
+.turbo
+.pglite
+node_modules
+drizzle
+package-lock.json
+sprints
+.claude

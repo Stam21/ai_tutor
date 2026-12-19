@@ -1,0 +1,46 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { and, eq, gt } from 'drizzle-orm';
+import type { Db } from '../db';
+import type { SendEmail } from './email';
+import { consentToken, user } from './schema';
+
+const TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const hash = (token: string) => createHash('sha256').update(token).digest('hex');
+
+export async function createConsentToken(db: Db, userId: string): Promise<string> {
+  const token = randomBytes(32).toString('base64url');
+  await db
+    .insert(consentToken)
+    .values({ tokenHash: hash(token), userId, expiresAt: new Date(Date.now() + TTL_MS) });
+  return token;
+}
+
+/** Single use: the token row is deleted in the same statement that checks it. */
+export async function confirmConsent(db: Db, token: string): Promise<boolean> {
+  const [row] = await db
+    .delete(consentToken)
+    .where(and(eq(consentToken.tokenHash, hash(token)), gt(consentToken.expiresAt, new Date())))
+    .returning();
+  if (!row) return false;
+  await db
+    .update(user)
+    .set({ consentStatus: 'granted', updatedAt: new Date() })
+    .where(eq(user.id, row.userId));
+  return true;
+}
+
+export const WEB_URL = () => process.env.WEB_URL ?? 'http://localhost:3000';
+
+export async function sendConsentRequest(
+  db: Db,
+  sendEmail: SendEmail,
+  u: { id: string; name: string; parentEmail: string },
+) {
+  const token = await createConsentToken(db, u.id);
+  await sendEmail(
+    u.parentEmail,
+    'Συγκατάθεση γονέα για λογαριασμό μαθητή',
+    `Το παιδί σας (${u.name}) δημιούργησε λογαριασμό. Επειδή είναι κάτω των 15, χρειάζεται η συγκατάθεσή σας:\n` +
+      `${WEB_URL()}/goneis/epivevaiosi?token=${token}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες.`,
+  );
+}

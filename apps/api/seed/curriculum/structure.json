@@ -1,0 +1,43 @@
+{
+  "schoolTypes": [
+    { "id": "GEL", "name": "ΓΕΛ" },
+    { "id": "EPAL", "name": "ΕΠΑΛ" }
+  ],
+  "classes": [
+    { "schoolType": "GEL", "code": "A", "name": "Α' Λυκείου" },
+    { "schoolType": "GEL", "code": "B", "name": "Β' Λυκείου" },
+    { "schoolType": "GEL", "code": "C", "name": "Γ' Λυκείου" },
+    { "schoolType": "EPAL", "code": "A", "name": "Α' ΕΠΑΛ" },
+    { "schoolType": "EPAL", "code": "B", "name": "Β' ΕΠΑΛ" },
+    { "schoolType": "EPAL", "code": "C", "name": "Γ' ΕΠΑΛ" }
+  ],
+  "groups": [
+    { "schoolType": "GEL", "class": "B", "slug": "humanities", "name": "Ανθρωπιστικές Σπουδές" },
+    { "schoolType": "GEL", "class": "B", "slug": "sciences", "name": "Θετικές Σπουδές" },
+    { "schoolType": "GEL", "class": "C", "slug": "humanities", "name": "Ανθρωπιστικών Σπουδών" },
+    { "schoolType": "GEL", "class": "C", "slug": "sciences", "name": "Θετικών Σπουδών" },
+    { "schoolType": "GEL", "class": "C", "slug": "health", "name": "Σπουδών Υγείας" },
+    {
+      "schoolType": "GEL",
+      "class": "C",
+      "slug": "economics",
+      "name": "Οικονομίας και Πληροφορικής"
+    }
+  ],
+  "subjects": [
+    {
+      "slug": "ngl",
+      "name": "Νεοελληνική Γλώσσα και Λογοτεχνία",
+      "groups": ["humanities", "sciences", "health", "economics"]
+    },
+    { "slug": "math", "name": "Μαθηματικά", "groups": ["sciences", "economics"] },
+    { "slug": "physics", "name": "Φυσική", "groups": ["sciences", "health"] },
+    { "slug": "chemistry", "name": "Χημεία", "groups": ["sciences", "health"] },
+    { "slug": "biology", "name": "Βιολογία", "groups": ["health"] },
+    { "slug": "ancient-greek", "name": "Αρχαία Ελληνικά", "groups": ["humanities"] },
+    { "slug": "history", "name": "Ιστορία", "groups": ["humanities"] },
+    { "slug": "latin", "name": "Λατινικά", "groups": ["humanities"] },
+    { "slug": "economics", "name": "Οικονομία (ΑΟΘ)", "groups": ["economics"] },
+    { "slug": "informatics", "name": "Πληροφορική", "groups": ["economics"] }
+  ]
+}

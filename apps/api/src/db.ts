@@ -1,0 +1,35 @@
+import path from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { sql } from 'drizzle-orm';
+import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
+import { migrate as migratePg } from 'drizzle-orm/node-postgres/migrator';
+import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
+import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
+import * as content from './content/schema';
+import * as curriculum from './curriculum/schema';
+import * as practice from './practice/schema';
+import * as identity from './identity/schema';
+
+const schema = { ...identity, ...curriculum, ...content, ...practice };
+
+export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
+
+const migrationsFolder = path.join(__dirname, '../drizzle');
+
+// shortcut: embedded PGlite when DATABASE_URL is unset (no Docker/Postgres locally); production must set DATABASE_URL.
+export async function createDb({
+  url = process.env.DATABASE_URL,
+  pgliteDir = '.pglite',
+} = {}): Promise<Db> {
+  if (url) {
+    const db = drizzlePg(url, { schema });
+    await migratePg(db, { migrationsFolder });
+    return db;
+  }
+  const db = drizzlePglite(new PGlite(pgliteDir), { schema });
+  await migratePglite(db, { migrationsFolder });
+  return db;
+}
+
+export const ping = (db: Db) => db.execute(sql`select 1`);

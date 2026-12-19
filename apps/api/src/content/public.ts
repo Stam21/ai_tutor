@@ -1,0 +1,120 @@
+import { and, arrayContains, asc, eq, inArray, isNotNull, ne, notInArray, sql, type SQL } from 'drizzle-orm';
+import { z } from 'zod';
+import type { AnswerSpec } from '@ai-tutor/content-schema';
+import type { Db } from '../db';
+import { exercise, exerciseObjective, exerciseVersion } from './schema';
+
+export const MAX_PAGE = 50;
+export const SOURCES = ['Πανελλαδικές', 'Τράπεζα Θεμάτων', 'original'] as const;
+export const publicQuery = z.object({
+  subject: z.string().min(1).max(100).optional(), // subject slug
+  chapter: z.coerce.number().int().positive().optional(),
+  section: z.coerce.number().int().positive().optional(),
+  difficulty: z.coerce.number().int().min(1).max(5).optional(),
+  source: z.enum(SOURCES).optional(),
+  set: z.enum(['past_papers_by_chapter', 'chapter_review']).optional(),
+  tag: z.string().min(1).max(100).optional(),
+  unsolved: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
+  inSyllabus: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+}).refine((q) => q.set !== 'chapter_review' || q.chapter !== undefined, { message: 'chapter is required for set=chapter_review', path: ['chapter'] });
+export type PublicQuery = z.infer<typeof publicQuery>;
+
+// Visible = has a published version and was not archived. A draft/review edit keeps showing the old published version.
+const visible = and(isNotNull(exercise.currentVersionId), ne(exercise.status, 'archived'))!;
+
+// Statement only: answers (answer spec) and solution are never selected into the response.
+const card = {
+  id: exercise.id,
+  slug: exercise.slug,
+  title: exercise.title,
+  subject: exercise.subject,
+  difficulty: exercise.difficulty,
+  source: exercise.source,
+  tags: exercise.tags,
+};
+
+const inObjectives = (db: Db, ids: number[]) =>
+  ids.length
+    ? inArray(exercise.id, db.select({ id: exerciseObjective.exerciseId }).from(exerciseObjective).where(inArray(exerciseObjective.objectiveId, ids)))
+    : sql`false`;
+
+/**
+ * chapterObjectiveIds: objective ids of the requested chapter (resolved by the curriculum module), if filtering.
+ * syllabusObjectiveIds: current-syllabus objective ids, if inSyllabus. solvedVersionIds: user's correct versions, if unsolved.
+ */
+export async function listPublished(db: Db, q: PublicQuery, chapterObjectiveIds?: number[], syllabusObjectiveIds?: number[], solvedVersionIds?: number[], sectionObjectiveIds?: number[]) {
+  const f: (SQL | undefined)[] = [
+    visible,
+    q.subject ? eq(exercise.subject, q.subject) : undefined,
+    q.difficulty ? eq(exercise.difficulty, q.difficulty) : undefined,
+    // Sets fix the source themselves: past papers = Πανελλαδικές, chapter review = any source.
+    q.set === 'past_papers_by_chapter' ? eq(exercise.source, 'Πανελλαδικές') : !q.set && q.source ? eq(exercise.source, q.source) : undefined,
+    q.tag ? arrayContains(exercise.tags, [q.tag]) : undefined,
+    chapterObjectiveIds ? inObjectives(db, chapterObjectiveIds) : undefined,
+    sectionObjectiveIds ? inObjectives(db, sectionObjectiveIds) : undefined,
+    q.inSyllabus && syllabusObjectiveIds ? inObjectives(db, syllabusObjectiveIds) : undefined,
+    q.unsolved && solvedVersionIds?.length
+      ? notInArray(exercise.id, db.select({ id: exerciseVersion.exerciseId }).from(exerciseVersion).where(inArray(exerciseVersion.id, solvedVersionIds)))
+      : undefined,
+  ];
+  const where = and(...f);
+  const items = await db.select(card).from(exercise).where(where).orderBy(asc(exercise.id)).limit(q.limit).offset(q.offset);
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(exercise).where(where);
+  return { items, total: n, limit: q.limit, offset: q.offset };
+}
+
+/** Public-safe input descriptor per answerRef: kind plus non-secret data only (never correct/value/tolerance/accepted answers). */
+export function publicInputs(spec: Record<string, AnswerSpec>) {
+  return Object.fromEntries(
+    Object.entries(spec).map(([ref, a]) => [
+      ref,
+      a.kind === 'mcq' || a.kind === 'multi_select' ? { kind: a.kind, options: a.options }
+        : a.kind === 'numeric' ? { kind: a.kind, ...(a.unit ? { unit: a.unit } : {}) }
+        : a.kind === 'fill_blank' ? { kind: a.kind, blanks: a.blanks.length }
+        : a.kind === 'matching' ? { kind: a.kind, left: a.left, right: a.right } // never pairs
+        : { kind: a.kind },
+    ]),
+  );
+}
+
+export async function getPublished(db: Db, id: number) {
+  const [row] = await db
+    .select({ ...card, license: exercise.license, exerciseVersionId: exerciseVersion.id, version: exerciseVersion.version, body: exerciseVersion.body, spec: exerciseVersion.answerSpec })
+    .from(exercise)
+    .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
+    .where(and(eq(exercise.id, id), visible, isNotNull(exerciseVersion.publishedAt)));
+  if (!row) return null;
+  const { body, spec, ...rest } = row;
+  return { ...rest, blocks: (body as { blocks: unknown[] }).blocks, inputs: publicInputs(spec as Record<string, AnswerSpec>) };
+}
+
+/** Server-side only: answer specs (keyed by answerRef) of the published version. Never return this to clients. */
+export async function getPublishedAnswers(db: Db, id: number) {
+  const [row] = await db
+    .select({ spec: exerciseVersion.answerSpec })
+    .from(exercise)
+    .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
+    .where(and(eq(exercise.id, id), visible, isNotNull(exerciseVersion.publishedAt)));
+  return row ? (row.spec as Record<string, AnswerSpec>) : null;
+}
+
+/** Server-side only: solution steps of an exercise version. Only the reveal endpoint may return them. */
+export async function getSolutionSteps(db: Db, versionId: number) {
+  const [row] = await db.select({ s: exerciseVersion.solution }).from(exerciseVersion).where(eq(exerciseVersion.id, versionId));
+  return row ? (row.s as { steps: { markdown: string }[] }).steps : null;
+}
+
+/** Server-side only: answer specs of an exact version (reveal endpoint only). */
+export async function getVersionSpec(db: Db, versionId: number) {
+  const [row] = await db.select({ s: exerciseVersion.answerSpec }).from(exerciseVersion).where(eq(exerciseVersion.id, versionId));
+  return row ? (row.s as Record<string, AnswerSpec>) : null;
+}
+
+/** Exercise id for each exercise-version id (used by practice's "Λάθη μου"). */
+export async function exerciseIdsByVersion(db: Db, versionIds: number[]) {
+  if (!versionIds.length) return new Map<number, number>();
+  const rows = await db.select({ id: exerciseVersion.id, ex: exerciseVersion.exerciseId }).from(exerciseVersion).where(inArray(exerciseVersion.id, versionIds));
+  return new Map(rows.map((r) => [r.id, r.ex]));
+}
