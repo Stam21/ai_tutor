@@ -1,4 +1,5 @@
-import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, Body, Controller, Delete, Get, HttpCode, Param, Put, Headers as HeadersParam, Inject, Post, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, Body, Controller, Delete, Get, HttpCode, Param, Put, Headers as HeadersParam, Inject, Post, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { EntitlementGuard } from '../marketplace/entitlement.guard';
 import { z } from 'zod';
 import { DB } from '../db.module';
 import type { Db } from '../db';
@@ -38,6 +39,7 @@ export class PracticeController {
   }
 
   @Post('check')
+  @UseGuards(EntitlementGuard)
   @HttpCode(200)
   async check(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     await this.userId(headers);
@@ -51,6 +53,7 @@ export class PracticeController {
   }
 
   @Post('reveal')
+  @UseGuards(EntitlementGuard)
   @HttpCode(200)
   async reveal(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     const userId = await this.userId(headers);

@@ -11,9 +11,10 @@ import * as content from './content/schema';
 import * as curriculum from './curriculum/schema';
 import * as practice from './practice/schema';
 import * as progress from './progress/schema';
+import * as marketplace from './marketplace/schema';
 import * as identity from './identity/schema';
 
-const schema = { ...identity, ...curriculum, ...content, ...practice, ...progress };
+const schema = { ...identity, ...curriculum, ...content, ...practice, ...progress, ...marketplace };
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 

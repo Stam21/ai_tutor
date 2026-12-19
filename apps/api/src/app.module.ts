@@ -4,8 +4,9 @@ import { HealthController } from './health.controller';
 import { CurriculumModule } from './curriculum/curriculum.module';
 import { ContentModule } from './content/content.module';
 import { IdentityModule } from './identity/identity.module';
+import { MarketplaceModule } from './marketplace/marketplace.module';
 import { PracticeModule } from './practice/practice.module';
 import { ProgressModule } from './progress/progress.module';
 
-@Module({ imports: [DbModule, IdentityModule, CurriculumModule, ContentModule, PracticeModule, ProgressModule], controllers: [HealthController] })
+@Module({ imports: [DbModule, IdentityModule, CurriculumModule, ContentModule, PracticeModule, ProgressModule, MarketplaceModule], controllers: [HealthController] })
 export class AppModule {}
