@@ -1,4 +1,4 @@
-import { boolean, pgSchema, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, pgSchema, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 // Each module owns its own Postgres schema (architecture §1).
 export const identity = pgSchema('identity');
@@ -61,6 +61,30 @@ export const verification = identity.table('verification', {
   value: text('value').notNull(),
   expiresAt: timestamp('expires_at').notNull(),
   ...timestamps,
+});
+
+// Parent → student links (architecture §6).
+export const parentLink = identity.table(
+  'parent_link',
+  {
+    parentId: text('parent_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    studentId: text('student_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.parentId, t.studentId] })],
+);
+
+// Only the SHA-256 of the token is stored.
+export const parentLinkToken = identity.table('parent_link_token', {
+  tokenHash: text('token_hash').primaryKey(),
+  studentId: text('student_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  expiresAt: timestamp('expires_at').notNull(),
 });
 
 // Parent consent links for under-15s. Only the SHA-256 of the token is stored.

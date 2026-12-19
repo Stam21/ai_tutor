@@ -85,6 +85,13 @@
       "when": 1797718977708,
       "tag": "0011_lyrical_cammi",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797719072764,
+      "tag": "0012_daffy_stellaris",
+      "breakpoints": true
     }
   ]
 }

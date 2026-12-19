@@ -5,6 +5,7 @@ import { createAuth } from './auth';
 import { AUTH } from './auth.token';
 import { ConsentController } from './consent.controller';
 import { ProfileController } from './profile.controller';
+import { ParentController } from './parent.controller';
 import { seedTestUser } from './dev-user';
 import { devControllers } from './dev.controller';
 
@@ -15,7 +16,7 @@ export async function authFactory(db: Db) {
 }
 
 @Module({
-  controllers: [ConsentController, ProfileController, ...devControllers()],
+  controllers: [ConsentController, ParentController, ProfileController, ...devControllers()],
   providers: [{ provide: AUTH, inject: [DB], useFactory: authFactory }],
   exports: [AUTH],
 })
