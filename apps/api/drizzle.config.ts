@@ -2,7 +2,7 @@ import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: ['./src/identity/schema.ts', './src/curriculum/schema.ts', './src/content/schema.ts', './src/practice/schema.ts'],
+  schema: ['./src/identity/schema.ts', './src/curriculum/schema.ts', './src/content/schema.ts', './src/practice/schema.ts', './src/progress/schema.ts'],
   out: './drizzle',
-  schemaFilter: ['identity', 'curriculum', 'content', 'practice'],
+  schemaFilter: ['identity', 'curriculum', 'content', 'practice', 'progress'],
 });

@@ -71,6 +71,13 @@
       "when": 1796574389250,
       "tag": "0009_blushing_jocasta",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797718317255,
+      "tag": "0010_new_the_captain",
+      "breakpoints": true
     }
   ]
 }
