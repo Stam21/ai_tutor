@@ -6,7 +6,8 @@ import { ContentModule } from './content/content.module';
 import { IdentityModule } from './identity/identity.module';
 import { MarketplaceModule } from './marketplace/marketplace.module';
 import { PracticeModule } from './practice/practice.module';
+import { EventsModule } from './events/events.module';
 import { ProgressModule } from './progress/progress.module';
 
-@Module({ imports: [DbModule, IdentityModule, CurriculumModule, ContentModule, PracticeModule, ProgressModule, MarketplaceModule], controllers: [HealthController] })
+@Module({ imports: [DbModule, IdentityModule, CurriculumModule, ContentModule, PracticeModule, ProgressModule, MarketplaceModule, EventsModule], controllers: [HealthController] })
 export class AppModule {}

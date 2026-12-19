@@ -8,6 +8,7 @@ import * as content from './content/schema';
 import * as curriculum from './curriculum/schema';
 import * as identity from './identity/schema';
 import * as practice from './practice/schema';
+import * as events from './events/schema';
 import * as marketplace from './marketplace/schema';
 import * as progress from './progress/schema';
 
@@ -30,10 +31,10 @@ describe('migrations', () => {
     const db = await createDb({ url: '', pgliteDir: 'memory://' });
     const applied = (await db.execute(sql`select count(*)::int as n from drizzle.__drizzle_migrations`)) as unknown as { rows: { n: number }[] };
     expect((applied.rows[0] as { n: number }).n).toBe(readdirSync(dir).filter((f) => f.endsWith('.sql')).length);
-    const cols = ((await db.execute(sql`select table_schema as s, table_name as t, column_name as c from information_schema.columns where table_schema in ('identity','curriculum','content','practice','progress','marketplace')`)) as unknown as { rows: unknown[] }).rows as { s: string; t: string; c: string }[];
+    const cols = ((await db.execute(sql`select table_schema as s, table_name as t, column_name as c from information_schema.columns where table_schema in ('identity','curriculum','content','practice','progress','marketplace','events')`)) as unknown as { rows: unknown[] }).rows as { s: string; t: string; c: string }[];
     const actual = new Set(cols.map((r) => `${r.s}.${r.t}.${r.c}`));
     const expected = new Set<string>();
-    for (const mod of [identity, curriculum, content, practice, progress, marketplace])
+    for (const mod of [identity, curriculum, content, practice, progress, marketplace, events])
       for (const v of Object.values(mod)) {
         if (typeof v !== 'object' || v === null || !(Symbol.for('drizzle:IsDrizzleTable') in v)) continue;
         const c = getTableConfig(v as PgTable);
