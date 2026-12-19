@@ -11,11 +11,11 @@ beforeAll(async () => {
   db = await createDb({ url: '', pgliteDir: 'memory://' });
 });
 
-it('seeding twice leaves seven published exercises with a title', async () => {
+it('seeding twice leaves eight published exercises with a title', async () => {
   await seedDevContent(db);
   await seedDevContent(db);
   const rows = await db.select().from(exercise);
-  expect(rows).toHaveLength(7);
+  expect(rows).toHaveLength(8);
   const pub = await getPublished(db, rows.find((r) => r.slug === 'dev-paragogos')!.id);
   expect(pub?.title).toBe('Παράγωγος');
   expect(pub?.blocks).toHaveLength(3);

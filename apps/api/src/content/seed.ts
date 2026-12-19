@@ -20,6 +20,7 @@ const body = {
 const part = (answerRef: string, prompt: string) => ({ type: 'part', label: 'α', prompt, answerRef });
 const more = [
   { slug: 'dev-true-false', title: 'Σωστό ή Λάθος', answers: { a: { kind: 'true_false', correct: true } }, prompt: 'Η $x^2$ είναι άρτια συνάρτηση.' },
+  { slug: 'dev-multi-select', title: 'Πολλαπλή επιλογή', answers: { a: { kind: 'multi_select', options: ['$x^2$', '$x^3$', '$x^4$'], correct: [0, 2] } }, prompt: 'Ποιες από τις παρακάτω συναρτήσεις είναι άρτιες;' },
   { slug: 'dev-numeric', title: 'Αριθμητική απάντηση', answers: { a: { kind: 'numeric', value: 4, tolerance: 0.01, unit: 'm' } }, prompt: 'Υπολόγισε το $2^2$.' },
   { slug: 'dev-fill-blank', title: 'Συμπλήρωση κενών', answers: { a: { kind: 'fill_blank', blanks: [['2x'], ['άρτια', 'αρτια']] } }, prompt: 'Η παράγωγος του $x^2$ είναι ___ και η $x^2$ είναι ___.' },
   { slug: 'dev-free-text', title: 'Ελεύθερο κείμενο', answers: { a: { kind: 'free_text', modelAnswer: 'Η $f$ είναι πολυώνυμο, άρα παραγωγίσιμη στο $\\mathbb{R}$.', rubric: ['Αναφέρει ότι είναι πολυώνυμο', 'Συμπεραίνει παραγωγισιμότητα'] } }, prompt: 'Εξήγησε γιατί η $f(x)=x^2$ είναι παραγωγίσιμη.' },
