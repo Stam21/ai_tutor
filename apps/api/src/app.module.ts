@@ -5,6 +5,7 @@ import { CurriculumModule } from './curriculum/curriculum.module';
 import { ContentModule } from './content/content.module';
 import { IdentityModule } from './identity/identity.module';
 import { PracticeModule } from './practice/practice.module';
+import { ProgressModule } from './progress/progress.module';
 
-@Module({ imports: [DbModule, IdentityModule, CurriculumModule, ContentModule, PracticeModule], controllers: [HealthController] })
+@Module({ imports: [DbModule, IdentityModule, CurriculumModule, ContentModule, PracticeModule, ProgressModule], controllers: [HealthController] })
 export class AppModule {}

@@ -1,0 +1,10 @@
+import { inArray } from 'drizzle-orm';
+import type { Db } from '../db';
+import { user } from './schema';
+
+/** Identity's read API for other modules: school class (A/B/C) per user id. Users without a class are omitted. */
+export async function schoolClassOf(db: Db, userIds: string[]): Promise<Map<string, string>> {
+  if (!userIds.length) return new Map();
+  const rows = await db.select({ id: user.id, c: user.schoolClass }).from(user).where(inArray(user.id, userIds));
+  return new Map(rows.flatMap((r) => (r.c ? [[r.id, r.c] as [string, string]] : [])));
+}
