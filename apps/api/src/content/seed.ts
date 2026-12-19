@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { Db } from '../db';
 import { user } from '../identity/schema';
+import { searchTextOf } from './exercises';
 import { exercise, exerciseVersion } from './schema';
 
 // Dev-only fixtures: never call this in production (db.module guards it). No password, so the account cannot log in.
@@ -31,7 +32,7 @@ const more = [
 async function seedOne(db: Db, slug: string, title: string, b: typeof body, steps: { markdown: string }[]) {
   const [existing] = await db.select().from(exercise).where(eq(exercise.slug, slug));
   if (existing) return;
-  const [ex] = await db.insert(exercise).values({ slug, title, subject: 'math', difficulty: 2, tags: ['dev'], status: 'published' }).returning();
+  const [ex] = await db.insert(exercise).values({ slug, title, subject: 'math', difficulty: 2, tags: ['dev'], status: 'published', searchText: searchTextOf(title, b) }).returning();
   const [v] = await db
     .insert(exerciseVersion)
     .values({ exerciseId: ex.id, version: 1, body: b, solution: { steps }, answerSpec: b.answers, publishedAt: new Date(), createdBy: DEV_AUTHOR_ID })

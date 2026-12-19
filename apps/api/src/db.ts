@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
+import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import { sql } from 'drizzle-orm';
 import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 import { migrate as migratePg } from 'drizzle-orm/node-postgres/migrator';
@@ -28,7 +29,7 @@ export async function createDb({
     await migratePg(db, { migrationsFolder });
     return db;
   }
-  const db = drizzlePglite(new PGlite(pgliteDir), { schema });
+  const db = drizzlePglite(new PGlite(pgliteDir, { extensions: { pg_trgm } }), { schema });
   await migratePglite(db, { migrationsFolder });
   return db;
 }

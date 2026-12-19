@@ -2,7 +2,26 @@ import { exerciseBody, solution } from '@ai-tutor/content-schema';
 import { and, arrayContains, desc, eq, isNull, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../db';
+import { normalizeGreek } from '../text/greek';
 import { exercise, exerciseObjective, exerciseVersion, versionComment } from './schema';
+
+type Body = { blocks: { type: string; markdown?: string; prompt?: string }[] };
+export function searchTextOf(title: string, body: unknown) {
+  const statement = (body as Body).blocks
+    .map((b) => (b.type === 'text' ? b.markdown : b.type === 'part' ? b.prompt : ''))
+    .join(' ');
+  return normalizeGreek(`${title} ${statement}`);
+}
+
+/** Idempotent: fills search_text for published rows that never got one (e.g. seeded before search existed). */
+export async function backfillSearchText(db: Db) {
+  const rows = await db
+    .select({ id: exercise.id, title: exercise.title, body: exerciseVersion.body })
+    .from(exercise)
+    .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
+    .where(isNull(exercise.searchText));
+  for (const r of rows) await db.update(exercise).set({ searchText: searchTextOf(r.title, r.body) }).where(eq(exercise.id, r.id));
+}
 
 const status = z.enum(['draft', 'review', 'published', 'archived']);
 const meta = {
@@ -13,6 +32,7 @@ const meta = {
   source: z.string().nullish(),
   tags: z.array(z.string().min(1)),
   license: z.string().nullish(),
+  year: z.number().int().min(1900).max(2100).nullish(),
   objectiveIds: z.array(z.number().int()),
 };
 const createInput = z.object({ ...meta, body: exerciseBody, solution });
@@ -83,9 +103,14 @@ export async function updateExercise(db: Db, id: number, raw: unknown, userId: s
         .where(eq(exerciseVersion.id, latest.id));
     }
   }
+  let searchText: string | undefined;
+  if (cols.title && ex.currentVersionId) {
+    const cur = await versionOf(db, id, ex.currentVersionId);
+    if (cur) searchText = searchTextOf(cols.title, cur.body);
+  }
   await db
     .update(exercise)
-    .set({ ...cols, ...(body || sol ? { status: 'draft' } : {}), updatedAt: new Date() }) // content edits restart review
+    .set({ ...cols, ...(searchText ? { searchText } : {}), ...(body || sol ? { status: 'draft' } : {}), updatedAt: new Date() }) // content edits restart review
     .where(eq(exercise.id, id));
   if (objectiveIds) await setObjectives(db, id, objectiveIds);
   return { ok: true, value: await getExercise(db, id) };
@@ -148,7 +173,10 @@ export async function transitionExercise(db: Db, id: number, raw: unknown, userI
       .update(exerciseVersion)
       .set({ publishedAt: new Date() })
       .where(and(eq(exerciseVersion.id, latest.id), isNull(exerciseVersion.publishedAt)));
-    await db.update(exercise).set({ currentVersionId: latest.id }).where(eq(exercise.id, id));
+    await db
+      .update(exercise)
+      .set({ currentVersionId: latest.id, searchText: searchTextOf(ex.title, latest.body) })
+      .where(eq(exercise.id, id));
   }
   await db.update(exercise).set({ status: p.data.to, updatedAt: new Date() }).where(eq(exercise.id, id));
   return { ok: true, value: await getExercise(db, id) };

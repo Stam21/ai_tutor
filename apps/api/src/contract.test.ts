@@ -96,6 +96,8 @@ describe('API contract', () => {
     expect((await call('GET', '/subjects/9999/tree')).status).toBe(404);
     expect((await call('GET', '/subjects/x/tree')).status).toBe(400);
     expect((await hit('GET', '/exercises', '/exercises')).status).toBe(200);
+    expect((await hit('GET', '/search', '/search?q=x')).status).toBe(200);
+    expect((await call('GET', '/search')).status).toBe(400);
     expect((await call('GET', '/exercises?limit=abc')).status).toBe(400);
     expect((await call('GET', '/exercises?unsolved=true')).status).toBe(401);
     expect((await call('GET', '/exercises?unsolved=true', { cookie: student })).status).toBe(200);

@@ -15,13 +15,18 @@ export const exercise = content.table(
     source: text('source'),
     tags: text('tags').array().notNull().default([]),
     license: text('license'),
+    year: integer('year'), // exam year of past papers
+    searchText: text('search_text'), // normalizeGreek(title + statement), set on publish
     status: text('status').notNull().default('draft'), // draft | review | published | archived
     // The published version students see; null until first publish. No FK (versions reference exercise).
     currentVersionId: integer('current_version_id'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  (t) => [index('exercise_subject_idx').on(t.subject)],
+  (t) => [
+    index('exercise_subject_idx').on(t.subject),
+    index('exercise_search_trgm_idx').using('gin', t.searchText.op('gin_trgm_ops')),
+  ],
 );
 
 // Rows with published_at set are immutable; edits insert a new row.

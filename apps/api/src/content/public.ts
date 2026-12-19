@@ -2,6 +2,7 @@ import { and, arrayContains, asc, eq, inArray, isNotNull, ne, notInArray, sql, t
 import { z } from 'zod';
 import type { AnswerSpec } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
+import { normalizeGreek } from '../text/greek';
 import { exercise, exerciseObjective, exerciseVersion } from './schema';
 
 export const MAX_PAGE = 50;
@@ -63,6 +64,37 @@ export async function listPublished(db: Db, q: PublicQuery, chapterObjectiveIds?
   const items = await db.select(card).from(exercise).where(where).orderBy(asc(exercise.id)).limit(q.limit).offset(q.offset);
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(exercise).where(where);
   return { items, total: n, limit: q.limit, offset: q.offset };
+}
+
+export const searchQuery = z.object({
+  subject: z.string().min(1).max(100).optional(),
+  chapter: z.coerce.number().int().positive().optional(),
+  difficulty: z.coerce.number().int().min(1).max(5).optional(),
+  source: z.enum(SOURCES).optional(),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+  q: z.string().trim().min(1).max(100),
+  year: z.coerce.number().int().min(1900).max(2100).optional(),
+});
+export type SearchQuery = z.infer<typeof searchQuery>;
+
+// shortcut: Postgres LIKE + pg_trgm, move to a dedicated engine (Meilisearch/OpenSearch) if p95 search latency or relevance complaints demand it
+// Match = substring of the normalized text, or word_similarity > 0.5 (typo tolerance). The `like OR word_similarity` WHERE seq-scans (the GIN index is NOT used), fine at thousands of rows; upgrade: SET LOCAL pg_trgm.word_similarity_threshold = 0.5 and `q <% search_text`, which the GIN index supports; ranked by similarity.
+export async function searchPublished(db: Db, q: SearchQuery, chapterObjectiveIds?: number[]) {
+  const n = normalizeGreek(q.q);
+  const like = `%${n.replace(/[\\%_]/g, '\\$&')}%`;
+  const rank = sql`word_similarity(${n}, ${exercise.searchText})`;
+  const where = and(
+    visible,
+    sql`(${exercise.searchText} like ${like} or ${rank} > 0.5)`,
+    q.subject ? eq(exercise.subject, q.subject) : undefined,
+    q.difficulty ? eq(exercise.difficulty, q.difficulty) : undefined,
+    q.source ? eq(exercise.source, q.source) : undefined,
+    q.year ? eq(exercise.year, q.year) : undefined,
+    chapterObjectiveIds ? inObjectives(db, chapterObjectiveIds) : undefined,
+  );
+  const items = await db.select(card).from(exercise).where(where).orderBy(sql`${rank} desc`, asc(exercise.id)).limit(q.limit).offset(q.offset);
+  return { items, limit: q.limit, offset: q.offset };
 }
 
 /** Public-safe input descriptor per answerRef: kind plus non-secret data only (never correct/value/tolerance/accepted answers). */

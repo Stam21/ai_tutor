@@ -8,7 +8,7 @@ import { AUTH } from '../identity/auth.token';
 import { solvedVersionIds } from '../practice/practice';
 import { currentSyllabusObjectiveIds, objectiveIdsForChapter, objectiveIdsForSection, subjectTree } from '../curriculum/curriculum';
 import { subject } from '../curriculum/schema';
-import { getPublished, listPublished, publicQuery } from './public';
+import { getPublished, listPublished, publicQuery, searchPublished, searchQuery } from './public';
 
 // shortcut: no paid tier exists yet, so all published content is "free" and cacheable; gate it before adding paid content.
 const pub = (res: Response, maxAge: number) => res.setHeader('Cache-Control', `public, max-age=${maxAge}`);
@@ -46,6 +46,14 @@ export class PublicContentController {
       res.setHeader('Cache-Control', 'private, no-store'); // per-user result
     } else pub(res, 60);
     return listPublished(this.db, p.data, chapterIds, syllabusIds, solved, sectionIds);
+  }
+
+  @Get('search') async search(@Query() raw: unknown, @Res({ passthrough: true }) res: Response) {
+    const p = searchQuery.safeParse(raw);
+    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    const chapterIds = p.data.chapter ? await objectiveIdsForChapter(this.db, p.data.chapter) : undefined;
+    pub(res, 60);
+    return searchPublished(this.db, p.data, chapterIds);
   }
 
   @Get('exercises/:id') async get(@Param('id', ParseIntPipe) id: number, @Res({ passthrough: true }) res: Response) {

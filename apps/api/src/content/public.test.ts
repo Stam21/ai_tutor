@@ -1,14 +1,14 @@
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../db';
-import { createExercise, transitionExercise, updateExercise } from './exercises';
+import { backfillSearchText, createExercise, transitionExercise, updateExercise } from './exercises';
 import { BadRequestException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PublicContentController } from './public.controller';
 import { objectiveIdsForChapter, objectiveIdsForSection } from '../curriculum/curriculum';
 import { attempt } from '../practice/schema';
-import { exerciseVersion } from './schema';
+import { exercise, exerciseVersion } from './schema';
 import { syllabusObjective, syllabusVersion, book, chapter, learningObjective, schoolClass, schoolType, section, subject, topic } from '../curriculum/schema';
-import { getPublished, listPublished, publicQuery } from './public';
+import { getPublished, listPublished, publicQuery, searchPublished, searchQuery } from './public';
 
 const input = (slug: string, o: object = {}) => ({
   slug,
@@ -189,5 +189,53 @@ describe('public content', () => {
     expect(syl).toContain(open);
     expect(syl).not.toContain(outside);
     expect(await ids({})).toContain(outside);
+  });
+});
+
+describe('search', () => {
+  it('is accent/case/final-sigma insensitive, typo tolerant, published-only, no answers', async () => {
+    const db = await createDb({ url: '', pgliteDir: 'memory://' });
+    const mk = async (slug: string, title: string, publish: boolean, o: object = {}) => {
+      const r = await createExercise(db, input(slug, { title, ...o }), 'u1');
+      const eid = r.ok ? (r.value as { id: number }).id : -1;
+      if (publish) {
+        await transitionExercise(db, eid, { to: 'review' }, 'u1');
+        await transitionExercise(db, eid, { to: 'published' }, 'u2');
+      }
+      return eid;
+    };
+    const a = await mk('s1', 'Άσκηση στην παράγωγο', true, { year: 2020 });
+    await mk('s2', 'Παράγωγος συνάρτησης', true);
+    await mk('s3', 'Παράγωγος πρόχειρη', false);
+    const ids = async (q: string, extra = {}) => (await searchPublished(db, searchQuery.parse({ q, ...extra }))).items.map((i) => i.id).sort();
+    const same = await ids('ΆΣΚΗΣΗ');
+    expect(same).toEqual([a]);
+    expect(await ids('άσκηση')).toEqual(same);
+    expect(await ids('ασκηση')).toEqual(same);
+    const deriv = await ids('παραγωγος');
+    expect(deriv).toHaveLength(2);
+    expect(await ids('παραγογος')).toEqual([deriv[1]]); // typo: matches the exact-word title
+    expect(await ids('παραγωγος', { year: '2020' })).toEqual([a]);
+    const json = JSON.stringify(await searchPublished(db, searchQuery.parse({ q: 'παραγωγος' })));
+    for (const k of ['solution', 'answerSpec', 'SECRET-STEP']) expect(json).not.toContain(k);
+  });
+});
+
+describe('search_text upkeep', () => {
+  it('follows a rename of a published exercise and is backfilled when null', async () => {
+    const db = await createDb({ url: '', pgliteDir: 'memory://' });
+    const r = await createExercise(db, input('rn', { title: 'Όριο ακολουθίας' }), 'u1');
+    const eid = (r as { value: { id: number } }).value.id;
+    await transitionExercise(db, eid, { to: 'review' }, 'u1');
+    await transitionExercise(db, eid, { to: 'published' }, 'u2');
+    const ids = async (q: string) => (await searchPublished(db, searchQuery.parse({ q }))).items.map((i) => i.id);
+    await updateExercise(db, eid, { title: 'Ολοκλήρωμα' }, 'u1');
+    expect(await ids('Ολοκλήρωμα')).toEqual([eid]);
+    expect(await ids('Όριο')).toEqual([]);
+    await db.update(exercise).set({ searchText: null }).where(eq(exercise.id, eid));
+    expect(await ids('Ολοκλήρωμα')).toEqual([]);
+    await backfillSearchText(db);
+    await backfillSearchText(db);
+    expect(await ids('Ολοκλήρωμα')).toEqual([eid]);
   });
 });
