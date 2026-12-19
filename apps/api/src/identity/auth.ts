@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import type { Db } from '../db';
 import { sendConsentRequest, WEB_URL } from './consent';
 import { consoleEmail, type SendEmail } from './email';
@@ -45,6 +45,18 @@ export function createAuth(db: Db, sendEmail: SendEmail = consoleEmail) {
         role: { type: 'string', input: false, defaultValue: 'student' },
         consentStatus: { type: 'string', input: false, defaultValue: 'not_required' },
       },
+    },
+    hooks: {
+      // Consent inputs are sign-up only (input:false would also block sign-up); a student must not edit them later.
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== '/update-user') return;
+        const body = (ctx.body ?? {}) as Record<string, unknown>;
+        if ('birthDate' in body || 'parentEmail' in body) {
+          throw new APIError('BAD_REQUEST', {
+            message: 'birthDate and parentEmail cannot be changed',
+          });
+        }
+      }),
     },
     databaseHooks: {
       user: {

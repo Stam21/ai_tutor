@@ -96,6 +96,40 @@ describe('sign-up and parent consent (embedded Postgres)', () => {
     expect(row.role).toBe('student');
   });
 
+  it('update-user cannot change birthDate or parentEmail', async () => {
+    const email = 'lock@example.com';
+    const bd = yearsAgo(14);
+    const res = await signUp(email, bd, { parentEmail: 'mama@example.com' });
+    const headers = {
+      'content-type': 'application/json',
+      origin: process.env.WEB_URL ?? 'http://localhost:3000',
+    };
+    const login = await auth.handler(
+      new Request('http://localhost:3000/api/auth/sign-in/email', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ email, password: 'kodikos123' }),
+      }),
+    );
+    const cookie = login.headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ');
+    for (const body of [{ parentEmail: 'me@example.com' }, { birthDate: yearsAgo(20) }]) {
+      const r = await auth.handler(
+        new Request('http://localhost:3000/api/auth/update-user', {
+          method: 'POST',
+          headers: { ...headers, cookie },
+          body: JSON.stringify(body),
+        }),
+      );
+      expect(r.status).toBe(400);
+    }
+    const [row] = await db.select().from(user).where(eq(user.id, res.user.id));
+    expect(row.parentEmail).toBe('mama@example.com');
+    expect(row.birthDate?.toISOString().slice(0, 10)).toBe(bd);
+  });
+
   it('14-year-old is pending until the parent confirms once', async () => {
     const res = await signUp('c@example.com', yearsAgo(14), { parentEmail: 'mama@example.com' });
     const token = /token=([\w-]+)/.exec(sent.at(-1) ?? '')?.[1];
