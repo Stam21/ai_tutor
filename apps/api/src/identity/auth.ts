@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { betterAuth } from 'better-auth';
+import { betterAuth, type SecondaryStorage } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import type { Db } from '../db';
@@ -8,13 +8,20 @@ import { defaultEmail, type SendEmail } from './email';
 import { parseAccountType, validateProfile } from './profile';
 import * as schema from './schema';
 
-export function createAuth(db: Db, sendEmail: SendEmail = defaultEmail) {
+export function createAuth(
+  db: Db,
+  sendEmail: SendEmail = defaultEmail,
+  secondaryStorage?: SecondaryStorage,
+) {
   const webUrl = WEB_URL();
   return betterAuth({
     baseURL: webUrl, // the web app proxies /api/* to us, so cookies live on the web origin
     secret: process.env.BETTER_AUTH_SECRET,
     trustedOrigins: [webUrl],
-    // shortcut: sessions live in Postgres; add Redis `state` as Better Auth secondaryStorage once Redis is provisioned.
+    // shortcut: Upstash free tier caps monthly commands (each session read is one), move to a paid plan when traffic nears the limit (no cookieCache: revoked sessions must 401 immediately)
+    secondaryStorage,
+    // DB keeps the session list for erasure (S04-T28); Redis is the fast read path.
+    session: { storeSessionInDatabase: true },
     database: drizzleAdapter(db, { provider: 'pg', schema }),
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     // Providers stay off unless their credentials are in the environment.
