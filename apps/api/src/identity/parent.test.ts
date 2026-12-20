@@ -1,7 +1,14 @@
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../db';
-import { childrenOf, isParentOf, redeemParentLink, requestParentLink } from './parent';
+import {
+  childrenOf,
+  childrenWithNames,
+  inviteStudent,
+  isParentOf,
+  redeemParentLink,
+  requestParentLink,
+} from './parent';
 import { validateProfile } from './profile';
 import { parentLinkToken, user } from './schema';
 
@@ -77,7 +84,56 @@ describe('parent link', () => {
     expect(await redeemParentLink(db, 'other', tokenOf())).toBe(true);
   });
 
+  it('two concurrent requests send exactly one email', async () => {
+    await db.delete(parentLinkToken);
+    const before = sent.length;
+    const r = await Promise.all([requestParentLink(db, send, 'kid', PE), requestParentLink(db, send, 'kid', PE)]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(sent.length - before).toBe(1);
+  });
+
   it('under-15 cannot request', async () => {
     expect((await requestParentLink(db, send, 'kid2', PE)).ok).toBe(false);
+  });
+
+  it('children lists only linked students, as {id,name}', async () => {
+    expect(await childrenWithNames(db, 'nobody')).toEqual([]);
+    expect(await childrenWithNames(db, 'mama')).toEqual([{ id: 'kid', name: 'kid' }]);
+  });
+
+  it('invite emails only a 15+ student, once per cooldown, same result otherwise', async () => {
+    const mails: { to: string; text: string }[] = [];
+    const mail = async (to: string, _s: string, text: string) => void mails.push({ to, text });
+    expect(await inviteStudent(db, mail, 'other', 'nobody@example.com')).toEqual({ ok: true });
+    expect(await inviteStudent(db, mail, 'mama', 'kid2@example.com')).toEqual({ ok: true });
+    expect(mails).toHaveLength(0);
+    await db.insert(user).values({ id: 'p3', name: 'p3', email: 'p3@example.com', role: 'parent' });
+    expect(await inviteStudent(db, mail, 'p3', 'kid@example.com')).toEqual({ ok: true });
+    expect(mails).toHaveLength(1);
+    expect(mails[0].text).toContain('p3@example.com');
+    expect(mails[0].text).toContain('/syndesi-gonea?email=');
+    await inviteStudent(db, mail, 'p3', 'kid@example.com');
+    expect(mails).toHaveLength(1);
+    expect((await inviteStudent(db, mail, 'kid', 'kid@example.com')).ok).toBe(false);
+  });
+
+  it('invite strips links and caps the parent name', async () => {
+    const mails: string[] = [];
+    const mail = async (_t: string, _s: string, text: string) => void mails.push(text);
+    await db
+      .insert(user)
+      .values({
+        id: 'p4',
+        name: 'Evil http://phish.gr www.bad.com ' + 'x'.repeat(100),
+        email: 'p4@example.com',
+        role: 'parent',
+      });
+    await inviteStudent(db, mail, 'p4', 'kid@example.com');
+    expect(mails[0]).not.toMatch(/phish|www\./);
+    expect(mails[0].split(' (')[0].length).toBeLessThanOrEqual(60);
+  });
+
+  it('a parent cannot request a link', async () => {
+    expect((await requestParentLink(db, send, 'mama', PE)).ok).toBe(false);
   });
 });

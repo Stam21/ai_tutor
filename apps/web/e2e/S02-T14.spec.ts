@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
 const FIX = path.resolve(__dirname, '../../api/src/content/fixtures');
-const shot = (n: string) => `e2e/screenshots/S02-T14-${n}.png`;
+const shot = (n: string) => `.e2e/screenshots/S02-T14-${n}.png`;
 
 async function open(page: Page) {
   expect((await page.request.post('/api/dev/sign-in')).ok()).toBe(true);

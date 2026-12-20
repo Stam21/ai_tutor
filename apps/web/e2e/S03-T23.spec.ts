@@ -28,7 +28,7 @@ test.describe('360px', () => {
       await open(page, name);
       const m = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
       expect(m.s).toBeLessThanOrEqual(m.c);
-      await page.screenshot({ path: `e2e/screenshots/S03-T23-${name}-light-360-scroll.png`, fullPage: true });
+      await page.screenshot({ path: `.e2e/screenshots/S03-T23-${name}-light-360-scroll.png`, fullPage: true });
     });
   }
 });
@@ -42,7 +42,7 @@ for (const [scheme, w] of [['light', 360], ['light', 1280], ['dark', 360], ['dar
         await page.evaluate(AXE);
         const r = await page.evaluate(() => (window as any).axe.run({ runOnly: ['color-contrast'] }));
         expect(r.violations.flatMap((v: any) => v.nodes.map((n: any) => `${n.target} ${n.any[0]?.message}`))).toEqual([]);
-        await page.screenshot({ path: `e2e/screenshots/S03-T23-${name}-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T23-${name}-${scheme}-${w}.png`, fullPage: true });
       });
     }
   });

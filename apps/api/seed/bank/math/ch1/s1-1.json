@@ -1,0 +1,164 @@
+{
+ "chapter": "1",
+ "section": "1.1",
+ "exercises": [
+  {
+   "slug": "mg-1-1-01",
+   "title": "Ανίσωση με απόλυτο: σωστό ή λάθος",
+   "level": "A",
+   "difficulty": 1,
+   "objectives": [
+    "1.1.1",
+    "1.1.2"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Θεωρούμε την ανίσωση $|2x-1|\\le 5$, $x\\in\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Το σύνολο λύσεών της είναι το διάστημα $[-2,3]$.",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "true_false",
+      "correct": true
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Για $\\alpha>0$ ισχύει $|u|\\le \\alpha \\iff -\\alpha\\le u\\le \\alpha$."
+     },
+     {
+      "markdown": "Άρα $-5\\le 2x-1\\le 5$, δηλαδή $-4\\le 2x\\le 6$ και $-2\\le x\\le 3$. Το σύνολο λύσεων είναι το $[-2,3]$: η πρόταση είναι **Σωστή**."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "solveset(Abs(2*x-1)<=5,x,S.Reals)==Interval(-2,3)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-1-02",
+   "title": "Εξίσωση με απόλυτο τριωνύμου",
+   "level": "B",
+   "difficulty": 2,
+   "objectives": [
+    "1.1.1"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Να λύσετε την εξίσωση $|x^2-5x|=6$ στο $\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε το άθροισμα όλων των πραγματικών λύσεών της.",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 10,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "$|u|=6\\iff u=6$ ή $u=-6$."
+     },
+     {
+      "markdown": "Αν $x^2-5x=6$, τότε $x^2-5x-6=0$, άρα $x=6$ ή $x=-1$."
+     },
+     {
+      "markdown": "Αν $x^2-5x=-6$, τότε $x^2-5x+6=0$, άρα $x=2$ ή $x=3$."
+     },
+     {
+      "markdown": "Οι λύσεις είναι $-1,2,3,6$ και το άθροισμά τους είναι $10$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "sum(solveset(Abs(x**2-5*x)-6,x,S.Reals))"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-1-03",
+   "title": "Ανίσωση με δύο απόλυτα",
+   "level": "B",
+   "difficulty": 2,
+   "objectives": [
+    "1.1.1",
+    "1.1.2"
+   ],
+   "defs": {
+    "sol": "solveset(Abs(x+1)-2*Abs(x-2)>0,x,S.Reals)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η ανίσωση $|x+1|>2|x-2|$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Ποιο είναι το σύνολο λύσεών της;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$(1,5)$",
+       "$[1,5]$",
+       "$(-\\infty,1)\\cup(5,+\\infty)$",
+       "$(-5,-1)$"
+      ],
+      "correct": 0
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Και τα δύο μέλη είναι μη αρνητικά, άρα $|x+1|>2|x-2|\\iff |x+1|^2>4|x-2|^2$."
+     },
+     {
+      "markdown": "Έχουμε $x^2+2x+1>4(x^2-4x+4)$, δηλαδή $3x^2-18x+15<0$ ή $x^2-6x+5<0$."
+     },
+     {
+      "markdown": "Οι ρίζες του τριωνύμου είναι $1$ και $5$ και το τριώνυμο είναι αρνητικό μεταξύ των ριζών. Άρα $x\\in(1,5)$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "sol==Interval.open(1,5)",
+      "sol==Interval(1,5)",
+      "sol==Union(Interval.open(-oo,1),Interval.open(5,oo))",
+      "sol==Interval.open(-5,-1)"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,10 +1,11 @@
+import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import type { Db } from '../db';
 import { sendConsentRequest, WEB_URL } from './consent';
 import { defaultEmail, type SendEmail } from './email';
-import { validateProfile } from './profile';
+import { parseAccountType, validateProfile } from './profile';
 import * as schema from './schema';
 
 export function createAuth(db: Db, sendEmail: SendEmail = defaultEmail) {
@@ -50,6 +51,7 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultEmail) {
       // Consent inputs are sign-up only (input:false would also block sign-up); a student must not edit them later.
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path !== '/update-user') return;
+        if (ctx.body !== undefined && (typeof ctx.body !== 'object' || ctx.body === null || Array.isArray(ctx.body))) throw new APIError('BAD_REQUEST', { message: 'Invalid body' });
         const body = (ctx.body ?? {}) as Record<string, unknown>;
         if ('birthDate' in body || 'parentEmail' in body) {
           throw new APIError('BAD_REQUEST', {
@@ -66,11 +68,30 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultEmail) {
             if (ctx?.path?.startsWith('/callback/')) {
               return { data: { ...u, consentStatus: 'needs_profile' } };
             }
+            const acct = parseAccountType(ctx?.body);
+            if (!acct.ok) throw new APIError('BAD_REQUEST', { message: acct.error });
+            if (acct.parent) {
+              return {
+                data: {
+                  ...u,
+                  role: 'parent',
+                  consentStatus: 'not_required',
+                  birthDate: null,
+                  parentEmail: null,
+                  schoolType: null,
+                  schoolClass: null,
+                  orientationGroup: null,
+                },
+              };
+            }
             const result = await validateProfile(db, u);
             if (!result.ok) throw new APIError('BAD_REQUEST', { message: result.error });
             return { data: { ...u, ...result.profile } };
           },
           after: async (u) => {
+            if ((u as { role?: string }).role === 'parent') {
+              new Logger('Auth').log(`parent sign-up user=${u.id} at=${new Date().toISOString()}`);
+            }
             const { consentStatus, parentEmail } = u as {
               consentStatus?: string;
               parentEmail?: string | null;

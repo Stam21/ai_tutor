@@ -50,6 +50,18 @@ describe('weeklyLeaderboard', () => {
     expect(json).toContain('Μαθητής #');
   });
 
+  it('ties share a rank (1, 2, 2, 4) and labels are 8 hex characters', async () => {
+    const d2 = await createDb({ url: '', pgliteDir: 'memory://' });
+    for (const [id, x] of [['a', 50], ['b', 40], ['c', 40], ['d', 30]] as const) {
+      await d2.insert(user).values({ id, name: id, email: `${id}@x.example`, schoolClass: 'A' });
+      await d2.insert(xpLedger).values({ userId: id, eventId: `t${id}`, xp: x, createdAt: NOW });
+    }
+    const r = await weeklyLeaderboard(d2, 'd', NOW);
+    expect(r.top.map((e) => e.rank)).toEqual([1, 2, 2, 4]);
+    expect(r.me.rank).toBe(4);
+    for (const e of r.top) expect(e.label).toMatch(/^Μαθητής #[0-9a-f]{8}$/);
+  }, 60000);
+
   it('label is a keyed hash', () => {
     const a = pseudonym('u1');
     process.env.LEADERBOARD_SECRET = 'another';

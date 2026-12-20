@@ -38,15 +38,20 @@ export async function sendConsentRequest(
   u: { id: string; name: string; parentEmail: string },
 ) {
   const token = await createConsentToken(db, u.id);
-  // the sender already logged the failure (no address/body); signup must not fail, the student can resend
-  await sendEmail(
-    u.parentEmail,
-    'Συγκατάθεση γονέα για λογαριασμό μαθητή',
-    `Το παιδί σας (${u.name}) δημιούργησε λογαριασμό. Επειδή είναι κάτω των 15, χρειάζεται η συγκατάθεσή σας:\n` +
-      `${WEB_URL()}/goneis/epivevaiosi?token=${token}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες.`,
-  ).catch(() => console.error('[email] consent send failed'));
+  try {
+    await sendEmail(
+      u.parentEmail,
+      'Συγκατάθεση γονέα για λογαριασμό μαθητή',
+      `Το παιδί σας (${u.name}) δημιούργησε λογαριασμό. Επειδή είναι κάτω των 15, χρειάζεται η συγκατάθεσή σας:\n` +
+        `${WEB_URL()}/goneis/epivevaiosi?token=${token}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες.`,
+    );
+    return true;
+  } catch {
+    // the sender already logged (no address/body); drop the token so a failed send does not start the cooldown
+    await db.delete(consentToken).where(eq(consentToken.userId, u.id));
+    return false;
+  }
 }
-
 
 /** Pending under-15 students only; one resend per cooldown (creation time = expiresAt - TTL). */
 export async function resendConsent(db: Db, sendEmail: SendEmail, userId: string) {
@@ -64,6 +69,6 @@ export async function resendConsent(db: Db, sendEmail: SendEmail, userId: string
     );
   if (recent.length) return { ok: false as const, error: 'Περίμενε λίγα λεπτά πριν ζητήσεις νέο email.' };
   await db.delete(consentToken).where(eq(consentToken.userId, userId));
-  await sendConsentRequest(db, sendEmail, { id: s.id, name: s.name, parentEmail: s.parentEmail });
-  return { ok: true as const };
+  const sent = await sendConsentRequest(db, sendEmail, { id: s.id, name: s.name, parentEmail: s.parentEmail });
+  return sent ? { ok: true as const } : { ok: false as const, error: 'Δεν στάλθηκε το email. Δοκίμασε ξανά.' };
 }

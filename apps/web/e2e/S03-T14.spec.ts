@@ -30,7 +30,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(ex.locator('.exercise-part .katex')).toBeVisible();
         expect(errors).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-        await page.screenshot({ path: `e2e/screenshots/S03-T14-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T14-${scheme}-${w}.png`, fullPage: true });
       });
     });
   }

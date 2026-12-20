@@ -1,6 +1,7 @@
 // One suite per answer type, each with a correct and an incorrect case (S03-T25). Real API and dev seeds.
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
+import { skipUnlessGrader } from '../playwright.config';
 
 async function open(page: Page, baseURL: string, slug: string) {
   await page.goto('/');
@@ -8,6 +9,8 @@ async function open(page: Page, baseURL: string, slug: string) {
   const { items } = await (await page.request.get('/api/exercises')).json();
   await page.goto(`/lysari/askisi/${items.find((i: { slug: string }) => i.slug === slug).id}`);
   await expect(page.getByTestId('check-btn')).toBeVisible();
+  // Wait for hydration: keyboard presses before React attaches its handlers are lost (flaky matching test).
+  await page.waitForFunction(() => Object.keys(document.querySelector('[data-testid="check-btn"]')!).some((k) => k.startsWith('__reactProps')));
   const ok = page.getByRole('button', { name: el.legal.cookieOk });
   if (await ok.count()) await ok.click();
 }
@@ -60,6 +63,7 @@ test.describe('numeric', () => {
 });
 
 test.describe('math', () => {
+  test.beforeAll(() => skipUnlessGrader(test.skip));
   const type = async (page: Page, text: string) => {
     const f = page.getByTestId('math-input-a');
     await expect(f).toHaveAttribute('data-mode', 'mathlive');
@@ -89,6 +93,8 @@ test.describe('matching', () => {
       await page.keyboard.press('Enter');
       await page.getByTestId(`match-right-a-${j}`).focus();
       await page.keyboard.press('Enter');
+      await expect(page.getByTestId(`match-pair-a-${i}`)).toBeVisible();
+      await expect(page.getByTestId(`match-left-a-${i}`)).toBeFocused(); // the component's deferred refocus must land before the next pair
     }
     await check(page);
   };

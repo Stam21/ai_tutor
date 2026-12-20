@@ -1,0 +1,36 @@
+# Exercise bank and quality gate
+
+All exercises here are original: no past Πανελλαδικές paper and no Τράπεζα Θεμάτων item is copied, paraphrased or lightly edited. Each tests a skill at exam level with new functions, numbers and wording.
+
+## Layout
+
+- `math/ch1/s1-<n>.json`: one file per §, so agents can add chapters or §§ in parallel without conflicts. Add `math/ch2/…` for later chapters.
+- `math/syllabus.json`: per chapter, regexes for methods outside the ύλη (the out-of-syllabus checklist).
+- The roadmap (chapter → § → objectives with keys such as `1.4.2`) lives in `../curriculum/trees.json` under `math`.
+- File format: `bankFile` in `packages/content-schema/src/index.ts`. `body` and `solution` are the normal content format. `level` is Θέμα `A|B|G|D`, `objectives` are roadmap keys, `checks` holds one sympy check per answer.
+
+## Quality gate
+
+```
+pip install -r apps/math-grader/requirements.txt     # once (use a venv; PYTHON=/path/to/python overrides python3)
+npm run bank:gate -w api [-- <bank dir>]
+```
+
+It prints the counts per level and per §, the answers verified, the answers left unchecked (by id), and fails (exit 1) on any error:
+
+1. every file validates against the content schema, slugs are unique, objective keys exist in the roadmap, each solution has at least 2 steps;
+2. level mix within ±5 percentage points of 15/30/35/20 (Α/Β/Γ/Δ);
+3. near-duplicates (Jaccard of word bigrams of the statement ≥ 0.7);
+4. out-of-syllabus terms per chapter (`syllabus.json`);
+5. sympy re-derivation (`verify.py`, uses the grader's LaTeX parser) of every answer key. A check is `py` (a sympy expression string: a number for `numeric`, an expression for `expression`, a boolean for `true_false`, one boolean per option for `mcq`/`multi_select`) plus optional `support` claims. Proof parts without a key use `support` or `{"unchecked": "reason"}`. Helpers: `L(f,a,dir)` limit, `dom(f)`, `frange(f,I)`, `ints(D,lo,hi)`, `countif(items,Lambda)`; `defs` binds names such as `f`.
+
+Limit: when the exercise assumes an arbitrary function `f`, the key is re-derived on a model function that satisfies the hypotheses (marked `// shortcut` in the authoring notes, `defs.fm`). It checks the numbers, not the proof.
+
+## Loading
+
+```
+npm run bank:import -w api      # = nest build && IMPORT_BANK=1 node dist/seed-cli.js
+```
+
+Seeds the curriculum, then imports each bank item as `review` (author `bank-import`, license `original`, tags `thema-a|b|g|d`, `bank-math-ch1`, `par-1.4`), linked to its objectives. Idempotent by slug. Nothing is published: the owner or a teacher approves in the CMS review panel.
+Note: the curriculum tree of a subject is seeded once, so a database that already has the old skeleton `math` book must be reset first.

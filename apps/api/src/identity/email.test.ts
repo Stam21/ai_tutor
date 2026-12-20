@@ -53,7 +53,7 @@ describe('resend email', () => {
     expect((await requestParentLink(db, defaultEmail, 'kid', PE)).ok).toBe(true);
   });
 
-  it('consent resend: 503 at sign-up, then resend works; cooldown and ineligible users are refused', async () => {
+  it('consent resend: 503 is not ok and clears the cooldown, then resend works; cooldown and ineligible users are refused', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await db.insert(user).values({
       id: 'young', name: 'Young', email: 'young@example.com', role: 'student',
@@ -63,11 +63,11 @@ describe('resend email', () => {
     vi.stubGlobal('fetch', f1);
     await sendConsentRequest(db, defaultEmail, { id: 'young', name: 'Young', parentEmail: PE });
     expect(f1).toHaveBeenCalledTimes(1);
+    // the failed sign-up send cleared the token, so no cooldown; a failing resend is not ok either
+    expect((await resendConsent(db, defaultEmail, 'young')).ok).toBe(false);
+    expect(f1).toHaveBeenCalledTimes(2);
     const f2 = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', f2);
-    // sign-up token is inside the cooldown
-    expect((await resendConsent(db, defaultEmail, 'young')).ok).toBe(false);
-    await db.delete(consentToken).where(eq(consentToken.userId, 'young'));
     expect((await resendConsent(db, defaultEmail, 'young')).ok).toBe(true);
     expect(f2).toHaveBeenCalledTimes(1);
     expect((await resendConsent(db, defaultEmail, 'young')).ok).toBe(false);

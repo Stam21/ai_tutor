@@ -55,7 +55,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await tabTo(page, () => document.activeElement?.getAttribute('data-testid') === 'reveal-hint-btn');
         await page.keyboard.press('Space');
         await expect(page.getByTestId('reveal-hint').or(page.getByTestId('reveal-nohint'))).toBeVisible();
-        await page.screenshot({ path: `e2e/screenshots/S03-T24-keyboard-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T24-keyboard-${scheme}-${w}.png`, fullPage: true });
       });
 
       test('feedback renders inside role=status', async ({ page, baseURL }) => {
@@ -78,7 +78,7 @@ for (const scheme of ['light', 'dark'] as const) {
           const r = await page.evaluate(() => (window as any).axe.run());
           const bad = r.violations.filter((v: any) => ['serious', 'critical'].includes(v.impact));
           expect(bad.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target).join(' | ')}`)).toEqual([]);
-          await page.screenshot({ path: `e2e/screenshots/S03-T24-${name}-${scheme}-${w}.png`, fullPage: true });
+          await page.screenshot({ path: `.e2e/screenshots/S03-T24-${name}-${scheme}-${w}.png`, fullPage: true });
         }
       });
     });

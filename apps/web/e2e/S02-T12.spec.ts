@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
-const shot = (n: string) => `e2e/screenshots/S02-T12-${n}.png`;
+const shot = (n: string) => `.e2e/screenshots/S02-T12-${n}.png`;
 
 // Real sign-in as the seeded dev-author; the exercise is created through the real API so the dev author is its creator.
 async function newExercise(page: Page, to?: 'review') {

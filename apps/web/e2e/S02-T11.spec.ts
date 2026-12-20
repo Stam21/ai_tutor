@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
-const shot = (n: string) => `e2e/screenshots/S02-T11-${n}.png`;
+const shot = (n: string) => `.e2e/screenshots/S02-T11-${n}.png`;
 
 // Real sign-in through the dev-only API route (seeded dev-author, sets the session cookie). Nothing is mocked in the save path.
 async function asAuthor(page: Page) {

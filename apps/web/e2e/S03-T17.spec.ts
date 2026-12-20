@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
+import { skipUnlessGrader } from '../playwright.config';
 
 const SIZES = { '360': { width: 360, height: 640 }, desktop: { width: 1280, height: 800 } } as const;
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 const SPEC_API = '/api/practice/check';
+test.beforeAll(() => skipUnlessGrader(test.skip));
 
 async function openExpression(page: Page, baseURL: string) {
   await page.goto('/');
@@ -21,7 +23,7 @@ async function typeExpr(page: Page, touch: boolean, text: string) {
   if (!touch) return page.keyboard.type(text);
   for (const ch of text) await page.locator(`.MLK__keycap[aria-label="${ch}"]`).filter({ visible: true }).first().click();
 }
-const shot = (page: Page, scheme: string, w: string) => page.screenshot({ path: `e2e/screenshots/S03-T17-math-${scheme}-${w}.png`, fullPage: true });
+const shot = (page: Page, scheme: string, w: string) => page.screenshot({ path: `.e2e/screenshots/S03-T17-math-${scheme}-${w}.png`, fullPage: true });
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [w, size] of Object.entries(SIZES)) {
@@ -70,7 +72,7 @@ test.describe('360px with the virtual keyboard', () => {
       expect(b.y, id).toBeGreaterThanOrEqual(0);
     }
     expect(await noHScroll(page)).toBe(true);
-    await page.screenshot({ path: 'e2e/screenshots/S03-T17-keyboard-light-360.png' });
+    await page.screenshot({ path: '.e2e/screenshots/S03-T17-keyboard-light-360.png' });
     await page.getByTestId('math-keyboard-toggle-a').click(); // dismissible; value kept
     await expect.poll(kb).toBeNull();
     expect(await f.evaluate((e: any) => e.value)).toContain('2');

@@ -115,7 +115,7 @@ describe('sign-up and parent consent (embedded Postgres)', () => {
       .getSetCookie()
       .map((c) => c.split(';')[0])
       .join('; ');
-    for (const body of [{ parentEmail: 'me@example.com' }, { birthDate: yearsAgo(20) }]) {
+    for (const body of [{ parentEmail: 'me@example.com' }, { birthDate: yearsAgo(20) }, 'str', [1], null]) {
       const r = await auth.handler(
         new Request('http://localhost:3000/api/auth/update-user', {
           method: 'POST',
@@ -147,7 +147,86 @@ describe('sign-up and parent consent (embedded Postgres)', () => {
     await expect(signUp('d@example.com', yearsAgo(14))).rejects.toThrow();
   });
 
+  it('parent sign-up needs adultConfirmed, then has no consent flow', async () => {
+    const parent = { name: 'Γονέας', password: 'kodikos123' };
+    await expect(
+      auth.api.signUpEmail({
+        body: { ...parent, email: 'g0@example.com', accountType: 'parent' } as never,
+      }),
+    ).rejects.toThrow();
+    const before = sent.length;
+    const res = await auth.api.signUpEmail({
+      body: {
+        ...parent,
+        email: 'g1@example.com',
+        accountType: 'parent',
+        adultConfirmed: true,
+        birthDate: yearsAgo(14),
+        parentEmail: 'x@example.com',
+        schoolType: 'gel',
+        schoolClass: 'A',
+        orientationGroup: 'g1',
+      } as never,
+    });
+    const [row] = await db.select().from(user).where(eq(user.id, res.user.id));
+    expect([row.role, row.consentStatus]).toEqual(['parent', 'not_required']);
+    expect([
+      row.birthDate,
+      row.parentEmail,
+      row.schoolType,
+      row.schoolClass,
+      row.orientationGroup,
+    ]).toEqual([null, null, null, null, null]);
+    expect(sent).toHaveLength(before);
+    // update-user cannot promote or demote
+    const headers = {
+      'content-type': 'application/json',
+      origin: process.env.WEB_URL ?? 'http://localhost:3000',
+    };
+    const login = await auth.handler(
+      new Request('http://localhost:3000/api/auth/sign-in/email', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ email: 'g1@example.com', password: 'kodikos123' }),
+      }),
+    );
+    const cookie = login.headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ');
+    for (const body of [{ role: 'admin' }, { accountType: 'student' }]) {
+      await auth.handler(
+        new Request('http://localhost:3000/api/auth/update-user', {
+          method: 'POST',
+          headers: { ...headers, cookie },
+          body: JSON.stringify(body),
+        }),
+      );
+    }
+    const [after] = await db.select().from(user).where(eq(user.id, res.user.id));
+    expect(after.role).toBe('parent');
+  });
+
   describe('OAuth profile completion', () => {
+    it('completing as a parent sets the parent role', async () => {
+      await db.insert(user).values({
+        id: 'oparent',
+        name: 'O',
+        email: 'oparent@example.com',
+        consentStatus: 'needs_profile',
+      });
+      expect(
+        (await completeProfile(db, async () => {}, 'oparent', { accountType: 'parent' })).ok,
+      ).toBe(false);
+      const res = await completeProfile(db, async () => {}, 'oparent', {
+        accountType: 'parent',
+        adultConfirmed: true,
+      });
+      expect(res.ok).toBe(true);
+      const [row] = await db.select().from(user).where(eq(user.id, 'oparent'));
+      expect([row.role, row.consentStatus]).toEqual(['parent', 'not_required']);
+    });
+
     const oauthUser = async (id: string) => {
       await db.insert(user).values({
         id,
