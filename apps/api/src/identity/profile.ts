@@ -76,12 +76,37 @@ export async function validateProfile(db: Db, raw: unknown, today = new Date()):
   };
 }
 
+const accountInput = z.object({
+  accountType: z.enum(['student', 'parent']).default('student'),
+  adultConfirmed: z.boolean().optional(),
+});
+
+/** 'parent' needs an explicit adult confirmation; anything else is the student path. */
+export function parseAccountType(raw: unknown) {
+  const p = accountInput.safeParse(raw ?? {});
+  if (!p.success) return { ok: false as const, error: 'Μη έγκυρος τύπος λογαριασμού.' };
+  if (p.data.accountType === 'parent' && p.data.adultConfirmed !== true)
+    return { ok: false as const, error: 'Χρειάζεται επιβεβαίωση ότι είσαι ενήλικας.' };
+  return { ok: true as const, parent: p.data.accountType === 'parent' };
+}
+
 /** Finishes an OAuth account: same validation and consent flow as sign-up. Only works from needs_profile. */
 export async function completeProfile(db: Db, sendEmail: SendEmail, userId: string, raw: unknown) {
   const [u] = await db.select().from(user).where(eq(user.id, userId));
   if (!u || u.consentStatus !== 'needs_profile')
     return { ok: false as const, error: 'Το προφίλ έχει ήδη ολοκληρωθεί.' };
   const body = typeof raw === 'object' && raw ? raw : {};
+  const acct = parseAccountType(body);
+  if (!acct.ok) return acct;
+  if (acct.parent) {
+    const [saved] = await db
+      .update(user)
+      .set({ role: 'parent', consentStatus: 'not_required', updatedAt: new Date() })
+      .where(and(eq(user.id, userId), eq(user.consentStatus, 'needs_profile')))
+      .returning();
+    if (!saved) return { ok: false as const, error: 'Το προφίλ έχει ήδη ολοκληρωθεί.' };
+    return { ok: true as const, consentStatus: saved.consentStatus };
+  }
   const result = await validateProfile(db, { ...body, email: u.email });
   if (!result.ok) return result;
   const [saved] = await db
