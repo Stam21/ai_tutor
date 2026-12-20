@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../db';
-import { groupSubject, learningObjective, orientationGroup, schoolClass, section, subject, syllabusObjective, syllabusVersion, topic } from './schema';
+import { book, chapter, groupSubject, learningObjective, orientationGroup, schoolClass, section, subject, syllabusObjective, syllabusVersion, topic } from './schema';
 
 export async function subjectsForClass(db: Db, classId: number) {
   return db.query.subject.findMany({ where: eq(subject.classId, classId) });
@@ -112,4 +112,23 @@ export async function objectiveDescriptions(db: Db, ids: number[]): Promise<Map<
   if (!ids.length) return new Map();
   const rows = await db.select({ id: learningObjective.id, d: learningObjective.description }).from(learningObjective).where(inArray(learningObjective.id, ids));
   return new Map(rows.map((r) => [r.id, r.d]));
+}
+
+/** Objectives of a subject (by slug) in book order: chapter position, section, topic, then objective id. */
+export async function subjectObjectivesInOrder(db: Db, slug: string): Promise<{ id: number; chapterId: number }[]> {
+  return db
+    .select({ id: learningObjective.id, chapterId: chapter.id })
+    .from(learningObjective)
+    .innerJoin(topic, eq(topic.id, learningObjective.topicId))
+    .innerJoin(section, eq(section.id, topic.sectionId))
+    .innerJoin(chapter, eq(chapter.id, section.chapterId))
+    .innerJoin(book, eq(book.id, chapter.bookId))
+    .innerJoin(subject, eq(subject.id, book.subjectId))
+    .where(eq(subject.slug, slug))
+    .orderBy(book.id, chapter.position, chapter.id, section.position, section.id, topic.position, topic.id, learningObjective.id);
+}
+
+export async function subjectSlugById(db: Db, id: number): Promise<string | null> {
+  const [r] = await db.select({ slug: subject.slug }).from(subject).where(eq(subject.id, id));
+  return r?.slug ?? null;
 }

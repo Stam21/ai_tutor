@@ -166,3 +166,14 @@ export async function exerciseIdForVersion(db: Db, versionId: number) {
   const [r] = await db.select({ id: exerciseVersion.exerciseId }).from(exerciseVersion).where(eq(exerciseVersion.id, versionId));
   return r?.id;
 }
+
+/** Published, visible exercises of a subject slug with their objective ids (for the adaptive picker). */
+// shortcut: loads every published exercise of the subject; push the candidate filter into SQL when subjects exceed a few thousand exercises.
+export async function publishedForSubject(db: Db, subject: string) {
+  const rows = await db
+    .select({ id: exercise.id, slug: exercise.slug, title: exercise.title, difficulty: exercise.difficulty })
+    .from(exercise)
+    .where(and(visible, eq(exercise.subject, subject)));
+  const links = rows.length ? await db.select().from(exerciseObjective).where(inArray(exerciseObjective.exerciseId, rows.map((r) => r.id))) : [];
+  return rows.map((r) => ({ ...r, objectiveIds: links.filter((l) => l.exerciseId === r.id).map((l) => l.objectiveId) }));
+}
