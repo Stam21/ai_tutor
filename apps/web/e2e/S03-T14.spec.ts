@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
-const SIZES = { '360': { width: 360, height: 740 }, desktop: { width: 1280, height: 800 } } as const;
+const SIZES = {
+  '360': { width: 360, height: 740 },
+  desktop: { width: 1280, height: 800 },
+} as const;
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [w, size] of Object.entries(SIZES)) {
@@ -29,8 +32,15 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(fb.first()).toHaveText('$\\frac{$');
         await expect(ex.locator('.exercise-part .katex')).toBeVisible();
         expect(errors).toEqual([]);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-        await page.screenshot({ path: `.e2e/screenshots/S03-T14-${scheme}-${w}.png`, fullPage: true });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          path: `.e2e/screenshots/S03-T14-${scheme}-${w}.png`,
+          fullPage: true,
+        });
       });
     });
   }

@@ -5,7 +5,12 @@ import { createDb, type Db } from '../db';
 import { PracticeController } from './practice.controller';
 import { attempt } from './schema';
 
-const ok = { idempotencyKey: 'k1', exerciseVersionId: 1, answer: { type: 'numeric', value: 3 }, timeSpentMs: 1500 };
+const ok = {
+  idempotencyKey: 'k1',
+  exerciseVersionId: 1,
+  answer: { type: 'numeric', value: 3 },
+  timeSpentMs: 1500,
+};
 
 describe('practice attempts', () => {
   let db: Db;
@@ -32,9 +37,17 @@ describe('practice attempts', () => {
     const k = { ...ok, idempotencyKey: 'sa' };
     const a = await ctl.attempt(k, {});
     expect(await ctl.attempt({ ...k, selfAssessment: 'Μερικώς', timeSpentMs: 9 }, {})).toEqual(a);
-    const row = async (u: string) => (await db.select().from(attempt).where(and(eq(attempt.userId, u), eq(attempt.idempotencyKey, 'sa'))))[0];
+    const row = async (u: string) =>
+      (
+        await db
+          .select()
+          .from(attempt)
+          .where(and(eq(attempt.userId, u), eq(attempt.idempotencyKey, 'sa')))
+      )[0];
     expect(await row('u1')).toMatchObject({ selfAssessment: 'Μερικώς', timeSpentMs: 1500 });
-    await expect(ctl.attempt({ ...k, selfAssessment: 'Ίσως' }, {})).rejects.toMatchObject({ status: 400 });
+    await expect(ctl.attempt({ ...k, selfAssessment: 'Ίσως' }, {})).rejects.toMatchObject({
+      status: 400,
+    });
     user = 'u2';
     await ctl.attempt({ ...k, selfAssessment: 'Λάθος' }, {});
     user = 'u1';
@@ -44,8 +57,12 @@ describe('practice attempts', () => {
 
   it('answer failing its type schema returns 400 and stores nothing', async () => {
     const before = await n();
-    await expect(ctl.attempt({ ...ok, idempotencyKey: 'k2', answer: { type: 'numeric', value: 'x' } }, {})).rejects.toMatchObject({ status: 400 });
-    await expect(ctl.attempt({ ...ok, idempotencyKey: '  ' }, {})).rejects.toMatchObject({ status: 400 });
+    await expect(
+      ctl.attempt({ ...ok, idempotencyKey: 'k2', answer: { type: 'numeric', value: 'x' } }, {}),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(ctl.attempt({ ...ok, idempotencyKey: '  ' }, {})).rejects.toMatchObject({
+      status: 400,
+    });
     expect(await n()).toBe(before);
   });
 

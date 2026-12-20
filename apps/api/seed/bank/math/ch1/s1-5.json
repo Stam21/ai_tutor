@@ -1,980 +1,930 @@
 {
- "chapter": "1",
- "section": "1.5",
- "exercises": [
-  {
-   "slug": "mg-1-5-01",
-   "title": "Βασικό τριγωνομετρικό όριο",
-   "level": "A",
-   "difficulty": 1,
-   "objectives": [
-    "1.5.3"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Θυμηθείτε τα βασικά τριγωνομετρικά όρια στο $0$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Ισχύει ότι $\\displaystyle\\lim_{x\\to0}\\dfrac{\\cos x-1}{x}=0$.",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "true_false",
-      "correct": true
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Είναι $\\dfrac{\\cos x-1}{x}=\\dfrac{(\\cos x-1)(\\cos x+1)}{x(\\cos x+1)}=\\dfrac{-\\sin^2x}{x(\\cos x+1)}=-\\dfrac{\\sin x}{x}\\cdot\\dfrac{\\sin x}{\\cos x+1}$."
-     },
-     {
-      "markdown": "Όταν $x\\to0$: $\\dfrac{\\sin x}{x}\\to1$ και $\\dfrac{\\sin x}{\\cos x+1}\\to\\dfrac02=0$. Άρα το όριο είναι $-1\\cdot0=0$: η πρόταση είναι **Σωστή**."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L((cos(x)-1)/x,0)==0"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-02",
-   "title": "Άρρητο όριο με συζυγή",
-   "level": "B",
-   "difficulty": 2,
-   "objectives": [
-    "1.5.1"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to2}\\dfrac{\\sqrt{x+7}-3}{x-2}$ (με δεκαδική προσέγγιση)."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Η τιμή του ορίου είναι:",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 0.16667,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Για $x=2$ προκύπτει $\\dfrac00$. Πολλαπλασιάζουμε με τη συζυγή παράσταση του αριθμητή."
-     },
-     {
-      "markdown": "$\\dfrac{\\sqrt{x+7}-3}{x-2}=\\dfrac{(x+7)-9}{(x-2)(\\sqrt{x+7}+3)}=\\dfrac{1}{\\sqrt{x+7}+3}$ για $x\\neq2$."
-     },
-     {
-      "markdown": "Άρα το όριο είναι $\\dfrac{1}{3+3}=\\dfrac16\\approx0{,}1667$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L((sqrt(x+7)-3)/(x-2),2)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-03",
-   "title": "Όριο ημιτόνου με διαφορετικά ορίσματα",
-   "level": "B",
-   "difficulty": 2,
-   "objectives": [
-    "1.5.3"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin 5x}{\\sin 2x}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Η τιμή του ορίου είναι:",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 2.5,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Για $x\\neq0$ κοντά στο $0$: $\\dfrac{\\sin5x}{\\sin2x}=\\dfrac{\\sin5x}{5x}\\cdot\\dfrac{2x}{\\sin2x}\\cdot\\dfrac{5}{2}$."
-     },
-     {
-      "markdown": "Με $u=5x\\to0$ και $w=2x\\to0$ έχουμε $\\dfrac{\\sin u}{u}\\to1$ και $\\dfrac{w}{\\sin w}\\to1$."
-     },
-     {
-      "markdown": "Άρα το όριο είναι $\\dfrac52$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L(sin(5*x)/sin(2*x),0)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-04",
-   "title": "Όριο της μορφής (1−συνkx)/x²",
-   "level": "B",
-   "difficulty": 2,
-   "objectives": [
-    "1.5.3"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos4x}{x^2}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Η τιμή του ορίου είναι:",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 8,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Πολλαπλασιάζουμε με $1+\\cos4x$: $\\dfrac{1-\\cos4x}{x^2}=\\dfrac{1-\\cos^24x}{x^2(1+\\cos4x)}=\\dfrac{\\sin^24x}{x^2(1+\\cos4x)}$."
-     },
-     {
-      "markdown": "$=\\left(\\dfrac{\\sin4x}{4x}\\right)^2\\cdot\\dfrac{16}{1+\\cos4x}$."
-     },
-     {
-      "markdown": "Όταν $x\\to0$: $\\dfrac{\\sin4x}{4x}\\to1$ και $1+\\cos4x\\to2$. Άρα το όριο είναι $\\dfrac{16}{2}=8$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L((1-cos(4*x))/x**2,0)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-05",
-   "title": "Όριο με δύο άρρητες παραστάσεις",
-   "level": "B",
-   "difficulty": 3,
-   "objectives": [
-    "1.5.1"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{\\sqrt{x}-1}{\\sqrt{x+8}-3}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Η τιμή του ορίου είναι:",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 3,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Πολλαπλασιάζουμε αριθμητή και παρονομαστή με τις συζυγείς παραστάσεις: $\\sqrt x-1=\\dfrac{x-1}{\\sqrt x+1}$ και $\\sqrt{x+8}-3=\\dfrac{x-1}{\\sqrt{x+8}+3}$."
-     },
-     {
-      "markdown": "Για $x\\neq1$: $\\dfrac{\\sqrt{x}-1}{\\sqrt{x+8}-3}=\\dfrac{\\sqrt{x+8}+3}{\\sqrt x+1}$."
-     },
-     {
-      "markdown": "Άρα το όριο είναι $\\dfrac{3+3}{1+1}=3$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L((sqrt(x)-1)/(sqrt(x+8)-3),1)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-06",
-   "title": "Αλλαγή μεταβλητής σε σύνθετη παράσταση",
-   "level": "B",
-   "difficulty": 3,
-   "objectives": [
-    "1.5.2",
-    "1.5.3"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{\\sin(x^2-1)}{x-1}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Η τιμή του ορίου είναι:",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 2,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Για $x\\neq1$ κοντά στο $1$: $\\dfrac{\\sin(x^2-1)}{x-1}=\\dfrac{\\sin(x^2-1)}{x^2-1}\\cdot(x+1)$."
-     },
-     {
-      "markdown": "Θέτουμε $u=x^2-1$. Όταν $x\\to1$, $u\\to0$ και $u\\neq0$ (για $x\\neq1$ κοντά στο $1$), άρα $\\dfrac{\\sin u}{u}\\to1$."
-     },
-     {
-      "markdown": "Επίσης $x+1\\to2$. Άρα το όριο είναι $1\\cdot2=2$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L(sin(x**2-1)/(x-1),1)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-07",
-   "title": "Παράμετρος σε άρρητο όριο",
-   "level": "G",
-   "difficulty": 3,
-   "objectives": [
-    "1.5.1",
-    "1.5.4"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{\\sqrt{x^2+a}-3}{x-2}$, $x\\neq2$, $a>-4$, η οποία έχει πεπερασμένο όριο στο $x_0=2$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να βρείτε την τιμή του $a$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε το $\\lim_{x\\to2}f(x)$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to2}\\dfrac{x-2}{\\sqrt{x^2+a}-3}$.",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 5,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 0.66667,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 1.5,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) Ο παρονομαστής τείνει στο $0$ και το όριο είναι πραγματικός αριθμός, άρα ο αριθμητής τείνει στο $0$: $\\sqrt{4+a}-3=0$, δηλαδή $4+a=9$ και $a=5$."
-     },
-     {
-      "markdown": "β) Για $a=5$: $f(x)=\\dfrac{(x^2+5)-9}{(x-2)(\\sqrt{x^2+5}+3)}=\\dfrac{(x-2)(x+2)}{(x-2)(\\sqrt{x^2+5}+3)}=\\dfrac{x+2}{\\sqrt{x^2+5}+3}$."
-     },
-     {
-      "markdown": "Άρα $\\lim_{x\\to2}f(x)=\\dfrac{4}{3+3}=\\dfrac23$."
-     },
-     {
-      "markdown": "γ) Επειδή το όριο της $f$ είναι $\\dfrac23\\neq0$, το όριο του αντιστρόφου είναι $\\dfrac{1}{2/3}=\\dfrac32$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "solve(4+a-9,a)[0]"
+  "chapter": "1",
+  "section": "1.5",
+  "exercises": [
+    {
+      "slug": "mg-1-5-01",
+      "title": "Βασικό τριγωνομετρικό όριο",
+      "level": "A",
+      "difficulty": 1,
+      "objectives": ["1.5.3"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Θυμηθείτε τα βασικά τριγωνομετρικά όρια στο $0$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Ισχύει ότι $\\displaystyle\\lim_{x\\to0}\\dfrac{\\cos x-1}{x}=0$.",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "true_false",
+            "correct": true
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Είναι $\\dfrac{\\cos x-1}{x}=\\dfrac{(\\cos x-1)(\\cos x+1)}{x(\\cos x+1)}=\\dfrac{-\\sin^2x}{x(\\cos x+1)}=-\\dfrac{\\sin x}{x}\\cdot\\dfrac{\\sin x}{\\cos x+1}$."
+          },
+          {
+            "markdown": "Όταν $x\\to0$: $\\dfrac{\\sin x}{x}\\to1$ και $\\dfrac{\\sin x}{\\cos x+1}\\to\\dfrac02=0$. Άρα το όριο είναι $-1\\cdot0=0$: η πρόταση είναι **Σωστή**."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L((cos(x)-1)/x,0)==0"
+        }
+      }
     },
-    "b": {
-     "py": "L((sqrt(x**2+5)-3)/(x-2),2)"
+    {
+      "slug": "mg-1-5-02",
+      "title": "Άρρητο όριο με συζυγή",
+      "level": "B",
+      "difficulty": 2,
+      "objectives": ["1.5.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to2}\\dfrac{\\sqrt{x+7}-3}{x-2}$ (με δεκαδική προσέγγιση)."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Η τιμή του ορίου είναι:",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 0.16667,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Για $x=2$ προκύπτει $\\dfrac00$. Πολλαπλασιάζουμε με τη συζυγή παράσταση του αριθμητή."
+          },
+          {
+            "markdown": "$\\dfrac{\\sqrt{x+7}-3}{x-2}=\\dfrac{(x+7)-9}{(x-2)(\\sqrt{x+7}+3)}=\\dfrac{1}{\\sqrt{x+7}+3}$ για $x\\neq2$."
+          },
+          {
+            "markdown": "Άρα το όριο είναι $\\dfrac{1}{3+3}=\\dfrac16\\approx0{,}1667$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L((sqrt(x+7)-3)/(x-2),2)"
+        }
+      }
     },
-    "c": {
-     "py": "L((x-2)/(sqrt(x**2+5)-3),2)"
+    {
+      "slug": "mg-1-5-03",
+      "title": "Όριο ημιτόνου με διαφορετικά ορίσματα",
+      "level": "B",
+      "difficulty": 2,
+      "objectives": ["1.5.3"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin 5x}{\\sin 2x}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Η τιμή του ορίου είναι:",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 2.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Για $x\\neq0$ κοντά στο $0$: $\\dfrac{\\sin5x}{\\sin2x}=\\dfrac{\\sin5x}{5x}\\cdot\\dfrac{2x}{\\sin2x}\\cdot\\dfrac{5}{2}$."
+          },
+          {
+            "markdown": "Με $u=5x\\to0$ και $w=2x\\to0$ έχουμε $\\dfrac{\\sin u}{u}\\to1$ και $\\dfrac{w}{\\sin w}\\to1$."
+          },
+          {
+            "markdown": "Άρα το όριο είναι $\\dfrac52$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L(sin(5*x)/sin(2*x),0)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-04",
+      "title": "Όριο της μορφής (1−συνkx)/x²",
+      "level": "B",
+      "difficulty": 2,
+      "objectives": ["1.5.3"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos4x}{x^2}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Η τιμή του ορίου είναι:",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 8,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Πολλαπλασιάζουμε με $1+\\cos4x$: $\\dfrac{1-\\cos4x}{x^2}=\\dfrac{1-\\cos^24x}{x^2(1+\\cos4x)}=\\dfrac{\\sin^24x}{x^2(1+\\cos4x)}$."
+          },
+          {
+            "markdown": "$=\\left(\\dfrac{\\sin4x}{4x}\\right)^2\\cdot\\dfrac{16}{1+\\cos4x}$."
+          },
+          {
+            "markdown": "Όταν $x\\to0$: $\\dfrac{\\sin4x}{4x}\\to1$ και $1+\\cos4x\\to2$. Άρα το όριο είναι $\\dfrac{16}{2}=8$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L((1-cos(4*x))/x**2,0)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-05",
+      "title": "Όριο με δύο άρρητες παραστάσεις",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["1.5.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{\\sqrt{x}-1}{\\sqrt{x+8}-3}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Η τιμή του ορίου είναι:",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 3,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Πολλαπλασιάζουμε αριθμητή και παρονομαστή με τις συζυγείς παραστάσεις: $\\sqrt x-1=\\dfrac{x-1}{\\sqrt x+1}$ και $\\sqrt{x+8}-3=\\dfrac{x-1}{\\sqrt{x+8}+3}$."
+          },
+          {
+            "markdown": "Για $x\\neq1$: $\\dfrac{\\sqrt{x}-1}{\\sqrt{x+8}-3}=\\dfrac{\\sqrt{x+8}+3}{\\sqrt x+1}$."
+          },
+          {
+            "markdown": "Άρα το όριο είναι $\\dfrac{3+3}{1+1}=3$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L((sqrt(x)-1)/(sqrt(x+8)-3),1)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-06",
+      "title": "Αλλαγή μεταβλητής σε σύνθετη παράσταση",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["1.5.2", "1.5.3"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{\\sin(x^2-1)}{x-1}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Η τιμή του ορίου είναι:",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 2,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Για $x\\neq1$ κοντά στο $1$: $\\dfrac{\\sin(x^2-1)}{x-1}=\\dfrac{\\sin(x^2-1)}{x^2-1}\\cdot(x+1)$."
+          },
+          {
+            "markdown": "Θέτουμε $u=x^2-1$. Όταν $x\\to1$, $u\\to0$ και $u\\neq0$ (για $x\\neq1$ κοντά στο $1$), άρα $\\dfrac{\\sin u}{u}\\to1$."
+          },
+          {
+            "markdown": "Επίσης $x+1\\to2$. Άρα το όριο είναι $1\\cdot2=2$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L(sin(x**2-1)/(x-1),1)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-07",
+      "title": "Παράμετρος σε άρρητο όριο",
+      "level": "G",
+      "difficulty": 3,
+      "objectives": ["1.5.1", "1.5.4"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{\\sqrt{x^2+a}-3}{x-2}$, $x\\neq2$, $a>-4$, η οποία έχει πεπερασμένο όριο στο $x_0=2$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την τιμή του $a$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\lim_{x\\to2}f(x)$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to2}\\dfrac{x-2}{\\sqrt{x^2+a}-3}$.",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 5,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 0.66667,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 1.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Ο παρονομαστής τείνει στο $0$ και το όριο είναι πραγματικός αριθμός, άρα ο αριθμητής τείνει στο $0$: $\\sqrt{4+a}-3=0$, δηλαδή $4+a=9$ και $a=5$."
+          },
+          {
+            "markdown": "β) Για $a=5$: $f(x)=\\dfrac{(x^2+5)-9}{(x-2)(\\sqrt{x^2+5}+3)}=\\dfrac{(x-2)(x+2)}{(x-2)(\\sqrt{x^2+5}+3)}=\\dfrac{x+2}{\\sqrt{x^2+5}+3}$."
+          },
+          {
+            "markdown": "Άρα $\\lim_{x\\to2}f(x)=\\dfrac{4}{3+3}=\\dfrac23$."
+          },
+          {
+            "markdown": "γ) Επειδή το όριο της $f$ είναι $\\dfrac23\\neq0$, το όριο του αντιστρόφου είναι $\\dfrac{1}{2/3}=\\dfrac32$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "solve(4+a-9,a)[0]"
+        },
+        "b": {
+          "py": "L((sqrt(x**2+5)-3)/(x-2),2)"
+        },
+        "c": {
+          "py": "L((x-2)/(sqrt(x**2+5)-3),2)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-08",
+      "title": "Παράμετρος σε τριγωνομετρικό όριο",
+      "level": "G",
+      "difficulty": 3,
+      "objectives": ["1.5.3", "1.5.4"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται ότι $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos(ax)}{x\\sin x}=8$, όπου $a>0$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την τιμή του $a$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Για την τιμή αυτή, να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin(ax)}{\\sin(2x)}$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{x^2}{1-\\cos(ax)}$.",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 4,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 2,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 0.125,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $\\dfrac{1-\\cos(ax)}{x\\sin x}=\\dfrac{1-\\cos(ax)}{x^2}\\cdot\\dfrac{x}{\\sin x}$. Είναι $\\lim_{x\\to0}\\dfrac{1-\\cos(ax)}{x^2}=\\dfrac{a^2}{2}$ (όπως στο όριο της μορφής $(1-\\cos kx)/x^2$) και $\\dfrac{x}{\\sin x}\\to1$."
+          },
+          {
+            "markdown": "Άρα $\\dfrac{a^2}{2}=8$, $a^2=16$ και, επειδή $a>0$, $a=4$."
+          },
+          {
+            "markdown": "β) $\\dfrac{\\sin4x}{\\sin2x}=\\dfrac{\\sin4x}{4x}\\cdot\\dfrac{2x}{\\sin2x}\\cdot2\\to2$."
+          },
+          {
+            "markdown": "γ) $\\dfrac{x^2}{1-\\cos4x}=\\dfrac{1}{\\frac{1-\\cos4x}{x^2}}\\to\\dfrac18=0{,}125$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "solve(a**2/2-8,a)[-1]",
+          "support": ["L((1-cos(4*x))/(x*sin(x)),0)==8"]
+        },
+        "b": {
+          "py": "L(sin(4*x)/sin(2*x),0)"
+        },
+        "c": {
+          "py": "L(x**2/(1-cos(4*x)),0)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-09",
+      "title": "Άγνωστη συνάρτηση και αλλαγή μεταβλητής",
+      "level": "G",
+      "difficulty": 3,
+      "objectives": ["1.5.2", "1.5.3", "1.5.4"],
+      "defs": {
+        "fm": "Lambda(x,3*x)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Για τη συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ισχύει $\\displaystyle\\lim_{x\\to0}\\dfrac{f(x)}{x}=3$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε το $\\lim_{x\\to0}f(x)$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{f(2x)}{\\sin5x}$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{f(\\sin x)}{x}$.",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 0,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 1.2,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 3,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $f(x)=\\dfrac{f(x)}{x}\\cdot x\\to3\\cdot0=0$."
+          },
+          {
+            "markdown": "β) $\\dfrac{f(2x)}{\\sin5x}=\\dfrac{f(2x)}{2x}\\cdot\\dfrac{5x}{\\sin5x}\\cdot\\dfrac{2}{5}$. Με $u=2x\\to0$, $u\\neq0$: $\\dfrac{f(u)}{u}\\to3$. Άρα το όριο είναι $3\\cdot1\\cdot\\dfrac25=\\dfrac65$."
+          },
+          {
+            "markdown": "γ) $\\dfrac{f(\\sin x)}{x}=\\dfrac{f(\\sin x)}{\\sin x}\\cdot\\dfrac{\\sin x}{x}$. Με $u=\\sin x\\to0$ και $u\\neq0$ για $x\\neq0$ κοντά στο $0$: $\\dfrac{f(u)}{u}\\to3$ και $\\dfrac{\\sin x}{x}\\to1$. Άρα το όριο είναι $3$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L(fm(x),0)",
+          "support": ["L(fm(x)/x,0)==3"]
+        },
+        "b": {
+          "py": "L(fm(2*x)/sin(5*x),0)"
+        },
+        "c": {
+          "py": "L(fm(sin(x))/x,0)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-10",
+      "title": "Τριγωνομετρικά όρια σε διαφορετικά σημεία",
+      "level": "G",
+      "difficulty": 3,
+      "objectives": ["1.5.3", "1.5.2"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε τα παρακάτω όρια."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos3x}{x^2}$",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos3x}{x\\sin3x}$",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "$\\displaystyle\\lim_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}$",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 4.5,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 1.5,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": -1,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Με πολλαπλασιασμό με $1+\\cos3x$: $\\dfrac{1-\\cos3x}{x^2}=\\left(\\dfrac{\\sin3x}{3x}\\right)^2\\cdot\\dfrac{9}{1+\\cos3x}\\to1\\cdot\\dfrac92=\\dfrac92$."
+          },
+          {
+            "markdown": "β) $\\dfrac{1-\\cos3x}{x\\sin3x}=\\dfrac{1-\\cos3x}{x^2}\\cdot\\dfrac{x}{\\sin3x}\\to\\dfrac92\\cdot\\dfrac13=\\dfrac32$."
+          },
+          {
+            "markdown": "γ) Θέτουμε $u=x-\\pi$, οπότε $u\\to0$ όταν $x\\to\\pi$, και $\\sin x=\\sin(u+\\pi)=-\\sin u$. Άρα $\\dfrac{\\sin x}{x-\\pi}=-\\dfrac{\\sin u}{u}\\to-1$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L((1-cos(3*x))/x**2,0)"
+        },
+        "b": {
+          "py": "L((1-cos(3*x))/(x*sin(3*x)),0)"
+        },
+        "c": {
+          "py": "L(sin(x)/(x-pi),pi)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-11",
+      "title": "Άρρητα όρια με εκφράσεις ημιτόνου",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["1.5.1", "1.5.3"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε τα παρακάτω όρια."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt{1+\\sin x}-1}{x}$",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt{1+x}-\\sqrt{1-x}}{x}$",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt{1+x^2}-1}{x\\sin x}$",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $\\dfrac{\\sqrt{1+\\sin x}-1}{x}=\\dfrac{\\sin x}{x(\\sqrt{1+\\sin x}+1)}=\\dfrac{\\sin x}{x}\\cdot\\dfrac{1}{\\sqrt{1+\\sin x}+1}\\to1\\cdot\\dfrac12=\\dfrac12$."
+          },
+          {
+            "markdown": "β) $\\dfrac{\\sqrt{1+x}-\\sqrt{1-x}}{x}=\\dfrac{(1+x)-(1-x)}{x(\\sqrt{1+x}+\\sqrt{1-x})}=\\dfrac{2}{\\sqrt{1+x}+\\sqrt{1-x}}\\to\\dfrac22=1$."
+          },
+          {
+            "markdown": "γ) $\\dfrac{\\sqrt{1+x^2}-1}{x\\sin x}=\\dfrac{x^2}{x\\sin x(\\sqrt{1+x^2}+1)}=\\dfrac{x}{\\sin x}\\cdot\\dfrac{1}{\\sqrt{1+x^2}+1}\\to1\\cdot\\dfrac12=\\dfrac12$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L((sqrt(1+sin(x))-1)/x,0)"
+        },
+        "b": {
+          "py": "L((sqrt(1+x)-sqrt(1-x))/x,0)"
+        },
+        "c": {
+          "py": "L((sqrt(1+x**2)-1)/(x*sin(x)),0)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-12",
+      "title": "Παράμετρος και συνδυασμός ορίων",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["1.5.4", "1.4.2"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x^2-(a+1)x+a}{x^2-1}$, $x\\neq\\pm1$, και ισχύει $\\displaystyle\\lim_{x\\to1}f(x)=\\lim_{x\\to0}\\dfrac{\\sin4x}{2x}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin4x}{2x}$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε την τιμή του $a$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Για την τιμή αυτή του $a$, να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{x^2-(a+1)x+a}{x^3-1}$.",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 2,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": -3,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 1.33333,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $\\dfrac{\\sin4x}{2x}=2\\cdot\\dfrac{\\sin4x}{4x}\\to2\\cdot1=2$."
+          },
+          {
+            "markdown": "β) $x^2-(a+1)x+a=(x-1)(x-a)$, άρα για $x\\neq\\pm1$: $f(x)=\\dfrac{x-a}{x+1}$ και $\\lim_{x\\to1}f(x)=\\dfrac{1-a}{2}$."
+          },
+          {
+            "markdown": "Από $\\dfrac{1-a}{2}=2$ προκύπτει $a=-3$."
+          },
+          {
+            "markdown": "γ) Για $a=-3$: $x^2+2x-3=(x-1)(x+3)$ και $x^3-1=(x-1)(x^2+x+1)$. Άρα το όριο είναι $\\lim_{x\\to1}\\dfrac{x+3}{x^2+x+1}=\\dfrac43$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L(sin(4*x)/(2*x),0)"
+        },
+        "b": {
+          "py": "solve((1-a)/2-2,a)[0]",
+          "support": ["L((x**2+2*x-3)/(x**2-1),1)==2"]
+        },
+        "c": {
+          "py": "L((x**2+2*x-3)/(x**3-1),1)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-13",
+      "title": "Δύο παράμετροι σε άρρητο όριο",
+      "level": "D",
+      "difficulty": 4,
+      "objectives": ["1.5.4", "1.5.1", "1.5.3"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{\\sqrt{ax+b}-3}{x^2-1}$, $x>1$, όπου $a,b$ πραγματικοί με $a>0$, $ax+b>0$ κοντά στο $1$, και $\\displaystyle\\lim_{x\\to1^+}f(x)=\\dfrac{5}{12}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την τιμή της παράστασης $a+b$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε την τιμή του $a$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε την τιμή του $b$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{\\sqrt{ax+b}-3}{\\sin(\\pi(x-1))}$.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 9,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 5,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 4,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 0.26526,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Όταν $x\\to1^+$ ο παρονομαστής $x^2-1\\to0$ και το όριο της $f$ είναι πραγματικός αριθμός. Άρα ο αριθμητής τείνει στο $0$: $\\sqrt{a+b}-3=0$, δηλαδή $a+b=9$."
+          },
+          {
+            "markdown": "β) Για $x>1$: $f(x)=\\dfrac{(ax+b)-9}{(x-1)(x+1)(\\sqrt{ax+b}+3)}$. Επειδή $b=9-a$, είναι $ax+b-9=a(x-1)$. Άρα $f(x)=\\dfrac{a}{(x+1)(\\sqrt{ax+b}+3)}$."
+          },
+          {
+            "markdown": "Έτσι $\\lim_{x\\to1^+}f(x)=\\dfrac{a}{2\\cdot(3+3)}=\\dfrac{a}{12}$. Από $\\dfrac{a}{12}=\\dfrac5{12}$ προκύπτει $a=5$."
+          },
+          {
+            "markdown": "γ) $b=9-a=4$."
+          },
+          {
+            "markdown": "δ) Με $a=5$, $b=4$: $\\dfrac{\\sqrt{5x+4}-3}{\\sin(\\pi(x-1))}=\\dfrac{5(x-1)}{(\\sqrt{5x+4}+3)\\sin(\\pi(x-1))}=\\dfrac{5}{\\sqrt{5x+4}+3}\\cdot\\dfrac{x-1}{\\sin(\\pi(x-1))}$."
+          },
+          {
+            "markdown": "Θέτοντας $u=\\pi(x-1)\\to0$: $\\dfrac{x-1}{\\sin(\\pi(x-1))}=\\dfrac1\\pi\\cdot\\dfrac{u}{\\sin u}\\to\\dfrac1\\pi$. Άρα το όριο είναι $\\dfrac56\\cdot\\dfrac1\\pi=\\dfrac{5}{6\\pi}\\approx0{,}265$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "9",
+          "support": ["L((sqrt(5*x+4)-3)/(x**2-1),1,'+')==Rational(5,12)"]
+        },
+        "b": {
+          "py": "solve(a/12-Rational(5,12),a)[0]"
+        },
+        "c": {
+          "py": "9-5"
+        },
+        "d": {
+          "py": "L((sqrt(5*x+4)-3)/sin(pi*(x-1)),1)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-5-14",
+      "title": "Όρια σύνθεσης με άγνωστη συνάρτηση",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["1.5.2", "1.5.3", "1.5.4"],
+      "defs": {
+        "fm": "Lambda(x,2*x+x**2)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Η συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ικανοποιεί $\\displaystyle\\lim_{x\\to0}\\dfrac{f(x)}{x}=2$ και $f(x)\\neq0$ για κάθε $x\\neq0$ κοντά στο $0$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε το $\\lim_{x\\to0}f(x)$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin f(x)}{x}$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos f(x)}{x^2}$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin f(x)}{\\sin3x}$.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 0,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 2,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 2,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 0.66667,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $f(x)=\\dfrac{f(x)}{x}\\cdot x\\to2\\cdot0=0$."
+          },
+          {
+            "markdown": "β) $\\dfrac{\\sin f(x)}{x}=\\dfrac{\\sin f(x)}{f(x)}\\cdot\\dfrac{f(x)}{x}$. Θέτουμε $u=f(x)$: $u\\to0$ και $u\\neq0$ κοντά στο $0$ (για $x\\neq0$), άρα $\\dfrac{\\sin u}{u}\\to1$. Επομένως το όριο είναι $1\\cdot2=2$."
+          },
+          {
+            "markdown": "γ) $\\dfrac{1-\\cos f(x)}{x^2}=\\dfrac{1-\\cos f(x)}{f^2(x)}\\cdot\\left(\\dfrac{f(x)}{x}\\right)^2$. Με $u=f(x)\\to0$, $u\\neq0$: $\\dfrac{1-\\cos u}{u^2}\\to\\dfrac12$ (όριο της μορφής $(1-\\cos u)/u^2$). Άρα το όριο είναι $\\dfrac12\\cdot4=2$."
+          },
+          {
+            "markdown": "δ) $\\dfrac{\\sin f(x)}{\\sin3x}=\\dfrac{\\sin f(x)}{x}\\cdot\\dfrac{x}{\\sin3x}\\to2\\cdot\\dfrac13=\\dfrac23$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L(fm(x),0)",
+          "support": ["L(fm(x)/x,0)==2"]
+        },
+        "b": {
+          "py": "L(sin(fm(x))/x,0)"
+        },
+        "c": {
+          "py": "L((1-cos(fm(x)))/x**2,0)"
+        },
+        "d": {
+          "py": "L(sin(fm(x))/sin(3*x),0)"
+        }
+      }
     }
-   }
-  },
-  {
-   "slug": "mg-1-5-08",
-   "title": "Παράμετρος σε τριγωνομετρικό όριο",
-   "level": "G",
-   "difficulty": 3,
-   "objectives": [
-    "1.5.3",
-    "1.5.4"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Δίνεται ότι $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos(ax)}{x\\sin x}=8$, όπου $a>0$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να βρείτε την τιμή του $a$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Για την τιμή αυτή, να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin(ax)}{\\sin(2x)}$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{x^2}{1-\\cos(ax)}$.",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 4,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 2,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 0.125,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) $\\dfrac{1-\\cos(ax)}{x\\sin x}=\\dfrac{1-\\cos(ax)}{x^2}\\cdot\\dfrac{x}{\\sin x}$. Είναι $\\lim_{x\\to0}\\dfrac{1-\\cos(ax)}{x^2}=\\dfrac{a^2}{2}$ (όπως στο όριο της μορφής $(1-\\cos kx)/x^2$) και $\\dfrac{x}{\\sin x}\\to1$."
-     },
-     {
-      "markdown": "Άρα $\\dfrac{a^2}{2}=8$, $a^2=16$ και, επειδή $a>0$, $a=4$."
-     },
-     {
-      "markdown": "β) $\\dfrac{\\sin4x}{\\sin2x}=\\dfrac{\\sin4x}{4x}\\cdot\\dfrac{2x}{\\sin2x}\\cdot2\\to2$."
-     },
-     {
-      "markdown": "γ) $\\dfrac{x^2}{1-\\cos4x}=\\dfrac{1}{\\frac{1-\\cos4x}{x^2}}\\to\\dfrac18=0{,}125$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "solve(a**2/2-8,a)[-1]",
-     "support": [
-      "L((1-cos(4*x))/(x*sin(x)),0)==8"
-     ]
-    },
-    "b": {
-     "py": "L(sin(4*x)/sin(2*x),0)"
-    },
-    "c": {
-     "py": "L(x**2/(1-cos(4*x)),0)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-09",
-   "title": "Άγνωστη συνάρτηση και αλλαγή μεταβλητής",
-   "level": "G",
-   "difficulty": 3,
-   "objectives": [
-    "1.5.2",
-    "1.5.3",
-    "1.5.4"
-   ],
-   "defs": {
-    "fm": "Lambda(x,3*x)"
-   },
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Για τη συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ισχύει $\\displaystyle\\lim_{x\\to0}\\dfrac{f(x)}{x}=3$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να βρείτε το $\\lim_{x\\to0}f(x)$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{f(2x)}{\\sin5x}$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{f(\\sin x)}{x}$.",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 0,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 1.2,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 3,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) $f(x)=\\dfrac{f(x)}{x}\\cdot x\\to3\\cdot0=0$."
-     },
-     {
-      "markdown": "β) $\\dfrac{f(2x)}{\\sin5x}=\\dfrac{f(2x)}{2x}\\cdot\\dfrac{5x}{\\sin5x}\\cdot\\dfrac{2}{5}$. Με $u=2x\\to0$, $u\\neq0$: $\\dfrac{f(u)}{u}\\to3$. Άρα το όριο είναι $3\\cdot1\\cdot\\dfrac25=\\dfrac65$."
-     },
-     {
-      "markdown": "γ) $\\dfrac{f(\\sin x)}{x}=\\dfrac{f(\\sin x)}{\\sin x}\\cdot\\dfrac{\\sin x}{x}$. Με $u=\\sin x\\to0$ και $u\\neq0$ για $x\\neq0$ κοντά στο $0$: $\\dfrac{f(u)}{u}\\to3$ και $\\dfrac{\\sin x}{x}\\to1$. Άρα το όριο είναι $3$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L(fm(x),0)",
-     "support": [
-      "L(fm(x)/x,0)==3"
-     ]
-    },
-    "b": {
-     "py": "L(fm(2*x)/sin(5*x),0)"
-    },
-    "c": {
-     "py": "L(fm(sin(x))/x,0)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-10",
-   "title": "Τριγωνομετρικά όρια σε διαφορετικά σημεία",
-   "level": "G",
-   "difficulty": 3,
-   "objectives": [
-    "1.5.3",
-    "1.5.2"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Να υπολογίσετε τα παρακάτω όρια."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos3x}{x^2}$",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos3x}{x\\sin3x}$",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "$\\displaystyle\\lim_{x\\to\\pi}\\dfrac{\\sin x}{x-\\pi}$",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 4.5,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 1.5,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": -1,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) Με πολλαπλασιασμό με $1+\\cos3x$: $\\dfrac{1-\\cos3x}{x^2}=\\left(\\dfrac{\\sin3x}{3x}\\right)^2\\cdot\\dfrac{9}{1+\\cos3x}\\to1\\cdot\\dfrac92=\\dfrac92$."
-     },
-     {
-      "markdown": "β) $\\dfrac{1-\\cos3x}{x\\sin3x}=\\dfrac{1-\\cos3x}{x^2}\\cdot\\dfrac{x}{\\sin3x}\\to\\dfrac92\\cdot\\dfrac13=\\dfrac32$."
-     },
-     {
-      "markdown": "γ) Θέτουμε $u=x-\\pi$, οπότε $u\\to0$ όταν $x\\to\\pi$, και $\\sin x=\\sin(u+\\pi)=-\\sin u$. Άρα $\\dfrac{\\sin x}{x-\\pi}=-\\dfrac{\\sin u}{u}\\to-1$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L((1-cos(3*x))/x**2,0)"
-    },
-    "b": {
-     "py": "L((1-cos(3*x))/(x*sin(3*x)),0)"
-    },
-    "c": {
-     "py": "L(sin(x)/(x-pi),pi)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-11",
-   "title": "Άρρητα όρια με εκφράσεις ημιτόνου",
-   "level": "G",
-   "difficulty": 4,
-   "objectives": [
-    "1.5.1",
-    "1.5.3"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Να υπολογίσετε τα παρακάτω όρια."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt{1+\\sin x}-1}{x}$",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt{1+x}-\\sqrt{1-x}}{x}$",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt{1+x^2}-1}{x\\sin x}$",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 0.5,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 1,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 0.5,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) $\\dfrac{\\sqrt{1+\\sin x}-1}{x}=\\dfrac{\\sin x}{x(\\sqrt{1+\\sin x}+1)}=\\dfrac{\\sin x}{x}\\cdot\\dfrac{1}{\\sqrt{1+\\sin x}+1}\\to1\\cdot\\dfrac12=\\dfrac12$."
-     },
-     {
-      "markdown": "β) $\\dfrac{\\sqrt{1+x}-\\sqrt{1-x}}{x}=\\dfrac{(1+x)-(1-x)}{x(\\sqrt{1+x}+\\sqrt{1-x})}=\\dfrac{2}{\\sqrt{1+x}+\\sqrt{1-x}}\\to\\dfrac22=1$."
-     },
-     {
-      "markdown": "γ) $\\dfrac{\\sqrt{1+x^2}-1}{x\\sin x}=\\dfrac{x^2}{x\\sin x(\\sqrt{1+x^2}+1)}=\\dfrac{x}{\\sin x}\\cdot\\dfrac{1}{\\sqrt{1+x^2}+1}\\to1\\cdot\\dfrac12=\\dfrac12$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L((sqrt(1+sin(x))-1)/x,0)"
-    },
-    "b": {
-     "py": "L((sqrt(1+x)-sqrt(1-x))/x,0)"
-    },
-    "c": {
-     "py": "L((sqrt(1+x**2)-1)/(x*sin(x)),0)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-12",
-   "title": "Παράμετρος και συνδυασμός ορίων",
-   "level": "G",
-   "difficulty": 4,
-   "objectives": [
-    "1.5.4",
-    "1.4.2"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x^2-(a+1)x+a}{x^2-1}$, $x\\neq\\pm1$, και ισχύει $\\displaystyle\\lim_{x\\to1}f(x)=\\lim_{x\\to0}\\dfrac{\\sin4x}{2x}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin4x}{2x}$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε την τιμή του $a$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Για την τιμή αυτή του $a$, να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{x^2-(a+1)x+a}{x^3-1}$.",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 2,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": -3,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 1.33333,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) $\\dfrac{\\sin4x}{2x}=2\\cdot\\dfrac{\\sin4x}{4x}\\to2\\cdot1=2$."
-     },
-     {
-      "markdown": "β) $x^2-(a+1)x+a=(x-1)(x-a)$, άρα για $x\\neq\\pm1$: $f(x)=\\dfrac{x-a}{x+1}$ και $\\lim_{x\\to1}f(x)=\\dfrac{1-a}{2}$."
-     },
-     {
-      "markdown": "Από $\\dfrac{1-a}{2}=2$ προκύπτει $a=-3$."
-     },
-     {
-      "markdown": "γ) Για $a=-3$: $x^2+2x-3=(x-1)(x+3)$ και $x^3-1=(x-1)(x^2+x+1)$. Άρα το όριο είναι $\\lim_{x\\to1}\\dfrac{x+3}{x^2+x+1}=\\dfrac43$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L(sin(4*x)/(2*x),0)"
-    },
-    "b": {
-     "py": "solve((1-a)/2-2,a)[0]",
-     "support": [
-      "L((x**2+2*x-3)/(x**2-1),1)==2"
-     ]
-    },
-    "c": {
-     "py": "L((x**2+2*x-3)/(x**3-1),1)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-13",
-   "title": "Δύο παράμετροι σε άρρητο όριο",
-   "level": "D",
-   "difficulty": 4,
-   "objectives": [
-    "1.5.4",
-    "1.5.1",
-    "1.5.3"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{\\sqrt{ax+b}-3}{x^2-1}$, $x>1$, όπου $a,b$ πραγματικοί με $a>0$, $ax+b>0$ κοντά στο $1$, και $\\displaystyle\\lim_{x\\to1^+}f(x)=\\dfrac{5}{12}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να βρείτε την τιμή της παράστασης $a+b$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε την τιμή του $a$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Να βρείτε την τιμή του $b$.",
-      "answerRef": "c"
-     },
-     {
-      "type": "part",
-      "label": "δ",
-      "prompt": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{\\sqrt{ax+b}-3}{\\sin(\\pi(x-1))}$.",
-      "answerRef": "d"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 9,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 5,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 4,
-      "tolerance": 0.001
-     },
-     "d": {
-      "kind": "numeric",
-      "value": 0.26526,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) Όταν $x\\to1^+$ ο παρονομαστής $x^2-1\\to0$ και το όριο της $f$ είναι πραγματικός αριθμός. Άρα ο αριθμητής τείνει στο $0$: $\\sqrt{a+b}-3=0$, δηλαδή $a+b=9$."
-     },
-     {
-      "markdown": "β) Για $x>1$: $f(x)=\\dfrac{(ax+b)-9}{(x-1)(x+1)(\\sqrt{ax+b}+3)}$. Επειδή $b=9-a$, είναι $ax+b-9=a(x-1)$. Άρα $f(x)=\\dfrac{a}{(x+1)(\\sqrt{ax+b}+3)}$."
-     },
-     {
-      "markdown": "Έτσι $\\lim_{x\\to1^+}f(x)=\\dfrac{a}{2\\cdot(3+3)}=\\dfrac{a}{12}$. Από $\\dfrac{a}{12}=\\dfrac5{12}$ προκύπτει $a=5$."
-     },
-     {
-      "markdown": "γ) $b=9-a=4$."
-     },
-     {
-      "markdown": "δ) Με $a=5$, $b=4$: $\\dfrac{\\sqrt{5x+4}-3}{\\sin(\\pi(x-1))}=\\dfrac{5(x-1)}{(\\sqrt{5x+4}+3)\\sin(\\pi(x-1))}=\\dfrac{5}{\\sqrt{5x+4}+3}\\cdot\\dfrac{x-1}{\\sin(\\pi(x-1))}$."
-     },
-     {
-      "markdown": "Θέτοντας $u=\\pi(x-1)\\to0$: $\\dfrac{x-1}{\\sin(\\pi(x-1))}=\\dfrac1\\pi\\cdot\\dfrac{u}{\\sin u}\\to\\dfrac1\\pi$. Άρα το όριο είναι $\\dfrac56\\cdot\\dfrac1\\pi=\\dfrac{5}{6\\pi}\\approx0{,}265$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "9",
-     "support": [
-      "L((sqrt(5*x+4)-3)/(x**2-1),1,'+')==Rational(5,12)"
-     ]
-    },
-    "b": {
-     "py": "solve(a/12-Rational(5,12),a)[0]"
-    },
-    "c": {
-     "py": "9-5"
-    },
-    "d": {
-     "py": "L((sqrt(5*x+4)-3)/sin(pi*(x-1)),1)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-5-14",
-   "title": "Όρια σύνθεσης με άγνωστη συνάρτηση",
-   "level": "D",
-   "difficulty": 5,
-   "objectives": [
-    "1.5.2",
-    "1.5.3",
-    "1.5.4"
-   ],
-   "defs": {
-    "fm": "Lambda(x,2*x+x**2)"
-   },
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Η συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ικανοποιεί $\\displaystyle\\lim_{x\\to0}\\dfrac{f(x)}{x}=2$ και $f(x)\\neq0$ για κάθε $x\\neq0$ κοντά στο $0$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να βρείτε το $\\lim_{x\\to0}f(x)$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin f(x)}{x}$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos f(x)}{x^2}$.",
-      "answerRef": "c"
-     },
-     {
-      "type": "part",
-      "label": "δ",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin f(x)}{\\sin3x}$.",
-      "answerRef": "d"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 0,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 2,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 2,
-      "tolerance": 0.001
-     },
-     "d": {
-      "kind": "numeric",
-      "value": 0.66667,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) $f(x)=\\dfrac{f(x)}{x}\\cdot x\\to2\\cdot0=0$."
-     },
-     {
-      "markdown": "β) $\\dfrac{\\sin f(x)}{x}=\\dfrac{\\sin f(x)}{f(x)}\\cdot\\dfrac{f(x)}{x}$. Θέτουμε $u=f(x)$: $u\\to0$ και $u\\neq0$ κοντά στο $0$ (για $x\\neq0$), άρα $\\dfrac{\\sin u}{u}\\to1$. Επομένως το όριο είναι $1\\cdot2=2$."
-     },
-     {
-      "markdown": "γ) $\\dfrac{1-\\cos f(x)}{x^2}=\\dfrac{1-\\cos f(x)}{f^2(x)}\\cdot\\left(\\dfrac{f(x)}{x}\\right)^2$. Με $u=f(x)\\to0$, $u\\neq0$: $\\dfrac{1-\\cos u}{u^2}\\to\\dfrac12$ (όριο της μορφής $(1-\\cos u)/u^2$). Άρα το όριο είναι $\\dfrac12\\cdot4=2$."
-     },
-     {
-      "markdown": "δ) $\\dfrac{\\sin f(x)}{\\sin3x}=\\dfrac{\\sin f(x)}{x}\\cdot\\dfrac{x}{\\sin3x}\\to2\\cdot\\dfrac13=\\dfrac23$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L(fm(x),0)",
-     "support": [
-      "L(fm(x)/x,0)==2"
-     ]
-    },
-    "b": {
-     "py": "L(sin(fm(x))/x,0)"
-    },
-    "c": {
-     "py": "L((1-cos(fm(x)))/x**2,0)"
-    },
-    "d": {
-     "py": "L(sin(fm(x))/sin(3*x),0)"
-    }
-   }
-  }
- ]
+  ]
 }

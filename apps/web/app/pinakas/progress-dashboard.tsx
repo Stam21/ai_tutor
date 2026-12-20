@@ -9,7 +9,13 @@ import { ChevronIcon } from '../icons';
 type Subject = { id: number; slug: string; name: string };
 type Chapter = { id: number; title: string; mastery: number | null; attempts: number };
 type Weak = { objectiveId: number; description: string; explanation: string; section: string };
-type Dash = { chapters: Chapter[]; weakest: Weak[]; timeStudiedMs: number; streakDays: number; readiness: { score: number; estimate: true } };
+type Dash = {
+  chapters: Chapter[];
+  weakest: Weak[];
+  timeStudiedMs: number;
+  streakDays: number;
+  readiness: { score: number; estimate: true };
+};
 type Me = { xp: number; level: number };
 
 const p = el.progress;
@@ -36,9 +42,16 @@ function Heatmap({ chapters }: { chapters: Chapter[] }) {
           const title = c.title || p.chapterN(i + 1);
           if (c.mastery === null)
             return (
-              <li key={c.id} data-testid="heat-cell" data-mastery="none" className="heat-cell heat-none">
+              <li
+                key={c.id}
+                data-testid="heat-cell"
+                data-mastery="none"
+                className="heat-cell heat-none"
+              >
                 <strong>{title}</strong>
-                <span className="pd-val" aria-hidden="true">—</span>
+                <span className="pd-val" aria-hidden="true">
+                  —
+                </span>
                 <span className="sr">{p.cellAriaNone(title)}</span>
                 <small aria-hidden="true">{p.noData}</small>
               </li>
@@ -46,18 +59,32 @@ function Heatmap({ chapters }: { chapters: Chapter[] }) {
           const pct = Math.round(c.mastery * 100);
           const s = stepOf(pct);
           return (
-            <li key={c.id} data-testid="heat-cell" data-mastery={pct} className={`heat-cell heat-${s + 1}`}>
+            <li
+              key={c.id}
+              data-testid="heat-cell"
+              data-mastery={pct}
+              className={`heat-cell heat-${s + 1}`}
+            >
               <strong aria-hidden="true">{title}</strong>
-              <span className="sr">{p.cellAria(title, pct, STEPS[s].label, p.attempts(c.attempts))}</span>
-              <span className="pd-val" aria-hidden="true">{pct}%</span>
-              <small aria-hidden="true">{STEPS[s].label} · {p.attempts(c.attempts)}</small>
+              <span className="sr">
+                {p.cellAria(title, pct, STEPS[s].label, p.attempts(c.attempts))}
+              </span>
+              <span className="pd-val" aria-hidden="true">
+                {pct}%
+              </span>
+              <small aria-hidden="true">
+                {STEPS[s].label} · {p.attempts(c.attempts)}
+              </small>
             </li>
           );
         })}
       </ul>
       <ul className="heat-legend" aria-label={p.legend}>
         {STEPS.map((s, i) => (
-          <li key={s.key}><i style={{ background: `var(--heat-${i + 1})` }} />{s.label} {s.range}</li>
+          <li key={s.key}>
+            <i style={{ background: `var(--heat-${i + 1})` }} />
+            {s.label} {s.range}
+          </li>
         ))}
       </ul>
     </div>
@@ -72,7 +99,9 @@ function Readiness({ score, hasData }: { score: number; hasData: boolean }) {
       {hasData ? (
         <>
           <p className="pd-big">{score}%</p>
-          <div className="bar" aria-hidden="true"><span style={{ width: `${score}%` }} /></div>
+          <div className="bar" aria-hidden="true">
+            <span style={{ width: `${score}%` }} />
+          </div>
           <span className="sr">{p.readinessAria(score)}</span>
         </>
       ) : (
@@ -95,8 +124,14 @@ export function ProgressDashboard() {
 
   const loadSubjects = useCallback(() => {
     setError(false);
-    fetch('/api/subjects').then((r) => (r.ok ? r.json() : Promise.reject())).then(setSubjects).catch(() => setError(true));
-    fetch('/api/progress/me').then((r) => (r.ok ? r.json() : null)).then(setMe).catch(() => setMe(null));
+    fetch('/api/subjects')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setSubjects)
+      .catch(() => setError(true));
+    fetch('/api/progress/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setMe)
+      .catch(() => setMe(null));
   }, []);
   useEffect(loadSubjects, [loadSubjects]);
 
@@ -105,20 +140,34 @@ export function ProgressDashboard() {
     if (!id) return;
     setDash(null);
     setError(false);
-    fetch(`/api/progress/dashboard?subject=${id}`).then((r) => (r.ok ? r.json() : Promise.reject())).then(setDash).catch(() => setError(true));
+    fetch(`/api/progress/dashboard?subject=${id}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setDash)
+      .catch(() => setError(true));
   }, [id]);
   useEffect(loadDash, [loadDash]);
 
   const pick = (slug: string) => router.replace(`${pathname}?subject=${slug}`, { scroll: false });
-  const noAttempts = dash && dash.chapters.every((c) => c.attempts === 0) && dash.weakest.length === 0;
+  const noAttempts =
+    dash && dash.chapters.every((c) => c.attempts === 0) && dash.weakest.length === 0;
 
   return (
     <section className="pd" aria-labelledby="pd-h" aria-busy={!dash && !error}>
-      <h2 id="pd-h" className="label">{p.title}</h2>
+      <h2 id="pd-h" className="label">
+        {p.title}
+      </h2>
       {subjects && subjects.length > 1 && (
         <div className="chips" role="group" aria-label={p.subjectSwitch}>
           {subjects.map((s) => (
-            <button key={s.id} type="button" className="chip" aria-pressed={s.id === id} onClick={() => pick(s.slug)}>{s.name}</button>
+            <button
+              key={s.id}
+              type="button"
+              className="chip"
+              aria-pressed={s.id === id}
+              onClick={() => pick(s.slug)}
+            >
+              {s.name}
+            </button>
           ))}
         </div>
       )}
@@ -126,13 +175,23 @@ export function ProgressDashboard() {
         {error && (
           <div role="alert" className="player-error">
             <span>{p.error}</span>
-            <button type="button" className="btn secondary" onClick={() => (subjects ? loadDash() : loadSubjects())}>{p.retry}</button>
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={() => (subjects ? loadDash() : loadSubjects())}
+            >
+              {p.retry}
+            </button>
           </div>
         )}
         {!dash && !error && (
           <>
             <div className="skeleton-card" />
-            <div className="pd-stats">{[0, 1, 2].map((i) => <div key={i} className="skeleton-card" />)}</div>
+            <div className="pd-stats">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="skeleton-card" />
+              ))}
+            </div>
           </>
         )}
         {dash && (
@@ -160,7 +219,9 @@ export function ProgressDashboard() {
               <div className="card">
                 <strong>{p.emptyTitle}</strong>
                 <p className="hint">{p.emptyBody}</p>
-                <Link className="btn" href={`/lysari/${current?.slug}`}>{p.emptyCta}</Link>
+                <Link className="btn" href={`/lysari/${current?.slug}`}>
+                  {p.emptyCta}
+                </Link>
               </div>
             ) : (
               <>
@@ -174,12 +235,18 @@ export function ProgressDashboard() {
                       {dash.weakest.map((w) => (
                         <li key={w.objectiveId} data-testid="weak-item">
                           {/* shortcut: S04-T19 owns /lysari/gia-mena; if it is not merged the link 404s, nothing to upgrade once it is. */}
-                          <Link className="card card-link" href={`/lysari/gia-mena?subject=${current?.slug}`}>
+                          <Link
+                            className="card card-link"
+                            href={`/lysari/gia-mena?subject=${current?.slug}`}
+                          >
                             <span>
                               <strong>{w.description}</strong>
                               <small>{p.explain(w.explanation, w.section)}</small>
                             </span>
-                            <span className="pd-practice">{p.practice}<ChevronIcon /></span>
+                            <span className="pd-practice">
+                              {p.practice}
+                              <ChevronIcon />
+                            </span>
                           </Link>
                         </li>
                       ))}

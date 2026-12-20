@@ -10,7 +10,9 @@ const LAST_WEEK = new Date('2026-12-13T10:00:00Z');
 describe('weekStartAthens', () => {
   it('is Monday 00:00 Athens (winter +2, summer +3)', () => {
     expect(weekStartAthens(NOW).toISOString()).toBe('2026-12-13T22:00:00.000Z');
-    expect(weekStartAthens(new Date('2026-07-01T10:00:00Z')).toISOString()).toBe('2026-06-28T21:00:00.000Z');
+    expect(weekStartAthens(new Date('2026-07-01T10:00:00Z')).toISOString()).toBe(
+      '2026-06-28T21:00:00.000Z',
+    );
   });
 });
 
@@ -46,13 +48,19 @@ describe('weeklyLeaderboard', () => {
 
   it('exposes no name, email or raw user id', async () => {
     const json = JSON.stringify(await weeklyLeaderboard(db, 'u3', NOW));
-    for (const bad of ['Name ', '@secret.example', 'other-class', '"u3"', 'userId']) expect(json).not.toContain(bad);
+    for (const bad of ['Name ', '@secret.example', 'other-class', '"u3"', 'userId'])
+      expect(json).not.toContain(bad);
     expect(json).toContain('Μαθητής #');
   });
 
   it('ties share a rank (1, 2, 2, 4) and labels are 8 hex characters', async () => {
     const d2 = await createDb({ url: '', pgliteDir: 'memory://' });
-    for (const [id, x] of [['a', 50], ['b', 40], ['c', 40], ['d', 30]] as const) {
+    for (const [id, x] of [
+      ['a', 50],
+      ['b', 40],
+      ['c', 40],
+      ['d', 30],
+    ] as const) {
       await d2.insert(user).values({ id, name: id, email: `${id}@x.example`, schoolClass: 'A' });
       await d2.insert(xpLedger).values({ userId: id, eventId: `t${id}`, xp: x, createdAt: NOW });
     }

@@ -12,8 +12,12 @@ export function SiteHeader() {
   const canCms = role === 'admin' || role === 'author';
   return (
     <header className="site-header">
-      <a href="#main" className="skip">{el.nav.skip}</a>
-      <Link href="/" className="brand">{el.appName}</Link>
+      <a href="#main" className="skip">
+        {el.nav.skip}
+      </a>
+      <Link href="/" className="brand">
+        {el.appName}
+      </Link>
       {!isPending && <TabBar signedIn={!!data} canCms={canCms} />}
       {isPending ? (
         <span className="skeleton" aria-hidden="true" />
@@ -21,8 +25,12 @@ export function SiteHeader() {
         <AccountMenu name={data.user.name} canCms={canCms} />
       ) : (
         <div className="auth-btns">
-          <Link className="btn secondary" href="/syndesi">{el.nav.signIn}</Link>
-          <Link className="btn" href="/eggrafi">{el.nav.signUp}</Link>
+          <Link className="btn secondary" href="/syndesi">
+            {el.nav.signIn}
+          </Link>
+          <Link className="btn" href="/eggrafi">
+            {el.nav.signUp}
+          </Link>
         </div>
       )}
     </header>

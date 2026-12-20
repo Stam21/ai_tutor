@@ -5,17 +5,37 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnswerSpec, Block } from '@ai-tutor/content-schema'; // type-only
 import { el } from '@ai-tutor/i18n';
 import { ExerciseRenderer } from '../exercise-renderer';
-import { AnswerSpecEditor, BlockEditor, StepsEditor, item, type Errs, type Item } from './block-editor';
+import {
+  AnswerSpecEditor,
+  BlockEditor,
+  StepsEditor,
+  item,
+  type Errs,
+  type Item,
+} from './block-editor';
 import { authClient } from '@/lib/auth-client';
 import { ReviewPanel } from './review-panel';
 import { Badge, type Subject } from './shared';
 
 // shortcut: fixed licence list, move to a server-provided list when legal defines the set.
 const LICENSES = ['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0'];
-const TABS = [['meta', el.cms.tabMeta], ['body', el.cms.tabBody], ['answer', el.cms.tabAnswer], ['preview', el.cms.tabPreview], ['review', el.cms.tabReview]] as const;
+const TABS = [
+  ['meta', el.cms.tabMeta],
+  ['body', el.cms.tabBody],
+  ['answer', el.cms.tabAnswer],
+  ['preview', el.cms.tabPreview],
+  ['review', el.cms.tabReview],
+] as const;
 type Tab = (typeof TABS)[number][0];
 
-type Form = { title: string; subject: string; difficulty: number; source: string; tags: string; license: string };
+type Form = {
+  title: string;
+  subject: string;
+  difficulty: number;
+  source: string;
+  tags: string;
+  license: string;
+};
 const EMPTY: Form = { title: '', subject: '', difficulty: 1, source: '', tags: '', license: '' };
 
 const fieldProps = (name: string, errs: Errs) => ({
@@ -26,7 +46,9 @@ const fieldProps = (name: string, errs: Errs) => ({
   className: errs[name] ? 'field-invalid' : undefined,
 });
 const Err = ({ name, errs }: { name: string; errs: Errs }) => (
-  <span className="error" id={`f-${name}-err`} role="alert">{errs[name]?.join(' ')}</span>
+  <span className="error" id={`f-${name}-err`} role="alert">
+    {errs[name]?.join(' ')}
+  </span>
 );
 
 export function ExerciseEditor({ id: initialId }: { id?: number }) {
@@ -57,7 +79,9 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
   const root = useRef<HTMLDivElement>(null);
 
   const isCreator = ver?.createdBy === userId;
-  const parts = blocks.flatMap((x) => (x.v.type === 'part' ? [{ label: x.v.label, ref: x.v.answerRef }] : []));
+  const parts = blocks.flatMap((x) =>
+    x.v.type === 'part' ? [{ label: x.v.label, ref: x.v.answerRef }] : [],
+  );
   const snapshot = JSON.stringify([form, blocks.map((x) => x.v), answers, steps.map((x) => x.v)]);
   const dirty = snapshot !== base;
   const [preview, setPreview] = useState<Block[]>([]);
@@ -65,11 +89,19 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
   // Draft body with answers restricted to the parts that exist; shared by save and base snapshot.
   const bodyOut = () => ({
     blocks: blocks.map((x) => x.v),
-    answers: Object.fromEntries(parts.map((p) => [p.ref, answers[p.ref] ?? ({ kind: 'numeric', value: 0, tolerance: 0 } as AnswerSpec)])),
+    answers: Object.fromEntries(
+      parts.map((p) => [
+        p.ref,
+        answers[p.ref] ?? ({ kind: 'numeric', value: 0, tolerance: 0 } as AnswerSpec),
+      ]),
+    ),
   });
 
   useEffect(() => {
-    fetch('/api/subjects').then((r) => (r.ok ? r.json() : [])).then(setSubjects).catch(() => {});
+    fetch('/api/subjects')
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setSubjects)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -82,14 +114,25 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
       }
       const ex = await r.json();
       const v = ex.versions[0];
-      const f: Form = { title: ex.title, subject: ex.subject, difficulty: ex.difficulty, source: ex.source ?? '', tags: ex.tags.join(', '), license: ex.license ?? '' };
+      const f: Form = {
+        title: ex.title,
+        subject: ex.subject,
+        difficulty: ex.difficulty,
+        source: ex.source ?? '',
+        tags: ex.tags.join(', '),
+        license: ex.license ?? '',
+      };
       const b = (v.body.blocks as Block[]).map(item);
       const st = (v.solution.steps as { markdown: string }[]).map((s) => item(s.markdown));
       adopt(ex);
-      setForm(f); setBlocks(b); setAnswers(v.body.answers); setSteps(st); setStatus(ex.status); setLoading(false);
+      setForm(f);
+      setBlocks(b);
+      setAnswers(v.body.answers);
+      setSteps(st);
+      setStatus(ex.status);
+      setLoading(false);
       setBase(JSON.stringify([f, b.map((x) => x.v), v.body.answers, st.map((x) => x.v)]));
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {
@@ -99,7 +142,9 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
 
   useEffect(() => {
     if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    const h = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
     window.addEventListener('beforeunload', h);
     return () => window.removeEventListener('beforeunload', h);
   }, [dirty]);
@@ -112,27 +157,48 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
 
   // After a failed save, move focus to the first invalid field.
   useEffect(() => {
-    if (Object.keys(errs).length) root.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    if (Object.keys(errs).length)
+      root.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [errs]);
 
   // Take status and latest version (creator = whoever saved last) from an API exercise payload.
-  function adopt(ex: { status: string; versions: { id: number; version: number; createdBy: string | null }[] }) {
+  function adopt(ex: {
+    status: string;
+    versions: { id: number; version: number; createdBy: string | null }[];
+  }) {
     const v = ex.versions[0];
     setStatus(ex.status);
     setVer({ id: v.id, n: v.version, createdBy: v.createdBy });
   }
 
   async function transition(to: string) {
-    setBusy(true); setGeneral(''); setChanged(false); setConfirming(false);
-    const r = await fetch(`/api/cms/exercises/${id}/transition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to }) }).catch(() => null);
+    setBusy(true);
+    setGeneral('');
+    setChanged(false);
+    setConfirming(false);
+    const r = await fetch(`/api/cms/exercises/${id}/transition`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to }),
+    }).catch(() => null);
     if (r?.ok) {
       adopt(await r.json());
       setChanged(true);
       if (to === 'published') setTimeout(() => badge.current?.focus());
     } else {
-      setGeneral(!r ? el.cms.saveFailed : r.status === 403 ? el.cms.errApprove : r.status === 409 ? el.cms.errTransition : el.cms.saveFailed);
+      setGeneral(
+        !r
+          ? el.cms.saveFailed
+          : r.status === 403
+            ? el.cms.errApprove
+            : r.status === 409
+              ? el.cms.errTransition
+              : el.cms.saveFailed,
+      );
       if (r?.status === 409) {
-        const x = await fetch(`/api/cms/exercises/${id}`).then((q) => q.json()).catch(() => null);
+        const x = await fetch(`/api/cms/exercises/${id}`)
+          .then((q) => q.json())
+          .catch(() => null);
         if (x) adopt(x);
       }
     }
@@ -140,13 +206,20 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
   }
 
   async function save() {
-    setSaving(true); setErrs({}); setGeneral(''); setSaved(false); setChanged(false);
+    setSaving(true);
+    setErrs({});
+    setGeneral('');
+    setSaved(false);
+    setChanged(false);
     const payload = {
       title: form.title,
       subject: form.subject,
       difficulty: form.difficulty,
       source: form.source.trim() || null,
-      tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      tags: form.tags
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean),
       license: form.license || null,
       objectiveIds: [],
       body: bodyOut(),
@@ -186,7 +259,9 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
     if (!d) return;
     const i = (tabs.findIndex(([t]) => t === tab) + d + tabs.length) % tabs.length;
     setTab(tabs[i][0]);
-    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`#tab-${tabs[i][0]}`)?.focus());
+    requestAnimationFrame(() =>
+      root.current?.querySelector<HTMLElement>(`#tab-${tabs[i][0]}`)?.focus(),
+    );
   };
 
   if (loading) return <p role="status">{el.cms.loading}</p>;
@@ -194,93 +269,268 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
   return (
     <div ref={root}>
       <h1>{id ? el.cms.edit : el.cms.new}</h1>
-      <div className="row cms-tabs" role="tablist" onKeyDown={onKey} style={{ marginBottom: '1rem' }}>
+      <div
+        className="row cms-tabs"
+        role="tablist"
+        onKeyDown={onKey}
+        style={{ marginBottom: '1rem' }}
+      >
         {tabs.map(([t, l]) => (
-          <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls={`panel-${t}`} tabIndex={tab === t ? 0 : -1} className={tab === t ? 'btn' : 'btn secondary'} onClick={() => setTab(t)}>{l}</button>
+          <button
+            key={t}
+            id={`tab-${t}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            aria-controls={`panel-${t}`}
+            tabIndex={tab === t ? 0 : -1}
+            className={tab === t ? 'btn' : 'btn secondary'}
+            onClick={() => setTab(t)}
+          >
+            {l}
+          </button>
         ))}
       </div>
       <div className="cms-split">
         <div className="cms-fields">
           <div id="panel-meta" role="tabpanel" aria-labelledby="tab-meta" className={panel('meta')}>
             <div className="card cms-fields cms-meta">
-              <label className="span2">{el.cms.fieldTitle}
-                <input {...fieldProps('title', errs)} required value={form.title} onChange={(e) => set('title', e.target.value)} />
+              <label className="span2">
+                {el.cms.fieldTitle}
+                <input
+                  {...fieldProps('title', errs)}
+                  required
+                  value={form.title}
+                  onChange={(e) => set('title', e.target.value)}
+                />
                 <Err name="title" errs={errs} />
               </label>
-              <label>{el.cms.subject}
-                <select {...fieldProps('subject', errs)} value={form.subject} onChange={(e) => set('subject', e.target.value)}>
+              <label>
+                {el.cms.subject}
+                <select
+                  {...fieldProps('subject', errs)}
+                  value={form.subject}
+                  onChange={(e) => set('subject', e.target.value)}
+                >
                   <option value="" />
-                  {subjects.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
+                  {subjects.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {s.name}
+                    </option>
+                  ))}
                 </select>
                 <Err name="subject" errs={errs} />
               </label>
-              <label>{el.cms.difficulty}
-                <select {...fieldProps('difficulty', errs)} value={form.difficulty} onChange={(e) => set('difficulty', Number(e.target.value))}>
-                  {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{d}</option>)}
+              <label>
+                {el.cms.difficulty}
+                <select
+                  {...fieldProps('difficulty', errs)}
+                  value={form.difficulty}
+                  onChange={(e) => set('difficulty', Number(e.target.value))}
+                >
+                  {[1, 2, 3, 4, 5].map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
                 </select>
                 <Err name="difficulty" errs={errs} />
               </label>
-              <label className="span2">{el.cms.source}
-                <input {...fieldProps('source', errs)} value={form.source} onChange={(e) => set('source', e.target.value)} />
+              <label className="span2">
+                {el.cms.source}
+                <input
+                  {...fieldProps('source', errs)}
+                  value={form.source}
+                  onChange={(e) => set('source', e.target.value)}
+                />
                 <Err name="source" errs={errs} />
               </label>
-              <label>{el.cms.tags} <span className="hint">{el.cms.tagsHint}</span>
-                <input {...fieldProps('tags', errs)} value={form.tags} onChange={(e) => set('tags', e.target.value)} />
+              <label>
+                {el.cms.tags} <span className="hint">{el.cms.tagsHint}</span>
+                <input
+                  {...fieldProps('tags', errs)}
+                  value={form.tags}
+                  onChange={(e) => set('tags', e.target.value)}
+                />
                 <Err name="tags" errs={errs} />
               </label>
-              <label>{el.cms.license}
-                <select {...fieldProps('license', errs)} value={form.license} onChange={(e) => set('license', e.target.value)}>
+              <label>
+                {el.cms.license}
+                <select
+                  {...fieldProps('license', errs)}
+                  value={form.license}
+                  onChange={(e) => set('license', e.target.value)}
+                >
                   <option value="" />
-                  {LICENSES.map((l) => <option key={l} value={l}>{l}</option>)}
+                  {LICENSES.map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
                 </select>
                 <Err name="license" errs={errs} />
               </label>
             </div>
           </div>
           <div id="panel-body" role="tabpanel" aria-labelledby="tab-body" className={panel('body')}>
-            <BlockEditor blocks={blocks} setBlocks={setBlocks} urls={urls} onUrl={(m, u) => setUrls((x) => ({ ...x, [m]: u }))} error={errs.body?.join(' ')} onMoved={setMoved} />
+            <BlockEditor
+              blocks={blocks}
+              setBlocks={setBlocks}
+              urls={urls}
+              onUrl={(m, u) => setUrls((x) => ({ ...x, [m]: u }))}
+              error={errs.body?.join(' ')}
+              onMoved={setMoved}
+            />
           </div>
-          <div id="panel-answer" role="tabpanel" aria-labelledby="tab-answer" className={panel('answer')}>
+          <div
+            id="panel-answer"
+            role="tabpanel"
+            aria-labelledby="tab-answer"
+            className={panel('answer')}
+          >
             <AnswerSpecEditor parts={parts} answers={answers} setAnswers={setAnswers} />
-            <StepsEditor steps={steps} setSteps={setSteps} error={errs.solution?.join(' ')} onMoved={setMoved} />
+            <StepsEditor
+              steps={steps}
+              setSteps={setSteps}
+              error={errs.solution?.join(' ')}
+              onMoved={setMoved}
+            />
           </div>
-          <p role="status" className="hint">{moved}</p>
+          <p role="status" className="hint">
+            {moved}
+          </p>
           {id && ver && userId && (
-            <div id="panel-review" role="tabpanel" aria-labelledby="tab-review" className={panel('review')}>
+            <div
+              id="panel-review"
+              role="tabpanel"
+              aria-labelledby="tab-review"
+              className={panel('review')}
+            >
               <ReviewPanel exerciseId={id} versionId={ver.id} version={ver.n} userId={userId} />
             </div>
           )}
-          <div className="cms-actions" aria-busy={busy} onKeyDown={(e) => { if (e.key === 'Escape' && confirming) { setConfirming(false); setTimeout(() => archiveBtn.current?.focus()); } }}>
-            <button type="button" className="btn" disabled={saving || !dirty} onClick={() => save()}>{saving ? el.cms.loading : el.cms.save}</button>
+          <div
+            className="cms-actions"
+            aria-busy={busy}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && confirming) {
+                setConfirming(false);
+                setTimeout(() => archiveBtn.current?.focus());
+              }
+            }}
+          >
+            <button
+              type="button"
+              className="btn"
+              disabled={saving || !dirty}
+              onClick={() => save()}
+            >
+              {saving ? el.cms.loading : el.cms.save}
+            </button>
             {id && confirming ? (
               <>
                 <p>{el.cms.archiveConfirm}</p>
-                <button type="button" className="btn" disabled={busy} onClick={() => transition('archived')}>{el.cms.archiveYes}</button>
-                <button type="button" className="btn secondary" autoFocus onClick={() => { setConfirming(false); setTimeout(() => archiveBtn.current?.focus()); }}>{el.cms.cancel}</button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={busy}
+                  onClick={() => transition('archived')}
+                >
+                  {el.cms.archiveYes}
+                </button>
+                <button
+                  type="button"
+                  className="btn secondary"
+                  autoFocus
+                  onClick={() => {
+                    setConfirming(false);
+                    setTimeout(() => archiveBtn.current?.focus());
+                  }}
+                >
+                  {el.cms.cancel}
+                </button>
               </>
             ) : id && status === 'archived' ? (
               <p className="hint">{el.cms.archivedNote}</p>
-            ) : id && (
-              <>
-                {status === 'draft' && <button type="button" className="btn secondary" disabled={busy || saving || dirty} onClick={() => transition('review')}>{busy ? el.cms.loading : el.cms.submit}</button>}
-                {status === 'review' && isCreator && <p className="hint">{el.cms.creatorCannotApprove}</p>}
-                {status === 'review' && !isCreator && <button type="button" className="btn" disabled={busy || saving || dirty} onClick={() => transition('published')}>{el.cms.approve}</button>}
-                {status === 'review' && <button type="button" className="btn secondary" disabled={busy || saving || dirty} onClick={() => transition('draft')}>{el.cms.backToDraft}</button>}
-                <button ref={archiveBtn} type="button" className="btn secondary" disabled={busy || saving || dirty} onClick={() => setConfirming(true)}>{el.cms.archive}</button>
-                {dirty && <span className="hint">{el.cms.saveFirst}</span>}
-              </>
+            ) : (
+              id && (
+                <>
+                  {status === 'draft' && (
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      disabled={busy || saving || dirty}
+                      onClick={() => transition('review')}
+                    >
+                      {busy ? el.cms.loading : el.cms.submit}
+                    </button>
+                  )}
+                  {status === 'review' && isCreator && (
+                    <p className="hint">{el.cms.creatorCannotApprove}</p>
+                  )}
+                  {status === 'review' && !isCreator && (
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={busy || saving || dirty}
+                      onClick={() => transition('published')}
+                    >
+                      {el.cms.approve}
+                    </button>
+                  )}
+                  {status === 'review' && (
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      disabled={busy || saving || dirty}
+                      onClick={() => transition('draft')}
+                    >
+                      {el.cms.backToDraft}
+                    </button>
+                  )}
+                  <button
+                    ref={archiveBtn}
+                    type="button"
+                    className="btn secondary"
+                    disabled={busy || saving || dirty}
+                    onClick={() => setConfirming(true)}
+                  >
+                    {el.cms.archive}
+                  </button>
+                  {dirty && <span className="hint">{el.cms.saveFirst}</span>}
+                </>
+              )
             )}
-            <span ref={badge} tabIndex={-1}><Badge status={status} /></span>
+            <span ref={badge} tabIndex={-1}>
+              <Badge status={status} />
+            </span>
             <span role="status">{saved ? el.cms.saved : changed ? el.cms.statusChanged : ''}</span>
             {dirty && <span className="hint">{el.cms.unsaved}</span>}
-            {general && <span className="error" role="alert">{general}</span>}
+            {general && (
+              <span className="error" role="alert">
+                {general}
+              </span>
+            )}
           </div>
         </div>
-        <div id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" className={panel('preview')}>
-          <div className="card cms-preview" aria-label={el.cms.tabPreview} aria-live="off" role="region">
+        <div
+          id="panel-preview"
+          role="tabpanel"
+          aria-labelledby="tab-preview"
+          className={panel('preview')}
+        >
+          <div
+            className="card cms-preview"
+            aria-label={el.cms.tabPreview}
+            aria-live="off"
+            role="region"
+          >
             <h2>{el.cms.tabPreview}</h2>
             {/* shortcut: unsaved-upload previews use the upload URL; loaded drafts guess .png, add a draft media endpoint to fix */}
-            <ExerciseRenderer body={{ blocks: preview }} mediaUrl={(m) => urls[m] ?? `/api/media/${encodeURIComponent(m)}.png`} />
+            <ExerciseRenderer
+              body={{ blocks: preview }}
+              mediaUrl={(m) => urls[m] ?? `/api/media/${encodeURIComponent(m)}.png`}
+            />
           </div>
         </div>
       </div>

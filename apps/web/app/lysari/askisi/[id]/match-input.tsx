@@ -18,7 +18,15 @@ function shuffled(n: number, seed: string) {
   return a;
 }
 
-type Props = { part: string; left: string[]; right: string[]; value: string[]; busy: boolean; describedBy: string; onChange: (v: string[]) => void };
+type Props = {
+  part: string;
+  left: string[];
+  right: string[];
+  value: string[];
+  busy: boolean;
+  describedBy: string;
+  onChange: (v: string[]) => void;
+};
 
 export function MatchingInput({ part, left, right, value, busy, describedBy, onChange }: Props) {
   const L = el.match.letters;
@@ -29,17 +37,29 @@ export function MatchingInput({ part, left, right, value, busy, describedBy, onC
   useEffect(() => setOrder(shuffled(right.length, part)), [right.length, part]); // after mount: no hydration mismatch
   const [sel, setSel] = useState<Sel>(null);
   const [live, setLive] = useState('');
-  const [drag, setDrag] = useState<{ j: number; x: number; y: number; over: number | null } | null>(null);
+  const [drag, setDrag] = useState<{ j: number; x: number; y: number; over: number | null } | null>(
+    null,
+  );
   const moved = useRef(false);
   const root = useRef<HTMLDivElement>(null);
-  const focusLeft = (i: number) => setTimeout(() => root.current?.querySelector<HTMLElement>(`[data-testid="match-left-${part}-${i}"]`)?.focus(), 0);
+  const focusLeft = (i: number) =>
+    setTimeout(
+      () =>
+        root.current
+          ?.querySelector<HTMLElement>(`[data-testid="match-left-${part}-${i}"]`)
+          ?.focus(),
+      0,
+    );
 
   const commit = (next: [number, number][]) => onChange(next.map(([a, b]) => `${a}:${b}`));
   const setPair = (i: number, j: number) => {
     const old = lOf(j);
     commit([...pairs.filter((p) => p[0] !== i && p[1] !== j), [i, j]]);
     setSel(null);
-    setLive(el.match.paired(i + 1, L[j]) + (old !== undefined && old !== i ? `. ${el.match.unpaired(old + 1)}` : ''));
+    setLive(
+      el.match.paired(i + 1, L[j]) +
+        (old !== undefined && old !== i ? `. ${el.match.unpaired(old + 1)}` : ''),
+    );
     focusLeft(i);
   };
   const unpair = (i: number) => {
@@ -50,7 +70,10 @@ export function MatchingInput({ part, left, right, value, busy, describedBy, onC
   const pick = (side: 'l' | 'r', i: number) => {
     if (busy) return;
     if (sel && sel.side === side) {
-      if (sel.i === i) { setSel(null); return; }
+      if (sel.i === i) {
+        setSel(null);
+        return;
+      }
     } else if (sel) {
       const [li, rj] = side === 'l' ? [i, sel.i] : [sel.i, i];
       if (side === 'r' && rOf(li) === rj) unpair(li);
@@ -63,7 +86,8 @@ export function MatchingInput({ part, left, right, value, busy, describedBy, onC
 
   const onDown = (e: React.PointerEvent, j: number) => {
     if (busy || e.button) return;
-    const sx = e.clientX, sy = e.clientY;
+    const sx = e.clientX,
+      sy = e.clientY;
     const t = e.currentTarget as HTMLElement;
     t.setPointerCapture(e.pointerId);
     moved.current = false;
@@ -91,7 +115,12 @@ export function MatchingInput({ part, left, right, value, busy, describedBy, onC
   };
 
   return (
-    <div ref={root} data-testid={`match-${part}`} aria-describedby={describedBy} onKeyDown={(e) => e.key === 'Escape' && sel && setSel(null)}>
+    <div
+      ref={root}
+      data-testid={`match-${part}`}
+      aria-describedby={describedBy}
+      onKeyDown={(e) => e.key === 'Escape' && sel && setSel(null)}
+    >
       <p className="hint">{el.match.hint}</p>
       <div className="match-cols">
         <div className="match-col">
@@ -111,14 +140,35 @@ export function MatchingInput({ part, left, right, value, busy, describedBy, onC
                   disabled={busy}
                   aria-disabled={busy}
                   onClick={() => pick('l', i)}
-                  onKeyDown={(e) => (e.key === 'Delete' || e.key === 'Backspace') && j !== undefined && (e.preventDefault(), unpair(i))}
+                  onKeyDown={(e) =>
+                    (e.key === 'Delete' || e.key === 'Backspace') &&
+                    j !== undefined &&
+                    (e.preventDefault(), unpair(i))
+                  }
                 >
                   <span className="match-badge">{i + 1}</span>
-                  <span><Rich src={t} /></span>
-                  {j !== undefined && <span id={`match-pair-${part}-${i}`} data-testid={`match-pair-${part}-${i}`} className="match-with">{el.match.pairedWith(L[j])}</span>}
+                  <span>
+                    <Rich src={t} />
+                  </span>
+                  {j !== undefined && (
+                    <span
+                      id={`match-pair-${part}-${i}`}
+                      data-testid={`match-pair-${part}-${i}`}
+                      className="match-with"
+                    >
+                      {el.match.pairedWith(L[j])}
+                    </span>
+                  )}
                 </button>
                 {j !== undefined && (
-                  <button type="button" className="btn secondary match-unpair" data-testid={`match-unpair-${part}-${i}`} aria-label={el.match.unpairItem(i + 1)} disabled={busy} onClick={() => unpair(i)}>
+                  <button
+                    type="button"
+                    className="btn secondary match-unpair"
+                    data-testid={`match-unpair-${part}-${i}`}
+                    aria-label={el.match.unpairItem(i + 1)}
+                    disabled={busy}
+                    onClick={() => unpair(i)}
+                  >
                     {el.match.unpair}
                   </button>
                 )}
@@ -141,18 +191,40 @@ export function MatchingInput({ part, left, right, value, busy, describedBy, onC
                 aria-disabled={busy}
                 onClick={() => !moved.current && pick('r', j)}
               >
-                <span className="match-handle" aria-hidden="true" title={el.match.dragHandle} data-testid={`match-handle-${part}-${j}`} onPointerDown={(e) => onDown(e, j)}>⠿</span>
+                <span
+                  className="match-handle"
+                  aria-hidden="true"
+                  title={el.match.dragHandle}
+                  data-testid={`match-handle-${part}-${j}`}
+                  onPointerDown={(e) => onDown(e, j)}
+                >
+                  ⠿
+                </span>
                 <span className="match-badge">{L[j]}</span>
-                <span><Rich src={right[j]} /></span>
-                <span className="sr-only">{o !== undefined ? el.match.pairedWith(String(o + 1)) : el.match.free}</span>
-                {o !== undefined && <span className="match-badge" aria-hidden="true">{o + 1}</span>}
+                <span>
+                  <Rich src={right[j]} />
+                </span>
+                <span className="sr-only">
+                  {o !== undefined ? el.match.pairedWith(String(o + 1)) : el.match.free}
+                </span>
+                {o !== undefined && (
+                  <span className="match-badge" aria-hidden="true">
+                    {o + 1}
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
       </div>
-      <p className="sr-only" role="status" aria-atomic="true" data-testid={`match-live-${part}`}>{live}</p>
-      {drag && <div className="match-clone" style={{ left: drag.x + 8, top: drag.y + 8 }}><Rich src={right[drag.j]} /></div>}
+      <p className="sr-only" role="status" aria-atomic="true" data-testid={`match-live-${part}`}>
+        {live}
+      </p>
+      {drag && (
+        <div className="match-clone" style={{ left: drag.x + 8, top: drag.y + 8 }}>
+          <Rich src={right[drag.j]} />
+        </div>
+      )}
     </div>
   );
 }

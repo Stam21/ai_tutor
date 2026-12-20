@@ -1,4 +1,13 @@
-import { Controller, ForbiddenException, Get, Headers as HeadersParam, Inject, OnModuleInit, Param, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  ForbiddenException,
+  Get,
+  Headers as HeadersParam,
+  Inject,
+  OnModuleInit,
+  Param,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
@@ -15,7 +24,8 @@ export class ParentSummaryController implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) startDigestTimer(this.db, consoleEmail);
+    if (process.env.NODE_ENV !== 'test' && !process.env.VITEST)
+      startDigestTimer(this.db, consoleEmail);
   }
 
   @Get('children/:id/summary')

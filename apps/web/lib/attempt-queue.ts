@@ -26,7 +26,8 @@ export function drain(send: (a: QueuedAttempt) => Promise<{ status: number }>): 
     for (const a of load()) {
       try {
         const { status } = await send(a);
-        if ((status >= 200 && status < 300) || status === 409) save(load().filter((x) => x.idempotencyKey !== a.idempotencyKey));
+        if ((status >= 200 && status < 300) || status === 409)
+          save(load().filter((x) => x.idempotencyKey !== a.idempotencyKey));
       } catch {
         return; // still offline: keep the rest for the next reconnect
       }

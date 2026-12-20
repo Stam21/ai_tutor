@@ -1,4 +1,13 @@
-import { BadRequestException, Controller, Get, Headers as HeadersParam, Inject, NotFoundException, Query, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Headers as HeadersParam,
+  Inject,
+  NotFoundException,
+  Query,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { z } from 'zod';
 import { DB } from '../db.module';
 import type { Db } from '../db';
@@ -27,7 +36,11 @@ export class ProgressController {
     const session = await this.auth.api.getSession({ headers: new Headers(headers) });
     if (!session) throw new UnauthorizedException();
     const p = dashboardQuery.safeParse(raw);
-    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    if (!p.success)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: z.flattenError(p.error),
+      });
     const r = await dashboard(this.db, session.user.id, p.data.subject);
     if (!r) throw new NotFoundException();
     return r;

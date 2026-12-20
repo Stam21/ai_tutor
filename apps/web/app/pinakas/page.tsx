@@ -26,8 +26,14 @@ export default function Dashboard() {
       <h1>{el.dashboard.hello(user.name)}</h1>
       {user.consentStatus === 'pending' && <p className="notice">{el.dashboard.consentPending}</p>}
       <div className="lib-chips">
-        <Link href="/lysari/apothikevmena" className="chip"><StarIcon />{el.library.bookmarksTitle}</Link>
-        <Link href="/lysari/lathi" className="chip"><AlertCircleIcon />{el.library.mistakesTitle}</Link>
+        <Link href="/lysari/apothikevmena" className="chip">
+          <StarIcon />
+          {el.library.bookmarksTitle}
+        </Link>
+        <Link href="/lysari/lathi" className="chip">
+          <AlertCircleIcon />
+          {el.library.mistakesTitle}
+        </Link>
       </div>
       <Suspense fallback={null}>
         <ProgressDashboard />

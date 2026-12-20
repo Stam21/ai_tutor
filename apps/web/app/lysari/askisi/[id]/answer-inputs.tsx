@@ -26,10 +26,22 @@ export function parseNum(t: string): number | null {
 }
 
 export const isAnswered = (i: Input | undefined, v: Value | undefined) =>
-  !!i && !!v && (i.kind === 'fill_blank' ? v.some((x) => x.trim()) : i.kind === 'mcq' || i.kind === 'multi_select' || i.kind === 'matching' ? v.length > 0 : !!v[0]?.trim()) && i.kind !== 'ordering';
+  !!i &&
+  !!v &&
+  (i.kind === 'fill_blank'
+    ? v.some((x) => x.trim())
+    : i.kind === 'mcq' || i.kind === 'multi_select' || i.kind === 'matching'
+      ? v.length > 0
+      : !!v[0]?.trim()) &&
+  i.kind !== 'ordering';
 
 /** Message for an unsendable math answer (over the API's 2000 limit, or MathLive syntax errors / empty placeholders), else null. */
-export const mathError = (v: Value | undefined) => (v?.[0] && v[0].length > 2000 ? el.math.tooLong : v?.[0] && (v[1] || v[0].includes('\\placeholder')) ? el.math.invalid : null);
+export const mathError = (v: Value | undefined) =>
+  v?.[0] && v[0].length > 2000
+    ? el.math.tooLong
+    : v?.[0] && (v[1] || v[0].includes('\\placeholder'))
+      ? el.math.invalid
+      : null;
 
 /** null when the part is unanswered, unsupported, or (numeric) not a number. */
 export function toPayload(i: Input, v: Value): AnswerPayload | null {
@@ -39,7 +51,12 @@ export function toPayload(i: Input, v: Value): AnswerPayload | null {
     case 'multi_select':
       return { type: 'choices', selected: v.map(Number).sort((a, b) => a - b) };
     case 'matching':
-      return { type: 'matching', pairs: v.map((s) => s.split(':').map(Number) as [number, number]).sort((a, b) => a[0] - b[0]) };
+      return {
+        type: 'matching',
+        pairs: v
+          .map((s) => s.split(':').map(Number) as [number, number])
+          .sort((a, b) => a[0] - b[0]),
+      };
     case 'true_false':
       return { type: 'true_false', value: v[0] as 'Σωστό' | 'Λάθος' };
     case 'numeric': {
@@ -57,9 +74,27 @@ export function toPayload(i: Input, v: Value): AnswerPayload | null {
   }
 }
 
-type Props = { part: string; input: Input | undefined; value: Value; busy: boolean; verdict?: Verdict; numError: boolean; onChange: (v: Value) => void; onSubmit: () => void };
+type Props = {
+  part: string;
+  input: Input | undefined;
+  value: Value;
+  busy: boolean;
+  verdict?: Verdict;
+  numError: boolean;
+  onChange: (v: Value) => void;
+  onSubmit: () => void;
+};
 
-export function AnswerSlot({ part, input, value, busy, verdict, numError, onChange, onSubmit }: Props) {
+export function AnswerSlot({
+  part,
+  input,
+  value,
+  busy,
+  verdict,
+  numError,
+  onChange,
+  onSubmit,
+}: Props) {
   const cls = `slot${verdict ? ` slot-${verdict}` : ''}`;
   const desc = `fb-${part}`;
   if (!input || input.kind === 'ordering') return <p className="hint">{el.answer.unsupported}</p>;
@@ -67,7 +102,15 @@ export function AnswerSlot({ part, input, value, busy, verdict, numError, onChan
   if (input.kind === 'matching') {
     return (
       <div className={cls}>
-        <MatchingInput part={part} left={input.left} right={input.right} value={value} busy={busy} describedBy={desc} onChange={onChange} />
+        <MatchingInput
+          part={part}
+          left={input.left}
+          right={input.right}
+          value={value}
+          busy={busy}
+          describedBy={desc}
+          onChange={onChange}
+        />
       </div>
     );
   }
@@ -75,7 +118,15 @@ export function AnswerSlot({ part, input, value, busy, verdict, numError, onChan
   if (input.kind === 'expression') {
     return (
       <div className={`${cls} math-slot`}>
-        <MathInput part={part} value={value} busy={busy} error={numError ? (mathError(value) ?? undefined) : undefined} describedBy={desc} onChange={onChange} onSubmit={onSubmit} />
+        <MathInput
+          part={part}
+          value={value}
+          busy={busy}
+          error={numError ? (mathError(value) ?? undefined) : undefined}
+          describedBy={desc}
+          onChange={onChange}
+          onSubmit={onSubmit}
+        />
       </div>
     );
   }
@@ -95,9 +146,19 @@ export function AnswerSlot({ part, input, value, busy, verdict, numError, onChan
               checked={value.includes(String(i))}
               disabled={busy}
               aria-disabled={busy}
-              onChange={(e) => onChange(multi ? (e.target.checked ? [...value, String(i)] : value.filter((x) => x !== String(i))) : [String(i)])}
+              onChange={(e) =>
+                onChange(
+                  multi
+                    ? e.target.checked
+                      ? [...value, String(i)]
+                      : value.filter((x) => x !== String(i))
+                    : [String(i)],
+                )
+              }
             />
-            <span><Rich src={o} /></span>
+            <span>
+              <Rich src={o} />
+            </span>
           </label>
         ))}
       </div>
@@ -107,9 +168,22 @@ export function AnswerSlot({ part, input, value, busy, verdict, numError, onChan
   if (input.kind === 'true_false') {
     return (
       <div className={`${cls} seg seg2`} aria-describedby={desc}>
-        {([[el.answer.true, 'true'], [el.answer.false, 'false']] as const).map(([t, k]) => (
+        {(
+          [
+            [el.answer.true, 'true'],
+            [el.answer.false, 'false'],
+          ] as const
+        ).map(([t, k]) => (
           <label key={k} className="opt segopt">
-            <input data-testid={`tf-${part}-${k}`} type="radio" name={`tf-${part}`} checked={value[0] === t} disabled={busy} aria-disabled={busy} onChange={() => onChange([t])} />
+            <input
+              data-testid={`tf-${part}-${k}`}
+              type="radio"
+              name={`tf-${part}`}
+              checked={value[0] === t}
+              disabled={busy}
+              aria-disabled={busy}
+              onChange={() => onChange([t])}
+            />
             <span>{t}</span>
           </label>
         ))}
@@ -153,7 +227,9 @@ export function AnswerSlot({ part, input, value, busy, verdict, numError, onChan
       <div className={cls} aria-describedby={desc}>
         {Array.from({ length: input.blanks }, (_, n) => (
           <div key={n} className="blank">
-            <label htmlFor={`blank-${part}-${n + 1}`}>{el.answer.blankLabel(n + 1, input.blanks)}</label>
+            <label htmlFor={`blank-${part}-${n + 1}`}>
+              {el.answer.blankLabel(n + 1, input.blanks)}
+            </label>
             <input
               id={`blank-${part}-${n + 1}`}
               data-testid={`blank-${part}-${n + 1}`}
@@ -163,7 +239,13 @@ export function AnswerSlot({ part, input, value, busy, verdict, numError, onChan
               spellCheck={false}
               value={value[n] ?? ''}
               readOnly={busy}
-              onChange={(e) => onChange(Array.from({ length: input.blanks }, (_, k) => (k === n ? e.target.value : (value[k] ?? ''))))}
+              onChange={(e) =>
+                onChange(
+                  Array.from({ length: input.blanks }, (_, k) =>
+                    k === n ? e.target.value : (value[k] ?? ''),
+                  ),
+                )
+              }
             />
           </div>
         ))}
@@ -174,33 +256,63 @@ export function AnswerSlot({ part, input, value, busy, verdict, numError, onChan
   return (
     <div className={cls}>
       <label htmlFor={`freetext-${part}`}>{el.answer.freeTextLabel}</label>
-      <textarea id={`freetext-${part}`} data-testid={`freetext-${part}`} rows={6} aria-describedby={desc} value={value[0] ?? ''} readOnly={busy} onChange={(e) => onChange([e.target.value])} />
+      <textarea
+        id={`freetext-${part}`}
+        data-testid={`freetext-${part}`}
+        rows={6}
+        aria-describedby={desc}
+        value={value[0] ?? ''}
+        readOnly={busy}
+        onChange={(e) => onChange([e.target.value])}
+      />
     </div>
   );
 }
 
 export type Reveal = { modelAnswer: string; rubric: string[] };
-export type Free = { key: string; text: string; attemptId?: number; reveal?: Reveal; loading: boolean; failed: boolean; saved?: SelfAssess; save: 'idle' | 'saving' | 'saved' | 'error' };
+export type Free = {
+  key: string;
+  text: string;
+  attemptId?: number;
+  reveal?: Reveal;
+  loading: boolean;
+  failed: boolean;
+  saved?: SelfAssess;
+  save: 'idle' | 'saving' | 'saved' | 'error';
+};
 
 export function RevealPanel({ part, f, onRetry }: { part: string; f: Free; onRetry: () => void }) {
   const id = `reveal-title-${part}`;
   return (
-    <section className="reveal" data-testid={`reveal-${part}`} aria-labelledby={id} aria-busy={f.loading}>
+    <section
+      className="reveal"
+      data-testid={`reveal-${part}`}
+      aria-labelledby={id}
+      aria-busy={f.loading}
+    >
       <h3 id={id}>{el.answer.revealTitle}</h3>
       {f.loading && <p className="hint">{el.answer.revealLoading}</p>}
       {f.failed && (
         <>
-          <p role="alert" className="error">{el.answer.revealError}</p>
-          <button type="button" className="btn secondary" onClick={onRetry}>{el.player.retry}</button>
+          <p role="alert" className="error">
+            {el.answer.revealError}
+          </p>
+          <button type="button" className="btn secondary" onClick={onRetry}>
+            {el.player.retry}
+          </button>
         </>
       )}
       {f.reveal && (
         <>
-          <p><Rich src={f.reveal.modelAnswer} /></p>
+          <p>
+            <Rich src={f.reveal.modelAnswer} />
+          </p>
           <h4>{el.answer.criteriaTitle}</h4>
           <ul data-testid={`reveal-criteria-${part}`} className="criteria">
             {f.reveal.rubric.map((r, i) => (
-              <li key={i}><Rich src={r} /></li>
+              <li key={i}>
+                <Rich src={r} />
+              </li>
             ))}
           </ul>
           <p className="hint">{el.answer.revealNote}</p>
@@ -210,9 +322,21 @@ export function RevealPanel({ part, f, onRetry }: { part: string; f: Free; onRet
   );
 }
 
-const OPTS: [SelfAssess, 'correct' | 'partial' | 'wrong'][] = [[el.answer.true as SelfAssess, 'correct'], [el.answer.partial as SelfAssess, 'partial'], [el.answer.false as SelfAssess, 'wrong']];
+const OPTS: [SelfAssess, 'correct' | 'partial' | 'wrong'][] = [
+  [el.answer.true as SelfAssess, 'correct'],
+  [el.answer.partial as SelfAssess, 'partial'],
+  [el.answer.false as SelfAssess, 'wrong'],
+];
 
-export function SelfAssessment({ part, f, onPick }: { part: string; f: Free; onPick: (v: SelfAssess) => void }) {
+export function SelfAssessment({
+  part,
+  f,
+  onPick,
+}: {
+  part: string;
+  f: Free;
+  onPick: (v: SelfAssess) => void;
+}) {
   const busy = f.save === 'saving';
   return (
     <fieldset className="selfassess" aria-busy={busy}>
@@ -220,13 +344,27 @@ export function SelfAssessment({ part, f, onPick }: { part: string; f: Free; onP
       <div className="seg seg3">
         {OPTS.map(([v, k]) => (
           <label key={k} className="opt segopt">
-            <input data-testid={`selfassess-${part}-${k}`} type="radio" name={`sa-${part}`} checked={f.saved === v} onChange={() => onPick(v)} />
+            <input
+              data-testid={`selfassess-${part}-${k}`}
+              type="radio"
+              name={`sa-${part}`}
+              checked={f.saved === v}
+              onChange={() => onPick(v)}
+            />
             <span>{v}</span>
           </label>
         ))}
       </div>
-      {f.save === 'saved' && <p className="hint ok" data-testid={`selfassess-saved-${part}`}>{el.answer.selfAssessSaved}</p>}
-      {f.save === 'error' && <p role="alert" className="error">{el.answer.selfAssessError}</p>}
+      {f.save === 'saved' && (
+        <p className="hint ok" data-testid={`selfassess-saved-${part}`}>
+          {el.answer.selfAssessSaved}
+        </p>
+      )}
+      {f.save === 'error' && (
+        <p role="alert" className="error">
+          {el.answer.selfAssessError}
+        </p>
+      )}
     </fieldset>
   );
 }

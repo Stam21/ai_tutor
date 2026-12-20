@@ -1,14 +1,24 @@
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
-const SIZES = { '360': { width: 360, height: 740 }, desktop: { width: 1280, height: 800 } } as const;
-const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+const SIZES = {
+  '360': { width: 360, height: 740 },
+  desktop: { width: 1280, height: 800 },
+} as const;
+const noHScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 async function open(page: Page, baseURL: string, signedIn: boolean) {
   await page.goto('/');
-  if (signedIn) await page.request.post('/api/auth/sign-in/email', { data: { email: 'test@example.com', password: 'test' }, headers: { origin: baseURL } });
+  if (signedIn)
+    await page.request.post('/api/auth/sign-in/email', {
+      data: { email: 'test@example.com', password: 'test' },
+      headers: { origin: baseURL },
+    });
   const { items } = await (await page.request.get('/api/exercises')).json();
-  await page.goto(`/lysari/askisi/${items.find((i: { slug: string }) => i.slug === 'dev-free-text').id}`);
+  await page.goto(
+    `/lysari/askisi/${items.find((i: { slug: string }) => i.slug === 'dev-free-text').id}`,
+  );
   await expect(page.getByTestId('check-btn')).toBeVisible();
   const ok = page.getByRole('button', { name: el.legal.cookieOk });
   if (await ok.count()) await ok.click();
@@ -19,7 +29,10 @@ for (const scheme of ['light', 'dark'] as const) {
     test.describe(`${scheme} ${w}`, () => {
       test.use({ colorScheme: scheme, viewport: size });
 
-      test('hint, next step, full in order; one request per click; no request before an attempt', async ({ page, baseURL }) => {
+      test('hint, next step, full in order; one request per click; no request before an attempt', async ({
+        page,
+        baseURL,
+      }) => {
         await open(page, baseURL!, true);
         let reveals = 0;
         page.on('request', (r) => r.url().endsWith('/practice/reveal') && reveals++);
@@ -28,7 +41,8 @@ for (const scheme of ['light', 'dark'] as const) {
         const fullB = page.getByTestId('reveal-full-btn');
 
         // before an attempt: disabled with the reason, nothing sent
-        for (const b of [hintB, nextB, fullB]) await expect(b).toHaveAttribute('aria-disabled', 'true');
+        for (const b of [hintB, nextB, fullB])
+          await expect(b).toHaveAttribute('aria-disabled', 'true');
         await expect(page.getByTestId('reveal-reason')).toHaveText(el.reveal.needCheck);
         await hintB.click({ force: true });
         expect(reveals).toBe(0);
@@ -62,9 +76,20 @@ for (const scheme of ['light', 'dark'] as const) {
         expect(reveals - base).toBe(3);
         // inline math stays on the same line as the text (paragraph, not grid rows)
         const sol = page.getByTestId('reveal-full-solution');
-        expect(await sol.locator('p').first().evaluate((p) => { const k = p.querySelector('.katex')!.getBoundingClientRect().top; return k - p.getBoundingClientRect().top < 30; })).toBe(true);
+        expect(
+          await sol
+            .locator('p')
+            .first()
+            .evaluate((p) => {
+              const k = p.querySelector('.katex')!.getBoundingClientRect().top;
+              return k - p.getBoundingClientRect().top < 30;
+            }),
+        ).toBe(true);
         expect(await noHScroll(page)).toBe(true);
-        await page.screenshot({ path: `.e2e/screenshots/S03-T19-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({
+          path: `.e2e/screenshots/S03-T19-${scheme}-${w}.png`,
+          fullPage: true,
+        });
 
         // a new attempt resets the reveal
         await page.getByTestId('freetext-a').fill('Άλλη απάντηση.');

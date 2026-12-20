@@ -20,9 +20,19 @@ export function ImageBlock({ src, alt }: { src: string; alt: string }) {
     );
   return (
     <figure className="media">
-      <div className={`media-box${state === 'loading' ? ' loading' : ''}`} aria-busy={state === 'loading'}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={ref} src={src} alt={alt} loading="lazy" decoding="async" onLoad={() => setState('ok')} onError={() => setState('fail')} />
+      <div
+        className={`media-box${state === 'loading' ? ' loading' : ''}`}
+        aria-busy={state === 'loading'}
+      >
+        <img
+          ref={ref}
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setState('ok')}
+          onError={() => setState('fail')}
+        />
       </div>
     </figure>
   );

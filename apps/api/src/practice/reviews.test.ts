@@ -15,16 +15,37 @@ describe('dueReviews', () => {
   let v = 0;
   let n = 0;
   const add = (user: string, d: number, correct: boolean | null) =>
-    db.insert(attempt).values({ userId: user, exerciseVersionId: v, idempotencyKey: `k${n++}`, answer: {}, correct, timeSpentMs: 1, createdAt: day(d) });
-  const due = async (user: string, d: number) => (await dueReviews(db, user, day(d))).map((r) => r.dueAt.getTime());
+    db.insert(attempt).values({
+      userId: user,
+      exerciseVersionId: v,
+      idempotencyKey: `k${n++}`,
+      answer: {},
+      correct,
+      timeSpentMs: 1,
+      createdAt: day(d),
+    });
+  const due = async (user: string, d: number) =>
+    (await dueReviews(db, user, day(d))).map((r) => r.dueAt.getTime());
 
   beforeAll(async () => {
     db = await createDb({ url: '', pgliteDir: 'memory://' });
-    const r = await createExercise(db, {
-      slug: 'rev', title: 'T', subject: 'math', difficulty: 3, tags: [], objectiveIds: [],
-      body: { blocks: [{ type: 'part', label: 'a', prompt: 'p', answerRef: 'a' }], answers: { a: { kind: 'true_false', correct: true } } },
-      solution: { steps: [{ markdown: 'S1' }] },
-    } as never, 'u1');
+    const r = await createExercise(
+      db,
+      {
+        slug: 'rev',
+        title: 'T',
+        subject: 'math',
+        difficulty: 3,
+        tags: [],
+        objectiveIds: [],
+        body: {
+          blocks: [{ type: 'part', label: 'a', prompt: 'p', answerRef: 'a' }],
+          answers: { a: { kind: 'true_false', correct: true } },
+        },
+        solution: { steps: [{ markdown: 'S1' }] },
+      } as never,
+      'u1',
+    );
     exId = (r as { value: { id: number } }).value.id;
     await transitionExercise(db, exId, { to: 'review' }, 'u1');
     await transitionExercise(db, exId, { to: 'published' }, 'u2');

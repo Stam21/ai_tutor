@@ -7,8 +7,11 @@ import { processMasteryBatch } from './mastery-worker';
 import { bktUpdate, eloUpdate, P_KNOWN_INIT } from './model';
 import { itemRating, mastery } from './schema';
 
-const attempt = (user_id: string, correct: boolean | null): DomainEvent =>
-  ({ type: 'exercise_attempted', version: 1, payload: { user_id, objective_ids: [7], duration_ms: 5, correct, client: 'web' } });
+const attempt = (user_id: string, correct: boolean | null): DomainEvent => ({
+  type: 'exercise_attempted',
+  version: 1,
+  payload: { user_id, objective_ids: [7], duration_ms: 5, correct, client: 'web' },
+});
 
 describe('mastery worker', () => {
   let db: Db;
@@ -36,7 +39,11 @@ describe('mastery worker', () => {
   });
 
   it('acks past a malformed row and still processes later valid events', async () => {
-    await db.insert(outbox).values({ type: 'exercise_attempted', version: 1, payload: { user_id: 'u3', correct: true } });
+    await db.insert(outbox).values({
+      type: 'exercise_attempted',
+      version: 1,
+      payload: { user_id: 'u3', correct: true },
+    });
     await emit(db, attempt('u3', true));
     expect(await processMasteryBatch(db)).toBe(2);
     expect(await row('u3')).toMatchObject({ attempts: 1, correct: 1 });
@@ -45,7 +52,8 @@ describe('mastery worker', () => {
 
   it('updates item_rating from exercise_id', async () => {
     const raw = { user_id: 'u4', objective_ids: [], correct: true, exercise_id: 42 };
-    const get = async () => (await db.select().from(itemRating).where(eq(itemRating.exerciseId, 42)))[0];
+    const get = async () =>
+      (await db.select().from(itemRating).where(eq(itemRating.exerciseId, 42)))[0];
     await db.insert(outbox).values({ type: 'exercise_attempted', version: 1, payload: raw });
     await processMasteryBatch(db);
     const first = eloUpdate(1500, 1500, true).item;

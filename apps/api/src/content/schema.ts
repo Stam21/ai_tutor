@@ -1,4 +1,13 @@
-import { index, integer, jsonb, pgSchema, serial, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import {
+  index,
+  integer,
+  jsonb,
+  pgSchema,
+  serial,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core';
 
 // Each module owns its own Postgres schema (architecture §1).
 export const content = pgSchema('content');

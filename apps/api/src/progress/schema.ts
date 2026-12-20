@@ -1,4 +1,15 @@
-import { date, doublePrecision, index, integer, pgSchema, primaryKey, serial, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import {
+  date,
+  doublePrecision,
+  index,
+  integer,
+  pgSchema,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core';
 
 export const progress = pgSchema('progress');
 
@@ -43,7 +54,10 @@ export const xpLedger = progress.table(
     xp: integer('xp').notNull(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
-  (t) => [unique('xp_ledger_event_uq').on(t.eventId), index('xp_ledger_user_idx').on(t.userId, t.createdAt)],
+  (t) => [
+    unique('xp_ledger_event_uq').on(t.eventId),
+    index('xp_ledger_user_idx').on(t.userId, t.createdAt),
+  ],
 );
 
 export const userBadge = progress.table(

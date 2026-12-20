@@ -11,9 +11,14 @@ const base = {
   client: z.string().min(1),
   exercise_id: z.number().int().positive().optional(), // optional: old rows lack it
 };
-const ev = <T extends string>(type: T) => z.object({ type: z.literal(type), version: z.literal(1), payload: z.object(base) });
+const ev = <T extends string>(type: T) =>
+  z.object({ type: z.literal(type), version: z.literal(1), payload: z.object(base) });
 
-export const eventSchema = z.discriminatedUnion('type', [ev('exercise_attempted'), ev('step_revealed'), ev('hint_used')]);
+export const eventSchema = z.discriminatedUnion('type', [
+  ev('exercise_attempted'),
+  ev('step_revealed'),
+  ev('hint_used'),
+]);
 export type DomainEvent = z.input<typeof eventSchema>;
 
 // tx may be the Db or a transaction handle; emit always runs in a transaction (a savepoint when nested).
@@ -31,7 +36,12 @@ export async function emit(tx: Tx, event: DomainEvent) {
 
 export async function readBatch(db: Tx, consumer: string, n: number) {
   const [off] = await db.select().from(consumerOffset).where(eq(consumerOffset.consumer, consumer));
-  return db.select().from(outbox).where(gt(outbox.id, off?.lastId ?? 0)).orderBy(asc(outbox.id)).limit(n);
+  return db
+    .select()
+    .from(outbox)
+    .where(gt(outbox.id, off?.lastId ?? 0))
+    .orderBy(asc(outbox.id))
+    .limit(n);
 }
 
 // Only moves this consumer's cursor, and never backwards.
@@ -39,5 +49,8 @@ export async function ack(db: Tx, consumer: string, lastId: number) {
   await db
     .insert(consumerOffset)
     .values({ consumer, lastId })
-    .onConflictDoUpdate({ target: consumerOffset.consumer, set: { lastId: sql`greatest(${consumerOffset.lastId}, ${lastId})` } });
+    .onConflictDoUpdate({
+      target: consumerOffset.consumer,
+      set: { lastId: sql`greatest(${consumerOffset.lastId}, ${lastId})` },
+    });
 }

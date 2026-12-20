@@ -18,12 +18,12 @@ npm run test:e2e -w web              # all suites (main, retry, smoke)
 
 ## Environment
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `E2E_SMOKE_WEB_PORT` | `3300` | web port (must be free; servers are not reused) |
-| `E2E_SMOKE_API_PORT` | `4300` | API port (must be free) |
-| `DATABASE_URL` | unset | the config unsets it for the API; set means a different DB |
-| `NODE_ENV` | `development` for the API | must NOT be `production`: the seeded `test@example.com` / `test` student, the `dev-author` and `POST /api/dev/sign-in` exist only outside production |
+| Variable             | Default                   | Meaning                                                                                                                                              |
+| -------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `E2E_SMOKE_WEB_PORT` | `3300`                    | web port (must be free; servers are not reused)                                                                                                      |
+| `E2E_SMOKE_API_PORT` | `4300`                    | API port (must be free)                                                                                                                              |
+| `DATABASE_URL`       | unset                     | the config unsets it for the API; set means a different DB                                                                                           |
+| `NODE_ENV`           | `development` for the API | must NOT be `production`: the seeded `test@example.com` / `test` student, the `dev-author` and `POST /api/dev/sign-in` exist only outside production |
 
 Seeded data used: student `test@example.com` / `test`, author via `POST /api/dev/sign-in`, published exercise id 1 (`Παράγωγος`, math, answer `a` = mcq with correct option 0).
 

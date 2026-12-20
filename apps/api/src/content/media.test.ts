@@ -27,7 +27,9 @@ describe('media', () => {
     expect(r.value.upload.url).toContain(r.value.id);
     expect((await storeLocal(db, r.value.id, 'image/jpeg', Buffer.from('a'))).ok).toBe(false);
     expect((await storeLocal(db, r.value.id, 'image/png', Buffer.from('abc'))).ok).toBe(true);
-    expect(readFileSync(path.join(process.env.MEDIA_DIR!, `${r.value.id}.png`)).toString()).toBe('abc');
+    expect(readFileSync(path.join(process.env.MEDIA_DIR!, `${r.value.id}.png`)).toString()).toBe(
+      'abc',
+    );
   });
 
   it('presigns for S3 when bucket is set', async () => {

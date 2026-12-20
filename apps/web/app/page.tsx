@@ -21,8 +21,12 @@ export default function Home() {
       ) : (
         <>
           <div className="row">
-            <Link className="btn" href="/eggrafi">{el.nav.signUp}</Link>
-            <Link className="btn secondary" href="/syndesi">{el.nav.signIn}</Link>
+            <Link className="btn" href="/eggrafi">
+              {el.nav.signUp}
+            </Link>
+            <Link className="btn secondary" href="/syndesi">
+              {el.nav.signIn}
+            </Link>
           </div>
           <div className="grid">
             {FEATURES.map((f) => {
@@ -33,9 +37,13 @@ export default function Home() {
                 </>
               );
               return f === 'lysari' ? (
-                <Link key={f} href="/lysari" className="card card-link">{inner}</Link>
+                <Link key={f} href="/lysari" className="card card-link">
+                  {inner}
+                </Link>
               ) : (
-                <div key={f} className="card">{inner}</div>
+                <div key={f} className="card">
+                  {inner}
+                </div>
               );
             })}
           </div>

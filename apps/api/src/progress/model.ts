@@ -4,7 +4,12 @@ export const P_KNOWN_INIT = 0.3;
 export const ELO_K = 24;
 
 /** Bayesian knowledge tracing update. `stepsRevealed` (hints + revealed steps) scales down the credit for a correct answer. */
-export function bktUpdate(pKnown: number, correct: boolean, stepsRevealed = 0, totalSteps = 3): number {
+export function bktUpdate(
+  pKnown: number,
+  correct: boolean,
+  stepsRevealed = 0,
+  totalSteps = 3,
+): number {
   const { learn, slip, guess } = BKT;
   const posterior = correct
     ? (pKnown * (1 - slip)) / (pKnown * (1 - slip) + (1 - pKnown) * guess)
@@ -17,7 +22,8 @@ export function bktUpdate(pKnown: number, correct: boolean, stepsRevealed = 0, t
 }
 
 /** Predicted probability that a student of rating `student` answers an item of rating `item` correctly. */
-export const predictCorrect = (student: number, item: number): number => 1 / (1 + 10 ** ((item - student) / 400));
+export const predictCorrect = (student: number, item: number): number =>
+  1 / (1 + 10 ** ((item - student) / 400));
 
 /** Elo update for one answer; returns both new ratings. */
 export function eloUpdate(student: number, item: number, correct: boolean, k = ELO_K) {

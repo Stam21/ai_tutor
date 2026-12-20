@@ -1,9 +1,11 @@
 # S02-T11 CMS editor with live preview
 
 ## 1. Purpose and user
+
 Author or admin on a laptop (360px must work for list and metadata only). Creates and edits exercises, saves drafts, sees the student view live. Students hitting `/cms` are redirected to `/` (no flash of CMS content; check role before render).
 
 ## 2. Layout
+
 Routes: `/cms` (list), `/cms/neo` (new), `/cms/[id]` (edit). `main` is capped at 40rem, so `/cms` needs a wrapper `.cms` with `max-width: 80rem; margin: 0 auto; padding: 1rem`. This replaces the global `main` width for these pages only.
 
 **List, 360px:** h1 + `.btn` "Νέα άσκηση" (row, space-between). Filters in a `.card` as a `form` (single column, gap 0.9rem): subject select, difficulty select, status select, tag input, `.btn` "Φιλτράρισμα". Results are a stack of `.card` (gap 0.75rem), one per exercise: title (bold, link), `<small>` subject, difficulty, status badge, date. No table, so no horizontal scroll.
@@ -15,6 +17,7 @@ Routes: `/cms` (list), `/cms/neo` (new), `/cms/[id]` (edit). `main` is capped at
 **Metadata form** (`.card`, fields in one column; at 768px+ title/source span 2 columns of a 2-col grid): title (text, required), subject (select), difficulty (select 1–5, labelled with the number), source (text), tags (text, comma separated, `.hint`), license (select). Each field is a `label` followed by `<span class="error" id="…-err">`.
 
 **Block list:** an `<ol>` of `.card` (gap 0.75rem), one per block. Block head is a `.row` (space-between): type label + icon-less buttons `.btn.secondary` "Πάνω", "Κάτω", "Διαγραφή" (min 44×44px). Below the list, a `.row` of add buttons: Κείμενο, Μέρος, Τύπος, Εικόνα, Πίνακας, Κώδικας. Block bodies:
+
 - text: `textarea` (min-height 6rem, `$…$` hint).
 - part: label input (width 5rem) + prompt textarea.
 - formula: MathLive `<math-field>` (min-height 3rem, border like `input`), stored as `$$latex$$` in a text block. Under it, a read-only LaTeX `<code>` in `.hint` (so keyboard users can edit the raw TeX in a textarea fallback).
@@ -22,11 +25,13 @@ Routes: `/cms` (list), `/cms/neo` (new), `/cms/[id]` (edit). `main` is capped at
 - table and code: textarea with the rows or source (shortcut: raw cells, one row per line).
 
 ## 3. Components
+
 Reuse: `.card`, `.grid`, `.row`, `.btn`, `.btn.secondary`, `.hint`, `.error`, `.notice`, `form`, `label`, `input`, `select`, and `ExerciseRenderer` unchanged. Preview passes the draft `body` and `mediaUrl={(id) => '/api/cms/media/' + id}` if that endpoint serves drafts. Otherwise a blob URL map keyed by mediaId.
 New (client-only, in `apps/web/app/cms/`): `ExerciseList`, `ExerciseEditor`, `BlockEditor`, `MathField` (wraps MathLive, dynamic import with `ssr:false`), `AnswerSpecEditor`, `StepsEditor`. New CSS only: `.cms`, `.cms-split`, `.cms-actions`, `.badge`, `textarea` (same rules as `input`, `resize: vertical`, `width:100%`), `.field-invalid` (`border-color: var(--err)`). Preview is debounced 250ms.
 Answer spec editor: type select (αριθμητική / κειμένου / πολλαπλής), then fields per type, within a `.card`. Solution steps: ordered list of textareas with Πάνω/Κάτω/Διαγραφή, same pattern as blocks.
 
 ## 4. States
+
 - Default: draft editor, status badge "Πρόχειρο".
 - Loading: list shows `<p role="status">` "Φόρτωση…"; the editor disables Save and shows the same text. Upload shows "Ανέβασμα…" with the button disabled.
 - Empty: list gives "Δεν βρέθηκαν ασκήσεις" + the new-exercise button. Empty block list gives a `.hint` "Πρόσθεσε το πρώτο μπλοκ".
@@ -36,9 +41,11 @@ Answer spec editor: type select (αριθμητική / κειμένου / πο�
 - Unsaved changes: `beforeunload` prompt.
 
 ## 5. Dark mode
+
 Only variables: `--bg`, `--fg`, `--card`, `--muted`, `--accent`, `--accent-fg`, `--err`, `--warn-bg`, `--warn-fg`. Status badges: draft `--warn-bg/--warn-fg`; in review `--card/--fg` with a `--muted` border; published `--accent/--accent-fg`. MathLive: set `math-field { background: var(--bg); color: var(--fg); border: 1px solid var(--muted); border-radius: .5rem; --caret-color: var(--accent); --selection-background-color: var(--card) }`. The KaTeX preview inherits `--fg`.
 
 ## 6. Copy (keys in `el.cms.*`)
+
 title: Διαχείριση ασκήσεων (`title`) · Νέα άσκηση (`new`) · Επεξεργασία άσκησης (`edit`)
 Filters: Φίλτρα (`filters`) · Μάθημα (`subject`) · Δυσκολία (`difficulty`) · Κατάσταση (`status`) · Ετικέτα (`tag`) · Φιλτράρισμα (`filter`)
 Metadata: Τίτλος (`fieldTitle`) · Πηγή (`source`) · Ετικέτες (`tags`) · Χωρίζονται με κόμμα (`tagsHint`) · Άδεια χρήσης (`license`) · Μεταδεδομένα (`tabMeta`)
@@ -51,6 +58,7 @@ Status: Πρόχειρο (`statusDraft`) · Σε έλεγχο (`statusReview`) �
 List: Φόρτωση… (`loading`) · Δεν βρέθηκαν ασκήσεις (`empty`) · Δεν έχεις πρόσβαση (`forbidden`)
 
 ## 7. Accessibility
+
 - Every control has a visible `label`; the icon-less buttons have `aria-label` with the block number, e.g. "Διαγραφή μπλοκ 2" (`el.cms.removeN`).
 - Tabs: `role=tablist/tab/tabpanel`, arrow keys switch tabs, Tab enters the panel.
 - Reorder is by buttons, never drag only. After a move, focus stays on the same block's button, and a `role="status"` message says "Μπλοκ 2 από 4" (`el.cms.movedTo`).

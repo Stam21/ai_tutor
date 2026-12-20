@@ -7,7 +7,17 @@ import { ChevronIcon } from '../../../icons';
 type Item = { id: number; title: string; source: string | null; difficulty: number };
 
 // shortcut: first 50 exercises of a section, no paging; add paging when a section outgrows that.
-export function SectionDetails({ id, title, from, defaultOpen }: { id: number; title: string; from: string; defaultOpen: boolean }) {
+export function SectionDetails({
+  id,
+  title,
+  from,
+  defaultOpen,
+}: {
+  id: number;
+  title: string;
+  from: string;
+  defaultOpen: boolean;
+}) {
   const [open, setOpen] = useState(defaultOpen);
   const [items, setItems] = useState<Item[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -37,12 +47,22 @@ export function SectionDetails({ id, title, from, defaultOpen }: { id: number; t
         <div className="sec-body">
           {failed ? (
             <>
-              <p role="alert" className="err">{el.tree.sectionError}</p>
-              <button type="button" className="btn secondary" onClick={() => setAttempt((n) => n + 1)}>{el.lysari.retry}</button>
+              <p role="alert" className="err">
+                {el.tree.sectionError}
+              </p>
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={() => setAttempt((n) => n + 1)}
+              >
+                {el.lysari.retry}
+              </button>
             </>
           ) : items === null ? (
             <ul className="list" aria-busy="true" aria-label={title}>
-              {[0, 1].map((i) => <li key={i} className="skeleton-row" aria-hidden="true" />)}
+              {[0, 1].map((i) => (
+                <li key={i} className="skeleton-row" aria-hidden="true" />
+              ))}
             </ul>
           ) : items.length === 0 ? (
             <p className="notice">{el.tree.sectionEmpty}</p>
@@ -56,7 +76,9 @@ export function SectionDetails({ id, title, from, defaultOpen }: { id: number; t
                       {x.source && <small>{x.source}</small>}
                     </span>
                     <span className="dots" aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= x.difficulty ? 'on' : undefined} />)}
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <i key={n} className={n <= x.difficulty ? 'on' : undefined} />
+                      ))}
                     </span>
                     <span className="sr">{el.lysari.difficultyOf(x.difficulty)}</span>
                   </Link>
