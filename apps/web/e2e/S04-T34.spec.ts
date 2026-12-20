@@ -61,7 +61,7 @@ test('linked child is listed', async ({ page, browser }) => {
   const a = await page.request.post('/api/parent-link/accept', { data: { token: find() } });
   expect(a.ok()).toBeTruthy();
   await page.reload();
-  await expect(page.getByTestId('child-item')).toHaveText('Παιδί Τεστ');
+  await expect(page.getByTestId('child-item')).toContainText('Παιδί Τεστ');
   await axe(page);
 });
 

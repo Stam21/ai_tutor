@@ -7,6 +7,13 @@ import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 import { DeleteAccountDialog } from './delete-dialog';
 
+const canRequestParent = (b: unknown) => {
+  if (!b) return false;
+  const limit = new Date();
+  limit.setFullYear(limit.getFullYear() - 15);
+  return new Date(b as string) <= limit;
+};
+
 export default function Account() {
   const router = useRouter();
   const { data, isPending } = authClient.useSession();
@@ -36,6 +43,13 @@ export default function Account() {
           {a.deleteButton}
         </button>
       </div>
+      {data.user.role === 'student' && canRequestParent(data.user.birthDate) && (
+        <p>
+          <Link href="/syndesi-gonea" data-testid="parent-link-row">
+            {el.parent.profileLink}
+          </Link>
+        </p>
+      )}
       <p>
         <Link href="/pinakas" className="btn secondary">
           {a.back}
