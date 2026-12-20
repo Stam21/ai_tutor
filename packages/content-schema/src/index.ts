@@ -100,3 +100,42 @@ export type AnswerSpec = z.infer<typeof answerSpec>;
 export type ExerciseBody = z.infer<typeof exerciseBody>;
 export type Solution = z.infer<typeof solution>;
 export * from "./answer-payload.ts";
+
+
+// Exercise bank file format: one JSON file per § (apps/api/seed/bank). body/solution reuse the content format as is.
+// `checks` is the quality-gate input: every answer key must be re-derivable with sympy (see seed/bank/README.md).
+export const bankLevel = z.enum(["A", "B", "G", "D"]); // Θέμα Α, Β, Γ, Δ
+
+const check = z.union([
+  // py: sympy expression string (one per answer, or one boolean per option for mcq/multi_select);
+  // support: extra boolean claims that must hold (used for proof parts that have no machine-checkable key).
+  z.object({ py: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]), support: z.array(z.string().min(1)).optional() }),
+  z.object({ support: z.array(z.string().min(1)).min(1) }),
+  z.object({ unchecked: z.string().min(1) }), // reason; listed by id in the gate report
+]);
+
+export const bankExercise = z
+  .object({
+    slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+    title: z.string().trim().min(1).max(200),
+    level: bankLevel,
+    difficulty: z.number().int().min(1).max(5),
+    objectives: z.array(z.string().min(1)).min(1), // roadmap objective keys, e.g. "1.4.2"
+    defs: z.record(z.string(), z.string()).optional(), // names bound for the sympy checks, e.g. { f: "Lambda(x, x**2)" }
+    body: exerciseBody,
+    solution,
+    checks: z.record(z.string(), check),
+  })
+  .superRefine((v, ctx) => {
+    const a = Object.keys(v.body.answers).sort().join();
+    if (a !== Object.keys(v.checks).sort().join()) ctx.addIssue({ code: "custom", path: ["checks"], message: "checks must have exactly one entry per answer" });
+  });
+
+export const bankFile = z.object({
+  chapter: z.string().min(1), // "1"
+  section: z.string().min(1), // "1.4"
+  exercises: z.array(bankExercise),
+});
+
+export type BankExercise = z.infer<typeof bankExercise>;
+export type BankFile = z.infer<typeof bankFile>;
