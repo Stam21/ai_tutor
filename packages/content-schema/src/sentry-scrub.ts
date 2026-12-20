@@ -45,7 +45,10 @@ export function scrubEvent<T>(input: T): T {
 }
 
 // shortcut: web client passes process.env, SENTRY_ENVIRONMENT is not NEXT_PUBLIC_ so environment may be undefined there, fix with a NEXT_PUBLIC_ var
-export const sentryOptions = (dsn: string | undefined, env: { SENTRY_ENVIRONMENT?: string; NODE_ENV?: string }) => ({
+export const sentryOptions = (
+  dsn: string | undefined,
+  env: { SENTRY_ENVIRONMENT?: string; NODE_ENV?: string },
+) => ({
   dsn: dsn || undefined,
   sendDefaultPii: false,
   // 'stream' (SDK default) ignores beforeSendTransaction and leaks spans unscrubbed

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import { scrubEvent } from './sentry-scrub';
 
@@ -26,14 +27,32 @@ describe('scrubEvent', () => {
     const e: any = scrubEvent({
       type: 'transaction',
       transaction: '/link?token=SECRET',
-      request: { url: 'https://x.gr/a?token=SECRET', headers: { referer: 'https://x.gr/b?token=SECRET#h' } },
-      contexts: { trace: { data: { 'url.full': 'https://x.gr/a?token=SECRET', 'http.query': '?token=SECRET', 'url.query': 'token=SECRET' } } },
-      spans: [{ description: 'GET https://x.gr/a?token=SECRET', data: { 'http.url': 'https://x.gr/a?token=SECRET', 'url.query': 'token=SECRET' } }],
+      request: {
+        url: 'https://x.gr/a?token=SECRET',
+        headers: { referer: 'https://x.gr/b?token=SECRET#h' },
+      },
+      contexts: {
+        trace: {
+          data: {
+            'url.full': 'https://x.gr/a?token=SECRET',
+            'http.query': '?token=SECRET',
+            'url.query': 'token=SECRET',
+          },
+        },
+      },
+      spans: [
+        {
+          description: 'GET https://x.gr/a?token=SECRET',
+          data: { 'http.url': 'https://x.gr/a?token=SECRET', 'url.query': 'token=SECRET' },
+        },
+      ],
       logentry: { message: 'hi %s', params: ['kid@example.com'] },
       extra: { a: { b: ['mom@example.com'] } },
       tags: { who: 'kid@example.com' },
       breadcrumbs: [{ data: { body: { email: 'kid@example.com' } } }],
-      exception: { values: [{ value: 'failed at https://x.gr/c?token=SECRET for kid@example.com' }] },
+      exception: {
+        values: [{ value: 'failed at https://x.gr/c?token=SECRET for kid@example.com' }],
+      },
     });
     const json = JSON.stringify(e);
     expect(json).not.toMatch(/SECRET|example\.com/);
@@ -51,7 +70,11 @@ describe('scrubEvent', () => {
 });
 
 it('email regex ignores scoped package paths', () => {
-  const e = scrubEvent({ a: '/app/node_modules/@sentry/core/build/x.js', b: 'kid@example.com', c: 'Mom <mom@ex.gr>' } as any) as any;
+  const e = scrubEvent({
+    a: '/app/node_modules/@sentry/core/build/x.js',
+    b: 'kid@example.com',
+    c: 'Mom <mom@ex.gr>',
+  } as any) as any;
   expect(e.a).toBe('/app/node_modules/@sentry/core/build/x.js');
   expect(e.b).toBe('[email]');
   expect(e.c).toBe('Mom <[email]>');

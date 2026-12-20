@@ -19,9 +19,15 @@ it('leaks no token or email in any envelope', async () => {
       flush: async () => true,
     }),
   });
-  Sentry.startSpan({ name: `GET /link?token=${tok}`, attributes: { 'url.full': `http://x/y?token=${tok}`, 'user.email': mail } }, () => {
-    Sentry.captureException(new Error(`bad ${mail} /link?token=${tok}`));
-  });
+  Sentry.startSpan(
+    {
+      name: `GET /link?token=${tok}`,
+      attributes: { 'url.full': `http://x/y?token=${tok}`, 'user.email': mail },
+    },
+    () => {
+      Sentry.captureException(new Error(`bad ${mail} /link?token=${tok}`));
+    },
+  );
   await Sentry.flush(2000);
   expect(sent.length).toBeGreaterThan(0);
   const all = sent.join('');
