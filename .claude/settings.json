@@ -1,3 +1,16 @@
 {
-  "agent": "project-manager"
+  "agent": "project-manager",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_PROJECT_DIR\" ] || exit 0; f=\"$CLAUDE_PROJECT_DIR/tools/agent_dashboard.py\"; [ -f \"$f\" ] && grep -q hook_main \"$f\" || exit 0; exec python3 \"$f\" --hook"
+          }
+        ]
+      }
+    ]
+  }
 }
