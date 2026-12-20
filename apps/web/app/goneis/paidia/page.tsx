@@ -76,18 +76,27 @@ export default function ParentHome() {
       <section style={{ minHeight: '4rem' }}>
         {loadError ? (
           <>
-            <p className="error" role="alert">{el.parent.loadError}</p>
-            <button type="button" className="btn secondary" onClick={load}>{el.parent.retry}</button>
+            <p className="error" role="alert">
+              {el.parent.loadError}
+            </p>
+            <button type="button" className="btn secondary" onClick={load}>
+              {el.parent.retry}
+            </button>
           </>
         ) : children === null ? (
-          <p className="hint" role="status">{el.parent.loading}</p>
+          <p className="hint" role="status">
+            {el.parent.loading}
+          </p>
         ) : children.length === 0 ? (
           <div className="card" data-testid="parent-empty">
             <h2>{el.parent.emptyTitle}</h2>
             <p>{el.parent.emptyBody}</p>
           </div>
         ) : (
-          <ul className="list" style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 'var(--s3)' }}>
+          <ul
+            className="list"
+            style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 'var(--s3)' }}
+          >
             {children.map((c) => (
               <li key={c.id} className="card" data-testid="child-item">
                 <strong>{c.name}</strong>
@@ -114,12 +123,22 @@ export default function ParentHome() {
           />
         </label>
         {fieldError && (
-          <p id="invite-err" className="error" role="alert">{fieldError}</p>
+          <p id="invite-err" className="error" role="alert">
+            {fieldError}
+          </p>
         )}
-        <button className="btn" disabled={busy} data-testid="invite-submit">{el.parent.inviteSubmit}</button>
-        {sent && <p role="status" data-testid="invite-sent">{el.parent.inviteSent}</p>}
+        <button className="btn" disabled={busy} data-testid="invite-submit">
+          {el.parent.inviteSubmit}
+        </button>
+        {sent && (
+          <p role="status" data-testid="invite-sent">
+            {el.parent.inviteSent}
+          </p>
+        )}
         {formError && (
-          <p className="error" role="alert" data-testid="invite-error">{formError}</p>
+          <p className="error" role="alert" data-testid="invite-error">
+            {formError}
+          </p>
         )}
       </form>
     </div>

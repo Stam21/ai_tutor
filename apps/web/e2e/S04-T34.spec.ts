@@ -9,8 +9,10 @@ const SHOTS = 'e2e/screenshots';
 
 async function axe(page: Page) {
   await page.evaluate(AXE);
-  const r = await page.evaluate(() => (window as any).axe.run());
-  expect(r.violations.map((v: any) => v.id)).toEqual([]);
+  const r = await page.evaluate(() =>
+    (window as unknown as { axe: { run(): Promise<{ violations: { id: string }[] }> } }).axe.run(),
+  );
+  expect(r.violations.map((v) => v.id)).toEqual([]);
 }
 
 async function signUpParent(page: Page, tag: string) {
@@ -27,7 +29,9 @@ async function signUpParent(page: Page, tag: string) {
   return email;
 }
 
-test('parent signs up without birth date and sees the empty state, no tab bar', async ({ page }) => {
+test('parent signs up without birth date and sees the empty state, no tab bar', async ({
+  page,
+}) => {
   await signUpParent(page, 'empty');
   await expect(page.getByTestId('parent-empty')).toContainText(el.parent.emptyBody);
   await expect(page.getByRole('navigation', { name: el.nav.main })).toHaveCount(0);
@@ -50,7 +54,9 @@ test('linked child is listed', async ({ page, browser }) => {
   const r = await child.request.post('/api/parent-link/request', { data: { parentEmail } });
   expect(r.ok()).toBeTruthy();
   const find = () =>
-    fs.readFileSync(API_LOG, 'utf8').match(new RegExp(`to=${parentEmail}[\\s\\S]*?token=([\\w-]+)`))?.[1];
+    fs
+      .readFileSync(API_LOG, 'utf8')
+      .match(new RegExp(`to=${parentEmail}[\\s\\S]*?token=([\\w-]+)`))?.[1];
   await expect.poll(find).toBeTruthy();
   const a = await page.request.post('/api/parent-link/accept', { data: { token: find() } });
   expect(a.ok()).toBeTruthy();
@@ -75,22 +81,36 @@ test('invite: invalid email sends nothing, valid sends one request', async ({ pa
 });
 
 for (const scheme of ['light', 'dark'] as const) {
-  for (const [name, size] of [['360', { width: 360, height: 740 }], ['desktop', { width: 1280, height: 800 }]] as const) {
+  for (const [name, size] of [
+    ['360', { width: 360, height: 740 }],
+    ['desktop', { width: 1280, height: 800 }],
+  ] as const) {
     test(`axe and screenshots ${scheme} ${name}`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto('/eggrafi');
-      await page.getByRole('button', { name: el.legal.cookieOk }).click().catch(() => {});
+      await page
+        .getByRole('button', { name: el.legal.cookieOk })
+        .click()
+        .catch(() => {});
       await page.getByTestId('account-type-parent').focus();
       await page.keyboard.press('Space'); // keyboard-only switch
       await expect(page.getByTestId('adult-confirm')).toBeVisible();
       await axe(page);
-      await page.screenshot({ path: `${SHOTS}/S04-T34-signup-${scheme}-${name}.png`, fullPage: true });
+      await page.screenshot({
+        path: `${SHOTS}/S04-T34-signup-${scheme}-${name}.png`,
+        fullPage: true,
+      });
       await signUpParent(page, `ax${scheme}${name}`);
       await expect(page.getByTestId('parent-empty')).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
       await axe(page);
-      await page.screenshot({ path: `${SHOTS}/S04-T34-home-${scheme}-${name}.png`, fullPage: true });
+      await page.screenshot({
+        path: `${SHOTS}/S04-T34-home-${scheme}-${name}.png`,
+        fullPage: true,
+      });
     });
   }
 }

@@ -7,7 +7,15 @@ import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 
 // Desktop account popover (hidden below 768px, where the tab bar sheet takes over).
-export function AccountMenu({ name, canCms, isParent }: { name: string; canCms: boolean; isParent: boolean }) {
+export function AccountMenu({
+  name,
+  canCms,
+  isParent,
+}: {
+  name: string;
+  canCms: boolean;
+  isParent: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);

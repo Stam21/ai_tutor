@@ -48,13 +48,17 @@ export default function CompleteProfile() {
       const res = await fetch('/api/profile/complete', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(parent ? { accountType: 'parent', adultConfirmed: true } : {
-          birthDate,
-          schoolType,
-          schoolClass,
-          orientationGroup: groups.length ? String(f.get('group')) : undefined,
-          parentEmail: under15 ? String(f.get('parentEmail')) : undefined,
-        }),
+        body: JSON.stringify(
+          parent
+            ? { accountType: 'parent', adultConfirmed: true }
+            : {
+                birthDate,
+                schoolType,
+                schoolClass,
+                orientationGroup: groups.length ? String(f.get('group')) : undefined,
+                parentEmail: under15 ? String(f.get('parentEmail')) : undefined,
+              },
+        ),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
@@ -82,54 +86,54 @@ export default function CompleteProfile() {
           <AdultConfirm />
         ) : (
           <>
-        <label>
-          {el.form.birthDate}
-          <input
-            type="date"
-            required
-            value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-          />
-        </label>
-        <label>
-          {el.form.schoolType}
-          <select value={schoolType} onChange={(e) => setSchoolType(e.target.value)}>
-            {Object.entries(el.schoolTypes).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {el.form.schoolClass}
-          <select value={schoolClass} onChange={(e) => setSchoolClass(e.target.value)}>
-            {Object.entries(el.classes).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        {groups.length > 0 && (
-          <label>
-            {el.form.group}
-            <select name="group" required>
-              {groups.map((g) => (
-                <option key={g} value={g}>
-                  {el.groups[g]}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {under15 && (
-          <label>
-            {el.form.parentEmail}
-            <span className="hint">{el.form.parentEmailHint}</span>
-            <input name="parentEmail" type="email" required />
-          </label>
-        )}
+            <label>
+              {el.form.birthDate}
+              <input
+                type="date"
+                required
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+              />
+            </label>
+            <label>
+              {el.form.schoolType}
+              <select value={schoolType} onChange={(e) => setSchoolType(e.target.value)}>
+                {Object.entries(el.schoolTypes).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {el.form.schoolClass}
+              <select value={schoolClass} onChange={(e) => setSchoolClass(e.target.value)}>
+                {Object.entries(el.classes).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {groups.length > 0 && (
+              <label>
+                {el.form.group}
+                <select name="group" required>
+                  {groups.map((g) => (
+                    <option key={g} value={g}>
+                      {el.groups[g]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {under15 && (
+              <label>
+                {el.form.parentEmail}
+                <span className="hint">{el.form.parentEmailHint}</span>
+                <input name="parentEmail" type="email" required />
+              </label>
+            )}
           </>
         )}
         {error && (
