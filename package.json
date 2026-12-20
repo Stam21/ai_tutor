@@ -4,7 +4,8 @@
   "packageManager": "npm@12.2.2",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "content/*"
   ],
   "scripts": {
     "dev": "turbo run dev",
