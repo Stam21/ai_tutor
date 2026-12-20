@@ -36,7 +36,7 @@ const findObjective = (node: unknown, id: number): string | undefined => {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ subject?: string | string[] }>;
+  searchParams: Promise<{ subject?: string | string[]; exclude?: string | string[] }>;
 }) {
   const cookie = (await headers()).get('cookie') ?? '';
   const head = (
@@ -55,7 +55,10 @@ export default async function Page({
       </>
     );
 
-  const raw = (await searchParams).subject;
+  const sp = await searchParams;
+  const raw = sp.subject;
+  const exclude =
+    typeof sp.exclude === 'string' && /^[1-9]\d*$/.test(sp.exclude) ? sp.exclude : undefined;
   const list = await subjects();
   const subject = list.find((s) => s.slug === (typeof raw === 'string' ? raw : undefined));
   if (!subject) {
@@ -87,10 +90,10 @@ export default async function Page({
   }
 
   // shortcut: a 404 from /next means "nothing to practise" here, not a missing page, so api() (which calls notFound()) is not used.
-  const r = await fetch(`${API}/api/progress/next?subject=${subject.id}`, {
-    cache: 'no-store',
-    headers: { cookie },
-  });
+  const r = await fetch(
+    `${API}/api/progress/next?subject=${subject.id}${exclude ? `&exclude=${exclude}` : ''}`,
+    { cache: 'no-store', headers: { cookie } },
+  );
   if (r.status === 401)
     return (
       <>
@@ -105,7 +108,7 @@ export default async function Page({
         <p className="notice" data-testid="gia-mena-empty">
           {el.adaptive.empty}
         </p>
-        <Link href="/lysari/gia-mena" className="btn secondary">
+        <Link href="/lysari/gia-mena" className="btn secondary" data-testid="gia-mena-other">
           {el.adaptive.otherSubject}
         </Link>
       </>
@@ -131,16 +134,15 @@ export default async function Page({
         <strong>{el.adaptive.why}</strong> {reason}
       </p>
       <ExerciseView ex={ex} h2 />
-      <div className="row">
-        {/* `n` is ignored by the server; it only makes the link a fresh navigation */}
+      <div className="row stack-sm">
         <Link
-          href={`/lysari/gia-mena?subject=${subject.slug}&n=${ex.id}`}
+          href={`/lysari/gia-mena?subject=${subject.slug}&exclude=${ex.id}`}
           className="btn"
           data-testid="gia-mena-next"
         >
           {el.adaptive.next}
         </Link>
-        <Link href="/lysari/gia-mena" className="btn secondary">
+        <Link href="/lysari/gia-mena" className="btn secondary" data-testid="gia-mena-other">
           {el.adaptive.otherSubject}
         </Link>
       </div>
