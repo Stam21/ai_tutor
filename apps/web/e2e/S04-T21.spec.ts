@@ -85,8 +85,11 @@ test('parent opens the emailed link, signs up, confirms; summary shows seeded da
 
   // used token
   await page.goto(`/goneis/syndesi?token=${token}`);
+  await page.evaluate(() => sessionStorage.setItem('returnTo', '/goneis/syndesi?token=dead'));
   await page.getByTestId('accept-confirm').click();
   await expect(page.getByTestId('accept-error')).toHaveText(el.parent.acceptInvalid);
+  // dead token must not linger and redirect later sign-ins
+  expect(await page.evaluate(() => sessionStorage.getItem('returnTo'))).toBeNull();
 
   await page.goto('/goneis/paidia');
   await page.getByTestId('child-link').click();

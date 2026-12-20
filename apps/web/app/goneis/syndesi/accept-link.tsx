@@ -27,7 +27,10 @@ export function AcceptLink({ token }: { token: string }) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ token }),
       });
-      if (r.status === 400) return setInvalid(true);
+      if (r.status === 400) {
+        clearReturn();
+        return setInvalid(true);
+      }
       if (!r.ok) throw new Error();
       clearReturn();
       window.location.assign('/goneis/paidia');
