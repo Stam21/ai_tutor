@@ -1,0 +1,532 @@
+{
+ "chapter": "1",
+ "section": "1.2",
+ "exercises": [
+  {
+   "slug": "mg-1-2-01",
+   "title": "Ισότητα συναρτήσεων",
+   "level": "A",
+   "difficulty": 1,
+   "objectives": [
+    "1.2.3"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνονται οι συναρτήσεις $f(x)=\\dfrac{x^2-1}{x-1}$ και $g(x)=x+1$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Οι $f$ και $g$ είναι ίσες συναρτήσεις.",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "true_false",
+      "correct": false
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Δύο συναρτήσεις είναι ίσες όταν έχουν το ίδιο πεδίο ορισμού και $f(x)=g(x)$ για κάθε $x$ του πεδίου αυτού."
+     },
+     {
+      "markdown": "Η $f$ ορίζεται για $x\\neq 1$, ενώ η $g$ ορίζεται στο $\\mathbb{R}$. Τα πεδία ορισμού διαφέρουν, άρα οι συναρτήσεις **δεν** είναι ίσες: η πρόταση είναι **Λάθος**."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "dom((x**2-1)/(x-1))==dom(x+1)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-2-02",
+   "title": "Πεδίο ορισμού με λογάριθμο και ρίζα",
+   "level": "A",
+   "difficulty": 2,
+   "objectives": [
+    "1.2.1"
+   ],
+   "defs": {
+    "A": "dom(log(x-2)/sqrt(5-x))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{\\ln(x-2)}{\\sqrt{5-x}}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Ποιο είναι το πεδίο ορισμού της;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$(2,5)$",
+       "$[2,5)$",
+       "$(2,5]$",
+       "$(-\\infty,5)$"
+      ],
+      "correct": 0
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Ο λογάριθμος απαιτεί $x-2>0$, δηλαδή $x>2$."
+     },
+     {
+      "markdown": "Η ρίζα στον παρονομαστή απαιτεί $5-x>0$ (η ρίζα πρέπει να ορίζεται και ο παρονομαστής να είναι διαφορετικός του μηδενός), δηλαδή $x<5$."
+     },
+     {
+      "markdown": "Άρα το πεδίο ορισμού είναι $A=(2,5)$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "A==Interval.open(2,5)",
+      "A==Interval.Ropen(2,5)",
+      "A==Interval.Lopen(2,5)",
+      "A==Interval.open(-oo,5)"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-2-03",
+   "title": "Πλήθος ακεραίων στο πεδίο ορισμού",
+   "level": "B",
+   "difficulty": 2,
+   "objectives": [
+    "1.2.1"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{\\sqrt{4-x^2}}{x-1}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Πόσοι ακέραιοι αριθμοί ανήκουν στο πεδίο ορισμού της $f$;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 4,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Πρέπει $4-x^2\\ge 0$, δηλαδή $x\\in[-2,2]$, και $x-1\\neq 0$, δηλαδή $x\\neq 1$."
+     },
+     {
+      "markdown": "Το πεδίο ορισμού είναι $[-2,2]\\setminus\\{1\\}$."
+     },
+     {
+      "markdown": "Οι ακέραιοι του $[-2,2]$ είναι οι $-2,-1,0,1,2$. Αφαιρώντας τον $1$ μένουν οι $-2,-1,0,2$, δηλαδή **4** ακέραιοι."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "len(ints(dom(sqrt(4-x**2)/(x-1)),-10,10))"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-2-04",
+   "title": "Σύνθεση: εύρεση τύπου",
+   "level": "B",
+   "difficulty": 2,
+   "objectives": [
+    "1.2.4"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνονται οι συναρτήσεις $f(x)=x^2+3x$ και $g(x)=2x-1$, με $x\\in\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να γράψετε τον τύπο της $f\\circ g$ σε απλούστερη μορφή.",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "expression",
+      "expected": "4x^2+2x-2"
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "$(f\\circ g)(x)=f(g(x))=f(2x-1)$."
+     },
+     {
+      "markdown": "$f(2x-1)=(2x-1)^2+3(2x-1)=4x^2-4x+1+6x-3=4x^2+2x-2$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "(2*x-1)**2+3*(2*x-1)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-2-05",
+   "title": "Πεδίο ορισμού σύνθετης συνάρτησης",
+   "level": "B",
+   "difficulty": 3,
+   "objectives": [
+    "1.2.4",
+    "1.2.1"
+   ],
+   "defs": {
+    "A": "dom(log(3-sqrt(x)))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνονται οι $f(x)=\\sqrt{x}$ και $g(x)=\\ln(3-x)$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Ποιο είναι το πεδίο ορισμού της $g\\circ f$;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$[0,9)$",
+       "$(0,9)$",
+       "$[0,3)$",
+       "$(-\\infty,9)$"
+      ],
+      "correct": 0
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "$A_{g\\circ f}=\\{x\\in A_f : f(x)\\in A_g\\}$. Το $A_f=[0,+\\infty)$ και το $A_g=(-\\infty,3)$."
+     },
+     {
+      "markdown": "Πρέπει $x\\ge 0$ και $\\sqrt{x}<3$, δηλαδή $x<9$."
+     },
+     {
+      "markdown": "Άρα $A_{g\\circ f}=[0,9)$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "A==Interval.Ropen(0,9)",
+      "A==Interval.open(0,9)",
+      "A==Interval.Ropen(0,3)",
+      "A==Interval.open(-oo,9)"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-2-06",
+   "title": "Πεδίο ορισμού και σύνθεση με λογάριθμο",
+   "level": "G",
+   "difficulty": 3,
+   "objectives": [
+    "1.2.4",
+    "1.2.1"
+   ],
+   "defs": {
+    "A": "dom(log(x**2-4*x+3))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνονται οι συναρτήσεις $f(x)=x^2-4x+3$, $x\\in\\mathbb{R}$, και $g(x)=\\ln x$, $x>0$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε το πεδίο ορισμού της $g\\circ f$. Ποιο από τα παρακάτω είναι σωστό;",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να λύσετε την εξίσωση $(f\\circ g)(x)=0$. Να βρείτε το γινόμενο των λύσεων (με προσέγγιση δύο δεκαδικών).",
+      "answerRef": "b"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$(-\\infty,1)\\cup(3,+\\infty)$",
+       "$(1,3)$",
+       "$(0,+\\infty)$",
+       "$(-\\infty,1]\\cup[3,+\\infty)$"
+      ],
+      "correct": 0
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 54.598,
+      "tolerance": 0.01
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) $A_{g\\circ f}=\\{x\\in\\mathbb{R}: f(x)>0\\}$, αφού το πεδίο ορισμού της $g$ είναι το $(0,+\\infty)$."
+     },
+     {
+      "markdown": "$x^2-4x+3>0$: οι ρίζες είναι $1$ και $3$ και το τριώνυμο είναι θετικό εκτός των ριζών, άρα $A_{g\\circ f}=(-\\infty,1)\\cup(3,+\\infty)$."
+     },
+     {
+      "markdown": "β) $(f\\circ g)(x)=f(\\ln x)=(\\ln x)^2-4\\ln x+3$ για $x>0$."
+     },
+     {
+      "markdown": "Θέτουμε $u=\\ln x$: $u^2-4u+3=0$, άρα $u=1$ ή $u=3$, δηλαδή $x=e$ ή $x=e^3$ (και οι δύο θετικές)."
+     },
+     {
+      "markdown": "Το γινόμενο είναι $e\\cdot e^3=e^4\\approx 54{,}60$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "A==Union(Interval.open(-oo,1),Interval.open(3,oo))",
+      "A==Interval.open(1,3)",
+      "A==Interval.open(0,oo)",
+      "A==Union(Interval(-oo,1),Interval(3,oo))"
+     ]
+    },
+    "b": {
+     "py": "exp(1)*exp(3)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-2-07",
+   "title": "Πεδίο ορισμού με παράμετρο",
+   "level": "G",
+   "difficulty": 4,
+   "objectives": [
+    "1.2.1",
+    "1.1.2"
+   ],
+   "defs": {
+    "P": "solveset(a**2-16<0,a,S.Reals)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\ln(x^2+ax+4)$, όπου $a\\in\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Για ποιες τιμές του $a$ το πεδίο ορισμού της $f$ είναι ολόκληρο το $\\mathbb{R}$;",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Για $a=4$ το πεδίο ορισμού της $f$ είναι το $\\mathbb{R}\\setminus\\{-2\\}$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Για $a=5$, να βρείτε το άθροισμα των ακεραίων του $[-10,10]$ που **δεν** ανήκουν στο πεδίο ορισμού της $f$.",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$(-4,4)$",
+       "$[-4,4]$",
+       "$(-\\infty,-4)\\cup(4,+\\infty)$",
+       "$(-4,4]$"
+      ],
+      "correct": 0
+     },
+     "b": {
+      "kind": "true_false",
+      "correct": true
+     },
+     "c": {
+      "kind": "numeric",
+      "value": -10,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Το πεδίο ορισμού είναι $\\{x: x^2+ax+4>0\\}$. Είναι όλο το $\\mathbb{R}$ αν και μόνο αν το τριώνυμο είναι θετικό για κάθε $x$, δηλαδή (θετικός συντελεστής του $x^2$) αν $\\Delta<0$."
+     },
+     {
+      "markdown": "$\\Delta=a^2-16<0\\iff a\\in(-4,4)$."
+     },
+     {
+      "markdown": "β) Για $a=4$: $x^2+4x+4=(x+2)^2>0\\iff x\\neq -2$. Άρα η πρόταση είναι **Σωστή**."
+     },
+     {
+      "markdown": "γ) Για $a=5$: $x^2+5x+4>0$, με ρίζες $-4,-1$, άρα $A_f=(-\\infty,-4)\\cup(-1,+\\infty)$."
+     },
+     {
+      "markdown": "Οι ακέραιοι του $[-10,10]$ εκτός του $A_f$ είναι οι $-4,-3,-2,-1$ με άθροισμα $-10$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "P==Interval.open(-4,4)",
+      "P==Interval(-4,4)",
+      "P==Union(Interval.open(-oo,-4),Interval.open(4,oo))",
+      "P==Interval.Lopen(-4,4)"
+     ]
+    },
+    "b": {
+     "py": "dom(log(x**2+4*x+4))==Union(Interval.open(-oo,-2),Interval.open(-2,oo))"
+    },
+    "c": {
+     "py": "sum(Complement(Range(-10,11),dom(log(x**2+5*x+4))))"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-2-08",
+   "title": "Συναρτησιακή σχέση και σύνθεση",
+   "level": "D",
+   "difficulty": 4,
+   "objectives": [
+    "1.2.4",
+    "1.2.3"
+   ],
+   "defs": {
+    "f": "Lambda(x,3*x-2)",
+    "g": "Lambda(x,x**2+3)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Η συνάρτηση $f$ είναι της μορφής $f(x)=px+q$ με $p,q\\in\\mathbb{R}$ και ικανοποιεί $(f\\circ f)(x)=9x-8$ για κάθε $x\\in\\mathbb{R}$, ενώ $f(0)<0$. Η συνάρτηση $g:\\mathbb{R}\\to\\mathbb{R}$ ικανοποιεί $(g\\circ f)(x)=9x^2-12x+7$ για κάθε $x\\in\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε τον τύπο της $f$ (σε μορφή $px+q$).",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να βρείτε την τιμή $g(10)$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Να λύσετε την εξίσωση $(f\\circ g)(x)=(g\\circ f)(x)$ και να βρείτε το άθροισμα των λύσεων.",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "expression",
+      "expected": "3x-2"
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 103,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 2,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) $(f\\circ f)(x)=p(px+q)+q=p^2x+pq+q$. Από $p^2x+(p+1)q=9x-8$ για κάθε $x$ προκύπτει $p^2=9$ και $(p+1)q=-8$."
+     },
+     {
+      "markdown": "Αν $p=3$: $4q=-8$, $q=-2$, άρα $f(0)=-2<0$ δεκτό. Αν $p=-3$: $-2q=-8$, $q=4$, άρα $f(0)=4>0$ απορρίπτεται. Επομένως $f(x)=3x-2$."
+     },
+     {
+      "markdown": "β) Θέτουμε $u=3x-2$, οπότε $x=\\dfrac{u+2}{3}$. Τότε $g(u)=9\\left(\\dfrac{u+2}{3}\\right)^2-12\\cdot\\dfrac{u+2}{3}+7=(u+2)^2-4(u+2)+7=u^2+3$. Άρα $g(x)=x^2+3$ και $g(10)=103$."
+     },
+     {
+      "markdown": "γ) $(f\\circ g)(x)=3(x^2+3)-2=3x^2+7$ και $(g\\circ f)(x)=9x^2-12x+7$."
+     },
+     {
+      "markdown": "Η εξίσωση γίνεται $3x^2+7=9x^2-12x+7\\iff 6x^2-12x=0\\iff 6x(x-2)=0$, άρα $x=0$ ή $x=2$ και το άθροισμα είναι $2$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "3*x-2",
+     "support": [
+      "Eq(f(f(x)),9*x-8)",
+      "f(0)<0"
+     ]
+    },
+    "b": {
+     "py": "g(10)"
+    },
+    "c": {
+     "py": "sum(solveset(f(g(x))-(9*x**2-12*x+7),x,S.Reals))"
+    }
+   }
+  }
+ ]
+}

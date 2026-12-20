@@ -1,0 +1,1781 @@
+{
+ "chapter": "1",
+ "section": "1.8",
+ "exercises": [
+  {
+   "slug": "mg-1-8-01",
+   "title": "Συνέχεια σε σημείο με τον ορισμό",
+   "level": "A",
+   "difficulty": 1,
+   "objectives": [
+    "1.8.1"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\begin{cases}\\dfrac{x^2-1}{x-1}, & x\\neq1\\\\ 2, & x=1\\end{cases}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Η $f$ είναι συνεχής στο $x_0=1$.",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "true_false",
+      "correct": true
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Η $f$ είναι συνεχής στο $1$ αν και μόνο αν $\\lim_{x\\to1}f(x)=f(1)$."
+     },
+     {
+      "markdown": "Για $x\\neq1$: $f(x)=\\dfrac{(x-1)(x+1)}{x-1}=x+1$, άρα $\\lim_{x\\to1}f(x)=2=f(1)$. Η $f$ είναι συνεχής στο $1$ (**Σωστό**)."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "L((x**2-1)/(x-1),1)==2"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-02",
+   "title": "Πότε δεν εφαρμόζεται το θεώρημα Bolzano",
+   "level": "A",
+   "difficulty": 2,
+   "objectives": [
+    "1.8.4"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Για τις παρακάτω συναρτήσεις ισχύει $f(-1)f(1)<0$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Για ποια από αυτές **δεν** μπορεί να εφαρμοστεί το θεώρημα Bolzano στο $[-1,1]$;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$f(x)=x^3$",
+       "$f(x)=\\dfrac1x$",
+       "$f(x)=\\sin x$",
+       "$f(x)=x|x|$"
+      ],
+      "correct": 1
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Το θεώρημα Bolzano απαιτεί η $f$ να είναι **συνεχής** στο $[\\alpha,\\beta]$ και $f(\\alpha)f(\\beta)<0$."
+     },
+     {
+      "markdown": "Οι $x^3$, $\\sin x$ και $x|x|$ είναι συνεχείς στο $\\mathbb{R}$. Η $\\dfrac1x$ δεν ορίζεται στο $0\\in[-1,1]$, άρα δεν είναι συνεχής στο $[-1,1]$ και το θεώρημα δεν εφαρμόζεται."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "dom(x**3)!=S.Reals and (x**3).subs(x,-1)*(x**3).subs(x,1)<0",
+      "dom(1/x)!=S.Reals and (1/x).subs(x,-1)*(1/x).subs(x,1)<0",
+      "dom(sin(x))!=S.Reals and sin(-1)*sin(1)<0",
+      "dom(x*Abs(x))!=S.Reals and (x*Abs(x)).subs(x,-1)*(x*Abs(x)).subs(x,1)<0"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-03",
+   "title": "Θεώρημα ενδιαμέσων τιμών: τι εξασφαλίζεται",
+   "level": "A",
+   "difficulty": 2,
+   "objectives": [
+    "1.8.5"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Η συνάρτηση $f$ είναι συνεχής στο $[1,3]$ με $f(1)=-2$ και $f(3)=6$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Για ποια τιμή $\\eta$ το θεώρημα ενδιαμέσων τιμών εξασφαλίζει ότι υπάρχει $x_0\\in(1,3)$ με $f(x_0)=\\eta$;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$\\eta=0$",
+       "$\\eta=7$",
+       "$\\eta=-3$",
+       "$\\eta=10$"
+      ],
+      "correct": 0
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Το ΘΕΤ: αν η $f$ είναι συνεχής στο $[\\alpha,\\beta]$ και $f(\\alpha)\\neq f(\\beta)$, τότε για κάθε $\\eta$ μεταξύ των $f(\\alpha)$ και $f(\\beta)$ υπάρχει $x_0\\in(\\alpha,\\beta)$ με $f(x_0)=\\eta$."
+     },
+     {
+      "markdown": "Εδώ οι τιμές $-2$ και $6$ ορίζουν το διάστημα $(-2,6)$. Μόνο το $\\eta=0$ ανήκει σε αυτό. Οι $7,-3,10$ βρίσκονται εκτός, άρα δεν εξασφαλίζονται."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "Interval.open(-2,6).contains(0)==True",
+      "Interval.open(-2,6).contains(7)==True",
+      "Interval.open(-2,6).contains(-3)==True",
+      "Interval.open(-2,6).contains(10)==True"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-04",
+   "title": "Παράμετρος συνέχειας σε ρητή",
+   "level": "B",
+   "difficulty": 2,
+   "objectives": [
+    "1.8.2"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\begin{cases}\\dfrac{x^2-9}{x-3}, & x\\neq3\\\\ a, & x=3\\end{cases}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε την τιμή του $a$ ώστε η $f$ να είναι συνεχής στο $x_0=3$.",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 6,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Συνέχεια στο $3$: $\\lim_{x\\to3}f(x)=f(3)=a$."
+     },
+     {
+      "markdown": "Για $x\\neq3$: $f(x)=\\dfrac{(x-3)(x+3)}{x-3}=x+3$, άρα $\\lim_{x\\to3}f(x)=6$."
+     },
+     {
+      "markdown": "Επομένως $a=6$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "L((x**2-9)/(x-3),3)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-05",
+   "title": "Παράμετρος με τριγωνομετρικό κλάδο",
+   "level": "B",
+   "difficulty": 3,
+   "objectives": [
+    "1.8.2",
+    "1.5.3"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\begin{cases}\\dfrac{\\sin3x}{x}, & x<0\\\\ a^2-1, & x\\ge0\\end{cases}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Ποιες τιμές του $a$ κάνουν την $f$ συνεχή στο $x_0=0$; (πολλαπλή επιλογή)",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "multi_select",
+      "options": [
+       "$a=-2$",
+       "$a=-1$",
+       "$a=1$",
+       "$a=2$"
+      ],
+      "correct": [
+       0,
+       3
+      ]
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Συνέχεια στο $0$ σημαίνει $\\lim_{x\\to0^-}f(x)=\\lim_{x\\to0^+}f(x)=f(0)$."
+     },
+     {
+      "markdown": "$\\lim_{x\\to0^-}\\dfrac{\\sin3x}{x}=3\\lim_{x\\to0^-}\\dfrac{\\sin3x}{3x}=3$. Ο δεξιός κλάδος είναι σταθερός: $\\lim_{x\\to0^+}f(x)=f(0)=a^2-1$."
+     },
+     {
+      "markdown": "Πρέπει $a^2-1=3$, δηλαδή $a^2=4$, άρα $a=-2$ ή $a=2$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "L(sin(3*x)/x,0,'-')==(-2)**2-1",
+      "L(sin(3*x)/x,0,'-')==(-1)**2-1",
+      "L(sin(3*x)/x,0,'-')==1**2-1",
+      "L(sin(3*x)/x,0,'-')==2**2-1"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-06",
+   "title": "Διάστημα στο οποίο εφαρμόζεται το Bolzano",
+   "level": "B",
+   "difficulty": 3,
+   "objectives": [
+    "1.8.4"
+   ],
+   "defs": {
+    "fm": "Lambda(x,exp(x)+x-2)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=e^x+x-2$, $x\\in\\mathbb{R}$, η οποία είναι συνεχής στο $\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Σε ποιο από τα παρακάτω διαστήματα ισχύουν οι υποθέσεις του θεωρήματος Bolzano;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$[-1,0]$",
+       "$[0,1]$",
+       "$[1,2]$",
+       "$[2,3]$"
+      ],
+      "correct": 1
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Υπολογίζουμε τις τιμές: $f(-1)=e^{-1}-3<0$, $f(0)=-1<0$, $f(1)=e-1>0$, $f(2)=e^2>0$, $f(3)=e^3+1>0$."
+     },
+     {
+      "markdown": "Η $f$ είναι συνεχής παντού. Αλλάζει πρόσημο μόνο στο $[0,1]$, αφού $f(0)f(1)<0$. Άρα το Bolzano εφαρμόζεται στο $[0,1]$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "fm(-1)*fm(0)<0",
+      "fm(0)*fm(1)<0",
+      "fm(1)*fm(2)<0",
+      "fm(2)*fm(3)<0"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-07",
+   "title": "Σύνολο τιμών συνεχούς συνάρτησης σε κλειστό διάστημα",
+   "level": "B",
+   "difficulty": 3,
+   "objectives": [
+    "1.8.6",
+    "1.8.5"
+   ],
+   "defs": {
+    "R": "frange(x**2-2*x+3,Interval(0,3))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=x^2-2x+3$, $x\\in[0,3]$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Ποιο είναι το σύνολο τιμών της $f$;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$[2,6]$",
+       "$[3,6]$",
+       "$[2,3]$",
+       "$[0,6]$"
+      ],
+      "correct": 0
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Η $f$ είναι συνεχής στο $[0,3]$, άρα το σύνολο τιμών της είναι κλειστό διάστημα $[m,M]$ με $m$ το ελάχιστο και $M$ το μέγιστο."
+     },
+     {
+      "markdown": "$f(x)=(x-1)^2+2\\ge2$, με ισότητα για $x=1\\in[0,3]$. Άρα $m=2$."
+     },
+     {
+      "markdown": "Η $f$ είναι γνησίως φθίνουσα στο $[0,1]$ και γνησίως αύξουσα στο $[1,3]$. Οι τιμές στα άκρα είναι $f(0)=3$ και $f(3)=6$, άρα $M=6$."
+     },
+     {
+      "markdown": "Το σύνολο τιμών είναι $[2,6]$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "R==Interval(2,6)",
+      "R==Interval(3,6)",
+      "R==Interval(2,3)",
+      "R==Interval(0,6)"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-08",
+   "title": "Απόδειξη ύπαρξης ρίζας: πλήθος διαστημάτων",
+   "level": "B",
+   "difficulty": 3,
+   "objectives": [
+    "1.8.4"
+   ],
+   "defs": {
+    "fm": "Lambda(x,x**3-4*x+1)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $g(x)=x^3-4x+1$, συνεχής στο $\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Σε πόσα από τα διαστήματα $[k,k+1]$, με $k\\in\\{-3,-2,-1,0,1,2\\}$, εφαρμόζεται το θεώρημα Bolzano;",
+      "answerRef": "a"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 3,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Υπολογίζουμε: $g(-3)=-14$, $g(-2)=1$, $g(-1)=4$, $g(0)=1$, $g(1)=-2$, $g(2)=1$, $g(3)=16$."
+     },
+     {
+      "markdown": "Έλεγχος των γινομένων $g(k)g(k+1)$: $[-3,-2]$: $-14<0$ ✓. $[-2,-1]$: $4>0$. $[-1,0]$: $4>0$. $[0,1]$: $-2<0$ ✓. $[1,2]$: $-2<0$ ✓. $[2,3]$: $16>0$ (δεν ανήκει στη λίστα)."
+     },
+     {
+      "markdown": "Το Bolzano εφαρμόζεται σε **3** διαστήματα."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "countif(Range(-3,3),Lambda(k,fm(k)*fm(k+1)<0))"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-09",
+   "title": "Συνέχεια τμηματικής συνάρτησης σε δύο σημεία",
+   "level": "G",
+   "difficulty": 3,
+   "objectives": [
+    "1.8.2",
+    "1.8.1"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\begin{cases}x^2+a, & x<1\\\\ 2x+b, & 1\\le x\\le2\\\\ 3x-2, & x>2\\end{cases}$ και η $f$ είναι συνεχής στο $\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε το $b$ (από τη συνέχεια στο $x_0=2$).",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να βρείτε το $a$ (από τη συνέχεια στο $x_0=1$).",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Να υπολογίσετε την τιμή $f(-1)+f(1)+f(3)$.",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 0,
+      "tolerance": 0.001
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 1,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 11,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Η $f$ είναι συνεχής στο $\\mathbb{R}$ και άρα στα σημεία $1$ και $2$, όπου αλλάζει ο τύπος. Σε κάθε άλλο σημείο οι κλάδοι είναι πολυώνυμα, άρα συνεχείς."
+     },
+     {
+      "markdown": "α) Στο $x_0=2$: $\\lim_{x\\to2^-}f(x)=2\\cdot2+b=4+b$ και $\\lim_{x\\to2^+}f(x)=3\\cdot2-2=4$. Άρα $4+b=4$, δηλαδή $b=0$."
+     },
+     {
+      "markdown": "β) Στο $x_0=1$: $\\lim_{x\\to1^-}f(x)=1+a$ και $f(1)=\\lim_{x\\to1^+}f(x)=2+b=2$. Άρα $1+a=2$, $a=1$."
+     },
+     {
+      "markdown": "γ) $f(-1)=1+1=2$, $f(1)=2$, $f(3)=3\\cdot3-2=7$. Το άθροισμα είναι $11$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "solve(2*2+b-4,b)[0]"
+    },
+    "b": {
+     "py": "solve([1+a-(2+0)],a)[a]"
+    },
+    "c": {
+     "py": "(1+1)+(2*1+0)+(3*3-2)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-10",
+   "title": "Μοναδική ρίζα με Bolzano και μονοτονία",
+   "level": "G",
+   "difficulty": 4,
+   "objectives": [
+    "1.8.4",
+    "1.8.7"
+   ],
+   "defs": {
+    "fm": "Lambda(x,exp(x)+2*x-3)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=e^x+2x-3$, $x\\in\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Η $f$ ικανοποιεί τις υποθέσεις του θεωρήματος Bolzano στο $[0,1]$.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Πόσες πραγματικές ρίζες έχει η εξίσωση $f(x)=0$;",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Σε ποιο διάστημα βρίσκεται η ρίζα;",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "true_false",
+      "correct": true
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 1,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "mcq",
+      "options": [
+       "$\\left(0,\\tfrac12\\right)$",
+       "$\\left(\\tfrac12,1\\right)$",
+       "$\\left(1,\\tfrac32\\right)$",
+       "$(-1,0)$"
+      ],
+      "correct": 1
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Η $f$ είναι συνεχής στο $[0,1]$ ως άθροισμα συνεχών συναρτήσεων. Είναι $f(0)=1-3=-2<0$ και $f(1)=e-1>0$, άρα $f(0)f(1)<0$."
+     },
+     {
+      "markdown": "β) Από το Bolzano υπάρχει ρίζα στο $(0,1)$. Για μοναδικότητα: αν $x_1<x_2$ τότε $e^{x_1}<e^{x_2}$ και $2x_1<2x_2$, άρα $f(x_1)<f(x_2)$. Η $f$ είναι γνησίως αύξουσα, άρα 1-1 και έχει το πολύ μία ρίζα. Άρα έχει ακριβώς **1** ρίζα."
+     },
+     {
+      "markdown": "γ) $f\\left(\\tfrac12\\right)=\\sqrt e+1-3=\\sqrt e-2<0$ (αφού $\\sqrt e\\approx1{,}65$) και $f(1)>0$. Από το Bolzano στο $\\left[\\tfrac12,1\\right]$ η ρίζα ανήκει στο $\\left(\\tfrac12,1\\right)$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "fm(0)*fm(1)<0"
+    },
+    "b": {
+     "py": "len(solve(exp(x)+2*x-3,x))",
+     "support": [
+      "fm(0)*fm(1)<0",
+      "simplify(diff(exp(x)+2*x-3,x)-(exp(x)+2))==0"
+     ]
+    },
+    "c": {
+     "py": [
+      "fm(0)*fm(Rational(1,2))<0",
+      "fm(Rational(1,2))*fm(1)<0",
+      "fm(1)*fm(Rational(3,2))<0",
+      "fm(-1)*fm(0)<0"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-11",
+   "title": "Συνέχεια και όριο με άγνωστη συνάρτηση",
+   "level": "G",
+   "difficulty": 3,
+   "objectives": [
+    "1.8.1",
+    "1.5.4"
+   ],
+   "defs": {
+    "fm": "Lambda(x,3+5*(x-2))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Η συνάρτηση $f$ είναι συνεχής στο $x_0=2$ και ισχύει $\\displaystyle\\lim_{x\\to2}\\dfrac{f(x)-3}{x-2}=5$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε την τιμή $f(2)$.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to2}\\dfrac{f^2(x)-9}{x-2}$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to2}\\dfrac{f(x)-3}{x^2-4}$.",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 3,
+      "tolerance": 0.001
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 30,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 1.25,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Για $x\\neq2$: $f(x)-3=\\dfrac{f(x)-3}{x-2}\\cdot(x-2)\\to5\\cdot0=0$, άρα $\\lim_{x\\to2}f(x)=3$. Επειδή η $f$ είναι συνεχής στο $2$, $f(2)=\\lim_{x\\to2}f(x)=3$."
+     },
+     {
+      "markdown": "β) $\\dfrac{f^2(x)-9}{x-2}=\\dfrac{f(x)-3}{x-2}\\cdot(f(x)+3)\\to5\\cdot(3+3)=30$."
+     },
+     {
+      "markdown": "γ) $\\dfrac{f(x)-3}{x^2-4}=\\dfrac{f(x)-3}{x-2}\\cdot\\dfrac{1}{x+2}\\to5\\cdot\\dfrac14=\\dfrac54$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "fm(2)",
+     "support": [
+      "L((fm(x)-3)/(x-2),2)==5"
+     ]
+    },
+    "b": {
+     "py": "L((fm(x)**2-9)/(x-2),2)"
+    },
+    "c": {
+     "py": "L((fm(x)-3)/(x**2-4),2)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-12",
+   "title": "Τιμή συνεχούς συνάρτησης από ταυτότητα",
+   "level": "G",
+   "difficulty": 4,
+   "objectives": [
+    "1.8.1",
+    "1.4.2"
+   ],
+   "defs": {
+    "fm": "Lambda(x,x**2+2*x+4)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Η συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ είναι συνεχής και για κάθε $x\\in\\mathbb{R}$ ισχύει $(x-2)f(x)=x^3-8$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε την τιμή $f(2)$.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να βρείτε την τιμή $f(0)$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Να βρείτε το άθροισμα των λύσεων της εξίσωσης $f(x)=12$.",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 12,
+      "tolerance": 0.001
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 4,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "numeric",
+      "value": -2,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Για $x\\neq2$: $f(x)=\\dfrac{x^3-8}{x-2}=\\dfrac{(x-2)(x^2+2x+4)}{x-2}=x^2+2x+4$."
+     },
+     {
+      "markdown": "α) Η $f$ είναι συνεχής στο $2$, άρα $f(2)=\\lim_{x\\to2}f(x)=\\lim_{x\\to2}(x^2+2x+4)=12$."
+     },
+     {
+      "markdown": "β) $f(0)=0+0+4=4$ (το $0\\neq2$)."
+     },
+     {
+      "markdown": "γ) Με $f(x)=x^2+2x+4$ για κάθε $x$ (και στο $2$, αφού $f(2)=12=2^2+2\\cdot2+4$), η εξίσωση γίνεται $x^2+2x-8=0\\iff(x-2)(x+4)=0$, άρα $x=2$ ή $x=-4$. Το άθροισμα είναι $-2$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "L((x**3-8)/(x-2),2)"
+    },
+    "b": {
+     "py": "fm(0)"
+    },
+    "c": {
+     "py": "sum(solveset(x**2+2*x+4-12,x,S.Reals))"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-13",
+   "title": "Δύο ρίζες με Bolzano σε δύο διαστήματα",
+   "level": "G",
+   "difficulty": 4,
+   "objectives": [
+    "1.8.4"
+   ],
+   "defs": {
+    "h": "Lambda(x,(x-3)*(x-5)+3*(x-1)*(x-5)+2*(x-1)*(x-3))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Θεωρούμε την εξίσωση $\\dfrac{1}{x-1}+\\dfrac{3}{x-3}+\\dfrac{2}{x-5}=0$ με $x\\in(1,3)\\cup(3,5)$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Πολλαπλασιάζοντας με $(x-1)(x-3)(x-5)$ προκύπτει η $h(x)=0$ με $h(x)=(x-3)(x-5)+3(x-1)(x-5)+2(x-1)(x-3)$. Να βρείτε την τιμή $h(3)$.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Σε πόσα από τα διαστήματα $(1,3)$ και $(3,5)$ εξασφαλίζει το Bolzano ρίζα της $h$;",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Πόσες πραγματικές ρίζες έχει συνολικά η $h(x)=0$;",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": -12,
+      "tolerance": 0.001
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 2,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 2,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Για $x\\in(1,3)\\cup(3,5)$ η εξίσωση είναι ισοδύναμη με $h(x)=0$, αφού οι παράγοντες $x-1$, $x-3$, $x-5$ δεν μηδενίζονται."
+     },
+     {
+      "markdown": "α) $h(3)=0+3\\cdot2\\cdot(-2)+0=-12$."
+     },
+     {
+      "markdown": "β) $h(1)=(-2)(-4)=8>0$, $h(3)=-12<0$, $h(5)=2\\cdot4\\cdot2=16>0$. Η $h$ είναι πολυώνυμο, άρα συνεχής. Επειδή $h(1)h(3)<0$ και $h(3)h(5)<0$, υπάρχει ρίζα στο $(1,3)$ και ρίζα στο $(3,5)$: **2** διαστήματα."
+     },
+     {
+      "markdown": "γ) Η $h$ είναι δευτεροβάθμια ($h(x)=6x^2-30x+\\dots$), άρα έχει το πολύ 2 ρίζες. Έχουμε βρει 2, άρα έχει ακριβώς **2** πραγματικές ρίζες, μία σε κάθε διάστημα."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "h(3)"
+    },
+    "b": {
+     "py": "countif(Range(0,2),Lambda(k,h(1+2*k)*h(3+2*k)<0))"
+    },
+    "c": {
+     "py": "len(real_roots(Poly(expand(h(x)),x)))"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-14",
+   "title": "Σύνολο τιμών γνησίως αύξουσας συνεχούς",
+   "level": "G",
+   "difficulty": 4,
+   "objectives": [
+    "1.8.5",
+    "1.8.7"
+   ],
+   "defs": {
+    "R": "frange(2**x+x-4,Interval(0,3))",
+    "f": "Lambda(x,2**x+x-4)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=2^x+x-4$, $x\\in[0,3]$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Ποιο είναι το σύνολο τιμών της $f$;",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Για πόσους ακέραιους αριθμούς $k$ η εξίσωση $f(x)=k$ έχει λύση στο $[0,3]$;",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Η εξίσωση $f(x)=0$ έχει μοναδική λύση στο $(1,2)$.",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$[-3,7]$",
+       "$[-4,7]$",
+       "$[-3,11]$",
+       "$(-3,7)$"
+      ],
+      "correct": 0
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 11,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "true_false",
+      "correct": true
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Η $f$ είναι συνεχής ως άθροισμα συνεχών. Είναι γνησίως αύξουσα: για $x_1<x_2$ ισχύει $2^{x_1}<2^{x_2}$ και $x_1<x_2$, άρα $f(x_1)<f(x_2)$."
+     },
+     {
+      "markdown": "Άρα το σύνολο τιμών είναι $[f(0),f(3)]=[1+0-4,\\,8+3-4]=[-3,7]$."
+     },
+     {
+      "markdown": "β) Οι ακέραιοι του $[-3,7]$ είναι οι $-3,-2,\\dots,7$: **11** αριθμοί. Για καθένα το ΘΕΤ (ή το σύνολο τιμών) εξασφαλίζει λύση."
+     },
+     {
+      "markdown": "γ) $f(1)=2+1-4=-1<0$ και $f(2)=4+2-4=2>0$, άρα από το Bolzano υπάρχει ρίζα στο $(1,2)$. Λόγω γνήσιας μονοτονίας η ρίζα είναι μοναδική (**Σωστό**)."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "R==Interval(-3,7)",
+      "R==Interval(-4,7)",
+      "R==Interval(-3,11)",
+      "R==Interval.open(-3,7)"
+     ]
+    },
+    "b": {
+     "py": "len(Intersection(Range(-10,11),Interval(-3,7)))"
+    },
+    "c": {
+     "py": "f(1)*f(2)<0"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-15",
+   "title": "Κλαδική με τριγωνομετρικό και άρρητο κλάδο",
+   "level": "G",
+   "difficulty": 4,
+   "objectives": [
+    "1.8.2",
+    "1.5.1",
+    "1.5.3"
+   ],
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\begin{cases}\\dfrac{1-\\cos2x}{x^2}, & x<0\\\\ a, & x=0\\\\ \\dfrac{\\sqrt{1+bx}-1}{x}, & x>0\\end{cases}$ η οποία είναι συνεχής στο $x_0=0$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε την τιμή του $a$.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να βρείτε την τιμή του $b$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Να υπολογίσετε την τιμή $f(3)$ (δεκαδικός αριθμός).",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 2,
+      "tolerance": 0.001
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 4,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 0.8685,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "Συνέχεια στο $0$: $\\lim_{x\\to0^-}f(x)=f(0)=\\lim_{x\\to0^+}f(x)$."
+     },
+     {
+      "markdown": "α) $\\dfrac{1-\\cos2x}{x^2}=\\left(\\dfrac{\\sin2x}{2x}\\right)^2\\cdot\\dfrac{4}{1+\\cos2x}\\to1\\cdot\\dfrac42=2$. Άρα $a=f(0)=2$."
+     },
+     {
+      "markdown": "β) Για $x>0$: $\\dfrac{\\sqrt{1+bx}-1}{x}=\\dfrac{bx}{x(\\sqrt{1+bx}+1)}=\\dfrac{b}{\\sqrt{1+bx}+1}\\to\\dfrac b2$. Από $\\dfrac b2=2$: $b=4$."
+     },
+     {
+      "markdown": "γ) $f(3)=\\dfrac{\\sqrt{1+4\\cdot3}-1}{3}=\\dfrac{\\sqrt{13}-1}{3}\\approx0{,}8685$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "L((1-cos(2*x))/x**2,0,'-')"
+    },
+    "b": {
+     "py": "solve(b/2-2,b)[0]",
+     "support": [
+      "L((sqrt(1+4*x)-1)/x,0,'+')==2"
+     ]
+    },
+    "c": {
+     "py": "(sqrt(1+4*3)-1)/3"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-16",
+   "title": "Θεώρημα μέγιστης και ελάχιστης τιμής",
+   "level": "G",
+   "difficulty": 4,
+   "objectives": [
+    "1.8.6",
+    "1.8.5"
+   ],
+   "defs": {
+    "R": "frange(x/(x**2+4),Interval(0,4))",
+    "f": "Lambda(x,x/(x**2+4))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x}{x^2+4}$, $x\\in[0,4]$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Ποιο είναι το σύνολο τιμών της $f$;",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να βρείτε το μέγιστο της $f$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Για κάθε $\\lambda\\in\\left(0,\\tfrac15\\right)$ η εξίσωση $f(x)=\\lambda$ έχει λύση στο $(0,4)$.",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "mcq",
+      "options": [
+       "$\\left[0,\\tfrac14\\right]$",
+       "$\\left[0,\\tfrac15\\right]$",
+       "$\\left[\\tfrac15,\\tfrac14\\right]$",
+       "$[0,1]$"
+      ],
+      "correct": 0
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 0.25,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "true_false",
+      "correct": true
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Η $f$ είναι συνεχής στο κλειστό $[0,4]$, άρα (θεώρημα μέγιστης-ελάχιστης τιμής) έχει μέγιστο και ελάχιστο και το σύνολο τιμών της είναι $[m,M]$."
+     },
+     {
+      "markdown": "Είναι $f(x)\\ge0$ και $f(0)=0$, άρα $m=0$. Επίσης $\\dfrac14-f(x)=\\dfrac{(x-2)^2}{4(x^2+4)}\\ge0$, άρα $f(x)\\le\\dfrac14=f(2)$ και $M=\\dfrac14$. Το σύνολο τιμών είναι $\\left[0,\\tfrac14\\right]$."
+     },
+     {
+      "markdown": "β) Το μέγιστο είναι $\\dfrac14$ (στο $x=2$)."
+     },
+     {
+      "markdown": "γ) $f(0)=0<\\lambda<\\dfrac15=f(4)$. Η $f$ είναι συνεχής στο $[0,4]$, άρα από το ΘΕΤ υπάρχει $x_0\\in(0,4)$ με $f(x_0)=\\lambda$ (**Σωστό**)."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": [
+      "R==Interval(0,Rational(1,4))",
+      "R==Interval(0,Rational(1,5))",
+      "R==Interval(Rational(1,5),Rational(1,4))",
+      "R==Interval(0,1)"
+     ]
+    },
+    "b": {
+     "py": "maximum(x/(x**2+4),x,Interval(0,4))"
+    },
+    "c": {
+     "py": "And(f(0)<Rational(1,10),Rational(1,10)<f(4))"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-17",
+   "title": "Bolzano, μονοτονία και ανίσωση",
+   "level": "D",
+   "difficulty": 4,
+   "objectives": [
+    "1.8.4",
+    "1.8.7",
+    "1.3.1"
+   ],
+   "defs": {
+    "f": "Lambda(x,2**x+x**3-6)",
+    "sol": "solveset(x**2-x-2<0,x,S.Reals)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=2^x+x^3-6$, $x\\in\\mathbb{R}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Η εξίσωση $f(x)=0$ έχει ρίζα στο $(1,2)$ (εφαρμογή Bolzano).",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να αποδείξετε ότι η $f$ είναι γνησίως αύξουσα στο $\\mathbb{R}$ και ότι η ρίζα του α) είναι μοναδική.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Η ανίσωση $f(x^2-x)<f(2)$ έχει σύνολο λύσεων:",
+      "answerRef": "c"
+     },
+     {
+      "type": "part",
+      "label": "δ",
+      "prompt": "Να βρείτε το άθροισμα των λύσεων της εξίσωσης $f(x^2)=f(x+2)$.",
+      "answerRef": "d"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "true_false",
+      "correct": true
+     },
+     "b": {
+      "kind": "free_text",
+      "modelAnswer": "Αν $x_1<x_2$, τότε $2^{x_1}<2^{x_2}$ και $x_1^3<x_2^3$, άρα $f(x_1)<f(x_2)$. Η $f$ είναι 1-1, άρα η ρίζα είναι μοναδική.",
+      "rubric": [
+       "Αποδεικνύει ότι η $f$ είναι γνησίως αύξουσα",
+       "Συμπεραίνει ότι είναι 1-1",
+       "Συμπεραίνει τη μοναδικότητα της ρίζας"
+      ]
+     },
+     "c": {
+      "kind": "mcq",
+      "options": [
+       "$(-1,2)$",
+       "$(-\\infty,-1)\\cup(2,+\\infty)$",
+       "$(-2,1)$",
+       "$\\mathbb{R}$"
+      ],
+      "correct": 0
+     },
+     "d": {
+      "kind": "numeric",
+      "value": 1,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Η $f$ είναι συνεχής στο $\\mathbb{R}$. Είναι $f(1)=2+1-6=-3<0$ και $f(2)=4+8-6=6>0$. Από το θεώρημα Bolzano υπάρχει $x_0\\in(1,2)$ με $f(x_0)=0$."
+     },
+     {
+      "markdown": "β) Έστω $x_1<x_2$. Η $2^x$ είναι γνησίως αύξουσα, άρα $2^{x_1}<2^{x_2}$, και η $x^3$ είναι γνησίως αύξουσα, άρα $x_1^3<x_2^3$. Προσθέτοντας: $f(x_1)<f(x_2)$. Άρα η $f$ είναι γνησίως αύξουσα, επομένως 1-1, και η ρίζα είναι μοναδική."
+     },
+     {
+      "markdown": "γ) Είναι $f(2)=4+8-6=6$ και η $f$ είναι γνησίως αύξουσα, άρα $f(x^2-x)<f(2)\\iff x^2-x<2$ (η $f$ είναι γνησίως αύξουσα). Δηλαδή $x^2-x-2<0\\iff(x-2)(x+1)<0\\iff x\\in(-1,2)$."
+     },
+     {
+      "markdown": "δ) Επειδή η $f$ είναι 1-1: $f(x^2)=f(x+2)\\iff x^2=x+2\\iff x^2-x-2=0\\iff x=2$ ή $x=-1$. Το άθροισμα είναι $1$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "f(1)*f(2)<0"
+    },
+    "b": {
+     "support": [
+      "f(1)*f(2)<0"
+     ]
+    },
+    "c": {
+     "py": [
+      "sol==Interval.open(-1,2)",
+      "sol==Union(Interval.open(-oo,-1),Interval.open(2,oo))",
+      "sol==Interval.open(-2,1)",
+      "sol==S.Reals"
+     ]
+    },
+    "d": {
+     "py": "sum(solveset(x**2-(x+2),x,S.Reals))"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-18",
+   "title": "Συνεχής συνάρτηση χωρίς ρίζες: σταθερό πρόσημο",
+   "level": "D",
+   "difficulty": 5,
+   "objectives": [
+    "1.8.4",
+    "1.8.7",
+    "1.7.1"
+   ],
+   "defs": {
+    "fm": "Lambda(x,sqrt(x**2+1))",
+    "fa": "Lambda(x,-sqrt(x**2+1))",
+    "fb": "Lambda(x,sqrt(x**2+1))",
+    "fc": "Lambda(x,-x**2-1)",
+    "fd": "Lambda(x,Piecewise((-sqrt(x**2+1),x<0),(sqrt(x**2+1),True)))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Η συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ είναι συνεχής και για κάθε $x\\in\\mathbb{R}$ ισχύει $f^2(x)=x^2+1$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Ισχύει $f(x)\\neq0$ για κάθε $x\\in\\mathbb{R}$.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Να αποδείξετε ότι η $f$ διατηρεί σταθερό πρόσημο στο $\\mathbb{R}$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Αν $f(0)=-1$, να βρείτε τον τύπο της $f$.",
+      "answerRef": "c"
+     },
+     {
+      "type": "part",
+      "label": "δ",
+      "prompt": "Για την $f$ του γ), να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)}{x}$.",
+      "answerRef": "d"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "true_false",
+      "correct": true
+     },
+     "b": {
+      "kind": "free_text",
+      "modelAnswer": "Αν η $f$ άλλαζε πρόσημο, από το Bolzano θα είχε ρίζα, αλλά $f(x)\\neq0$ για κάθε $x$. Άρα έχει σταθερό πρόσημο.",
+      "rubric": [
+       "Παρατηρεί ότι $f(x)\\neq0$",
+       "Εφαρμόζει το Bolzano με απαγωγή σε άτοπο",
+       "Συμπεραίνει σταθερό πρόσημο"
+      ]
+     },
+     "c": {
+      "kind": "mcq",
+      "options": [
+       "$f(x)=-\\sqrt{x^2+1}$",
+       "$f(x)=\\sqrt{x^2+1}$",
+       "$f(x)=-x^2-1$",
+       "$f(x)=-\\sqrt{x^2+1}$ για $x<0$ και $f(x)=\\sqrt{x^2+1}$ για $x\\ge0$"
+      ],
+      "correct": 0
+     },
+     "d": {
+      "kind": "numeric",
+      "value": -1,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Για κάθε $x$: $f^2(x)=x^2+1\\ge1>0$, άρα $f(x)\\neq0$."
+     },
+     {
+      "markdown": "β) Έστω ότι η $f$ δεν διατηρεί σταθερό πρόσημο. Τότε υπάρχουν $\\alpha,\\beta$ με $f(\\alpha)f(\\beta)<0$. Η $f$ είναι συνεχής στο διάστημα με άκρα $\\alpha,\\beta$, άρα από το Bolzano υπάρχει $\\xi$ ανάμεσα τους με $f(\\xi)=0$, άτοπο από το α). Άρα η $f$ έχει σταθερό πρόσημο στο $\\mathbb{R}$."
+     },
+     {
+      "markdown": "γ) Αν $f(0)=-1<0$, τότε $f(x)<0$ για κάθε $x$. Από $f^2(x)=x^2+1$ και $f(x)<0$ έπεται $f(x)=-\\sqrt{x^2+1}$ για κάθε $x\\in\\mathbb{R}$."
+     },
+     {
+      "markdown": "δ) Για $x>0$: $\\dfrac{f(x)}{x}=-\\dfrac{\\sqrt{x^2+1}}{x}=-\\sqrt{1+\\dfrac{1}{x^2}}\\to-1$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "minimum(x**2+1,x,S.Reals)>0",
+     "support": [
+      "simplify(fm(x)**2-(x**2+1))==0"
+     ]
+    },
+    "b": {
+     "unchecked": "απόδειξη χωρίς αριθμητικό κλειδί"
+    },
+    "c": {
+     "py": [
+      "And(Eq(fa(0),-1),Eq(fa(3)**2,10))",
+      "Eq(fb(0),-1)",
+      "Eq(fc(0)**2,1) and Eq(fc(3)**2,10)",
+      "Eq(fd(0),-1)"
+     ]
+    },
+    "d": {
+     "py": "L(fa(x)/x,oo)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-19",
+   "title": "Σταθερό σημείο και παράμετρος",
+   "level": "D",
+   "difficulty": 5,
+   "objectives": [
+    "1.8.4",
+    "1.8.5"
+   ],
+   "defs": {
+    "fm": "Lambda(x,x**2/2+Rational(1,4))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Η συνάρτηση $f:[0,1]\\to[0,1]$ είναι συνεχής."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να αποδείξετε ότι υπάρχει $\\xi\\in[0,1]$ με $f(\\xi)=\\xi$.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Αν $f(0)>0$ και $f(1)<1$, τότε το $\\xi$ ανήκει στο ανοιχτό $(0,1)$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Για $f(x)=\\dfrac{x^2}{2}+\\dfrac14$ (ισχύει $f([0,1])\\subseteq[0,1]$), να βρείτε το $\\xi\\in[0,1]$ με $f(\\xi)=\\xi$ (δεκαδικός αριθμός).",
+      "answerRef": "c"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "free_text",
+      "modelAnswer": "Θεωρούμε $g(x)=f(x)-x$, συνεχή στο $[0,1]$, με $g(0)=f(0)\\ge0$ και $g(1)=f(1)-1\\le0$. Αν κάποιο είναι $0$ έχουμε ρίζα στο άκρο, αλλιώς $g(0)g(1)<0$ και από το Bolzano υπάρχει ρίζα.",
+      "rubric": [
+       "Ορίζει την $g(x)=f(x)-x$",
+       "Εξετάζει το πρόσημο των $g(0),g(1)$",
+       "Διακρίνει την περίπτωση $g(0)g(1)=0$ και εφαρμόζει Bolzano"
+      ]
+     },
+     "b": {
+      "kind": "true_false",
+      "correct": true
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 0.29289,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Θεωρούμε $g(x)=f(x)-x$, $x\\in[0,1]$, συνεχή ως διαφορά συνεχών. Επειδή $f(x)\\in[0,1]$: $g(0)=f(0)\\ge0$ και $g(1)=f(1)-1\\le0$."
+     },
+     {
+      "markdown": "Αν $g(0)=0$ ή $g(1)=0$ τότε $\\xi=0$ ή $\\xi=1$. Αλλιώς $g(0)>0>g(1)$, δηλαδή $g(0)g(1)<0$, και από το Bolzano υπάρχει $\\xi\\in(0,1)$ με $g(\\xi)=0$, δηλαδή $f(\\xi)=\\xi$."
+     },
+     {
+      "markdown": "β) Αν $f(0)>0$ τότε $g(0)>0$ και αν $f(1)<1$ τότε $g(1)<0$. Άρα $g(0)g(1)<0$ και η ρίζα βρίσκεται στο ανοιχτό $(0,1)$ (**Σωστό**)."
+     },
+     {
+      "markdown": "γ) Η εξίσωση $f(x)=x$ γράφεται $\\dfrac{x^2}{2}-x+\\dfrac14=0\\iff2x^2-4x+1=0$, με $x=\\dfrac{4\\pm\\sqrt{8}}{4}=1\\pm\\dfrac{\\sqrt2}{2}$. Στο $[0,1]$ ανήκει η $\\xi=1-\\dfrac{\\sqrt2}{2}\\approx0{,}2929$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "unchecked": "απόδειξη χωρίς αριθμητικό κλειδί"
+    },
+    "b": {
+     "support": [
+      "fm(0)>0",
+      "fm(1)<1"
+     ]
+    },
+    "c": {
+     "py": "solveset(x**2/2+Rational(1,4)-x,x,Interval(0,1)).args[0]",
+     "support": [
+      "fm(0)>=0",
+      "fm(1)<=1"
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-20",
+   "title": "Συνεχής 1-1: μονοτονία και λύσεις",
+   "level": "D",
+   "difficulty": 5,
+   "objectives": [
+    "1.8.7",
+    "1.8.5",
+    "1.3.3"
+   ],
+   "defs": {
+    "fm": "Lambda(x,2*x+1)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Η συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ είναι συνεχής και 1-1, με $f(0)=1$ και $f(2)=5$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να αποδείξετε ότι η $f$ είναι γνησίως αύξουσα.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Ισχύει $1<f(1)<5$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Πόσες ρίζες έχει η εξίσωση $f(x)=3$ στο $\\mathbb{R}$;",
+      "answerRef": "c"
+     },
+     {
+      "type": "part",
+      "label": "δ",
+      "prompt": "Η ανίσωση $f(x)<5$ αληθεύει για κάθε $x<2$ και μόνο για αυτά.",
+      "answerRef": "d"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "free_text",
+      "modelAnswer": "Μια συνεχής 1-1 συνάρτηση σε διάστημα είναι γνησίως μονότονη. Αν ήταν γνησίως φθίνουσα, από $0<2$ θα είχαμε $f(0)>f(2)$, δηλαδή $1>5$, άτοπο.",
+      "rubric": [
+       "Αναφέρει ότι συνεχής και 1-1 σε διάστημα συνεπάγεται γνησίως μονότονη",
+       "Αποκλείει τη γνησίως φθίνουσα με τις τιμές $f(0)=1<f(2)=5$"
+      ]
+     },
+     "b": {
+      "kind": "true_false",
+      "correct": true
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 1,
+      "tolerance": 0.001
+     },
+     "d": {
+      "kind": "true_false",
+      "correct": true
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Η $f$ είναι συνεχής και 1-1 στο διάστημα $\\mathbb{R}$, άρα είναι γνησίως μονότονη. Επειδή $0<2$ και $f(0)=1<5=f(2)$, δεν μπορεί να είναι γνησίως φθίνουσα. Άρα είναι γνησίως αύξουσα."
+     },
+     {
+      "markdown": "β) Αφού $0<1<2$ και η $f$ είναι γνησίως αύξουσα, $f(0)<f(1)<f(2)$, δηλαδή $1<f(1)<5$ (**Σωστό**)."
+     },
+     {
+      "markdown": "γ) Επειδή $f(0)=1<3<5=f(2)$ και η $f$ είναι συνεχής στο $[0,2]$, από το ΘΕΤ υπάρχει $x_0\\in(0,2)$ με $f(x_0)=3$. Λόγω 1-1 η ρίζα είναι μοναδική: **1** ρίζα."
+     },
+     {
+      "markdown": "δ) $f(x)<5=f(2)\\iff x<2$, επειδή η $f$ είναι γνησίως αύξουσα (**Σωστό**)."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "unchecked": "απόδειξη χωρίς αριθμητικό κλειδί"
+    },
+    "b": {
+     "py": "And(fm(0)<fm(1),fm(1)<fm(2))"
+    },
+    "c": {
+     "py": "len(solveset(2*x+1-3,x,S.Reals))",
+     "support": [
+      "fm(0)<3",
+      "3<fm(2)"
+     ]
+    },
+    "d": {
+     "py": "solveset(fm(x)<5,x,S.Reals)==Interval.open(-oo,2)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-21",
+   "title": "Συνέχεια σε ρητή–άρρητη και Bolzano σε συνδυασμό",
+   "level": "D",
+   "difficulty": 5,
+   "objectives": [
+    "1.8.2",
+    "1.8.4",
+    "1.8.7",
+    "1.7.3"
+   ],
+   "defs": {
+    "fm": "Lambda(x,1/(sqrt(x+8)+3))"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Δίνεται η συνάρτηση $f(x)=\\begin{cases}\\dfrac{\\sqrt{x+8}-3}{x-1}, & x\\neq1,\\ x\\ge-8\\\\ a, & x=1\\end{cases}$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να βρείτε την τιμή του $a$ ώστε η $f$ να είναι συνεχής στο $x_0=1$ (δεκαδικός αριθμός).",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Για την τιμή αυτή του $a$ ισχύει $f(x)=\\dfrac{1}{\\sqrt{x+8}+3}$ για κάθε $x\\ge-8$.",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Πόσες ρίζες έχει στο $(0,1)$ η εξίσωση $f(x)=x$;",
+      "answerRef": "c"
+     },
+     {
+      "type": "part",
+      "label": "δ",
+      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}\\big(\\sqrt{x}\\,f(x)\\big)$.",
+      "answerRef": "d"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "numeric",
+      "value": 0.16667,
+      "tolerance": 0.001
+     },
+     "b": {
+      "kind": "true_false",
+      "correct": true
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 1,
+      "tolerance": 0.001
+     },
+     "d": {
+      "kind": "numeric",
+      "value": 1,
+      "tolerance": 0.001
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Για $x\\neq1$: $\\dfrac{\\sqrt{x+8}-3}{x-1}=\\dfrac{(x+8)-9}{(x-1)(\\sqrt{x+8}+3)}=\\dfrac{1}{\\sqrt{x+8}+3}$, άρα $\\lim_{x\\to1}f(x)=\\dfrac16$. Για συνέχεια $a=f(1)=\\dfrac16\\approx0{,}1667$."
+     },
+     {
+      "markdown": "β) Για $x\\neq1$ η ισότητα προέκυψε στο α). Για $x=1$: $\\dfrac{1}{\\sqrt9+3}=\\dfrac16=f(1)$. Άρα ισχύει για κάθε $x\\ge-8$ (**Σωστό**)."
+     },
+     {
+      "markdown": "γ) Έστω $h(x)=f(x)-x=\\dfrac{1}{\\sqrt{x+8}+3}-x$, συνεχής στο $[0,1]$ ως άθροισμα συνεχών. $h(0)=\\dfrac{1}{2\\sqrt2+3}>0$ και $h(1)=\\dfrac16-1<0$. Από το Bolzano υπάρχει ρίζα στο $(0,1)$."
+     },
+     {
+      "markdown": "Η $\\sqrt{x+8}+3$ είναι γνησίως αύξουσα και θετική, άρα η $\\dfrac{1}{\\sqrt{x+8}+3}$ είναι γνησίως φθίνουσα. Η $-x$ είναι γνησίως φθίνουσα, άρα η $h$ είναι γνησίως φθίνουσα, επομένως έχει το πολύ μία ρίζα. Συνεπώς ακριβώς **1** ρίζα."
+     },
+     {
+      "markdown": "δ) $\\sqrt x\\,f(x)=\\dfrac{\\sqrt x}{\\sqrt{x+8}+3}=\\dfrac{1}{\\sqrt{1+\\frac8x}+\\frac{3}{\\sqrt x}}\\to\\dfrac{1}{1+0}=1$."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "py": "L((sqrt(x+8)-3)/(x-1),1)"
+    },
+    "b": {
+     "py": "simplify((sqrt(x+8)-3)/(x-1)-1/(sqrt(x+8)+3))==0",
+     "support": [
+      "fm(1)==Rational(1,6)"
+     ]
+    },
+    "c": {
+     "py": "countif(real_roots(Poly((u**2-8)*(u+3)-1,u)),Lambda(t,And(t**2-8>0,t**2-8<1)))",
+     "support": [
+      "fm(0)>0",
+      "fm(1)<1"
+     ]
+    },
+    "d": {
+     "py": "L(sqrt(x)/(sqrt(x+8)+3),oo)"
+    }
+   }
+  },
+  {
+   "slug": "mg-1-8-22",
+   "title": "Πλήθος ριζών κυβικού με Bolzano",
+   "level": "D",
+   "difficulty": 5,
+   "objectives": [
+    "1.8.4",
+    "1.8.5"
+   ],
+   "defs": {
+    "g": "Lambda(x,x**3-4*x+1)"
+   },
+   "body": {
+    "blocks": [
+     {
+      "type": "text",
+      "markdown": "Θεωρούμε το πολυώνυμο $g(x)=x^3-4x+1$ και την εξίσωση $g(x)=0$."
+     },
+     {
+      "type": "part",
+      "label": "α",
+      "prompt": "Να αποδείξετε ότι η εξίσωση έχει τουλάχιστον μία ρίζα σε καθένα από τα διαστήματα $(-3,-2)$, $(0,1)$, $(1,2)$.",
+      "answerRef": "a"
+     },
+     {
+      "type": "part",
+      "label": "β",
+      "prompt": "Πόσες πραγματικές ρίζες έχει η εξίσωση $g(x)=0$;",
+      "answerRef": "b"
+     },
+     {
+      "type": "part",
+      "label": "γ",
+      "prompt": "Να βρείτε το άθροισμα όλων των πραγματικών ριζών της.",
+      "answerRef": "c"
+     },
+     {
+      "type": "part",
+      "label": "δ",
+      "prompt": "Για $\\mu=-14$ η εξίσωση $g(x)=\\mu$ έχει ακριβώς μία πραγματική ρίζα.",
+      "answerRef": "d"
+     }
+    ],
+    "answers": {
+     "a": {
+      "kind": "free_text",
+      "modelAnswer": "$g(-3)=-14<0$, $g(-2)=1>0$, $g(0)=1>0$, $g(1)=-2<0$, $g(2)=1>0$. Το $g$ είναι συνεχές και εφαρμόζεται το Bolzano στα τρία διαστήματα.",
+      "rubric": [
+       "Υπολογίζει τα $g(-3),g(-2),g(0),g(1),g(2)$",
+       "Ελέγχει ότι $g(a)g(b)<0$ σε καθένα διάστημα",
+       "Εφαρμόζει το Bolzano"
+      ]
+     },
+     "b": {
+      "kind": "numeric",
+      "value": 3,
+      "tolerance": 0.001
+     },
+     "c": {
+      "kind": "numeric",
+      "value": 0,
+      "tolerance": 0.001
+     },
+     "d": {
+      "kind": "true_false",
+      "correct": true
+     }
+    }
+   },
+   "solution": {
+    "steps": [
+     {
+      "markdown": "α) Το $g$ είναι πολυώνυμο, άρα συνεχές. Είναι $g(-3)=-27+12+1=-14$, $g(-2)=-8+8+1=1$, $g(0)=1$, $g(1)=1-4+1=-2$, $g(2)=8-8+1=1$."
+     },
+     {
+      "markdown": "Έχουμε $g(-3)g(-2)<0$, $g(0)g(1)<0$ και $g(1)g(2)<0$. Από το Bolzano υπάρχει τουλάχιστον μία ρίζα σε καθένα από τα $(-3,-2)$, $(0,1)$, $(1,2)$."
+     },
+     {
+      "markdown": "β) Τα τρία διαστήματα είναι ανά δύο ξένα, άρα έχουμε τουλάχιστον 3 διαφορετικές ρίζες. Ένα πολυώνυμο 3ου βαθμού έχει το πολύ 3 ρίζες. Άρα έχει ακριβώς **3** πραγματικές ρίζες."
+     },
+     {
+      "markdown": "γ) Από τους τύπους του Vieta για $x^3+0\\cdot x^2-4x+1$, το άθροισμα των ριζών είναι $-\\dfrac{0}{1}=0$."
+     },
+     {
+      "markdown": "δ) Για $\\mu=-14$ η εξίσωση γίνεται $x^3-4x+15=0$. Παρατηρούμε ότι $x^3-4x+15=(x+3)(x^2-3x+5)$."
+     },
+     {
+      "markdown": "Το τριώνυμο $x^2-3x+5$ έχει $\\Delta=9-20=-11<0$, άρα είναι θετικό για κάθε $x$. Επομένως η μόνη πραγματική ρίζα είναι η $x=-3$ (**Σωστό**)."
+     }
+    ]
+   },
+   "checks": {
+    "a": {
+     "support": [
+      "g(-3)*g(-2)<0",
+      "g(0)*g(1)<0",
+      "g(1)*g(2)<0"
+     ]
+    },
+    "b": {
+     "py": "len(real_roots(Poly(x**3-4*x+1,x)))"
+    },
+    "c": {
+     "py": "sum(real_roots(Poly(x**3-4*x+1,x)))"
+    },
+    "d": {
+     "py": "len(real_roots(Poly(x**3-4*x+1+14,x)))==1"
+    }
+   }
+  }
+ ]
+}

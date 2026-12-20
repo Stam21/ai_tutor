@@ -16,6 +16,9 @@ const structure = z.object({
   ),
   subjects: z.array(z.object({ slug: z.string(), name: z.string(), groups: z.array(z.string()) })),
 });
+// A topic is a title, or a title with learning objectives. `key` ("1.4.2") is the id used by the exercise bank and `requires`.
+const objectiveSchema = z.object({ key: z.string().min(1), text: z.string().min(1), requires: z.array(z.string()).optional() });
+const topicSchema = z.object({ title: z.string(), objectives: z.array(objectiveSchema) });
 // `verified` is review state for the content lead; the schema has no column for it yet.
 const trees = z.record(
   z.string(),
@@ -25,7 +28,7 @@ const trees = z.record(
     chapters: z.array(
       z.object({
         title: z.string(),
-        sections: z.array(z.object({ title: z.string(), topics: z.array(z.string()) })),
+        sections: z.array(z.object({ title: z.string(), note: z.string().optional(), topics: z.array(z.union([z.string(), topicSchema])) })),
       }),
     ),
   }),
@@ -87,6 +90,7 @@ export async function seedCurriculum(db: Db) {
     const tree = tr[sub.slug];
     const [hasBook] = await db.select().from(s.book).where(eq(s.book.subjectId, id));
     if (!tree || hasBook) continue; // a subject's tree is seeded once; later edits belong to content tooling
+    const objectiveId = new Map<string, number>();
     const [b] = await db.insert(s.book).values({ subjectId: id, title: tree.book }).returning();
     for (const [ci, c] of tree.chapters.entries()) {
       const [ch] = await db
@@ -98,10 +102,26 @@ export async function seedCurriculum(db: Db) {
           .insert(s.section)
           .values({ chapterId: ch.id, title: sec.title, position: si })
           .returning();
-        await db
-          .insert(s.topic)
-          .values(sec.topics.map((title, position) => ({ sectionId: se.id, title, position })));
+        for (const [position, t] of sec.topics.entries()) {
+          const title = typeof t === 'string' ? t : t.title;
+          const [tp] = await db.insert(s.topic).values({ sectionId: se.id, title, position }).returning();
+          if (typeof t === 'string') continue;
+          for (const o of t.objectives) {
+            const [lo] = await db.insert(s.learningObjective).values({ topicId: tp.id, description: o.text }).returning();
+            objectiveId.set(o.key, lo.id);
+          }
+        }
       }
     }
+    for (const c of tree.chapters)
+      for (const sec of c.sections)
+        for (const t of sec.topics)
+          if (typeof t !== 'string')
+            for (const o of t.objectives)
+              for (const req of o.requires ?? []) {
+                const prerequisiteId = objectiveId.get(req);
+                if (!prerequisiteId) throw new Error(`unknown prerequisite ${req} of ${o.key}`);
+                await db.insert(s.objectivePrerequisite).values({ objectiveId: objectiveId.get(o.key)!, prerequisiteId }).onConflictDoNothing();
+              }
   }
 }
