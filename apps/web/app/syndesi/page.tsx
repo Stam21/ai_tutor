@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { SocialButtons } from '../social-buttons';
+import { takeReturn } from '@/lib/return-to';
 import { authClient } from '@/lib/auth-client';
 
 export default function SignIn() {
@@ -20,7 +21,7 @@ export default function SignIn() {
     });
     setBusy(false);
     if (error) setError(error.message ?? el.form.genericError);
-    else window.location.assign('/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
+    else window.location.assign(takeReturn() ?? '/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
   }
 
   return (

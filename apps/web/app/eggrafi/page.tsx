@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
 import { SocialButtons } from '../social-buttons';
 import { AccountTypeChoice, AdultConfirm, type AccountType } from '../account-type-choice';
+import { takeReturn } from '@/lib/return-to';
 import { authClient } from '@/lib/auth-client';
 
 // Display-only: the API re-validates everything (apps/api/src/identity/profile.ts).
@@ -59,7 +60,7 @@ export default function SignUp() {
     );
     setBusy(false);
     if (error) setError(error.message ?? el.form.genericError);
-    else window.location.assign(parent ? '/goneis/paidia' : '/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
+    else window.location.assign(parent ? (takeReturn() ?? '/goneis/paidia') : '/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
   }
 
   return (

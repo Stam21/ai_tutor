@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
@@ -98,8 +99,18 @@ export default function ParentHome() {
             style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 'var(--s3)' }}
           >
             {children.map((c) => (
-              <li key={c.id} className="card" data-testid="child-item">
-                <strong>{c.name}</strong>
+              <li key={c.id} data-testid="child-item">
+                <Link
+                  href={`/goneis/paidia/${c.id}`}
+                  className="card card-link"
+                  data-testid="child-link"
+                >
+                  <span>
+                    <strong>{c.name}</strong>
+                    <small>{el.parent.childSummaryLink}</small>
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </Link>
               </li>
             ))}
           </ul>
