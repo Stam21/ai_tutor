@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/identity.module';
+import { devProgressControllers } from './dev-seed.controller';
 import { MasteryWorker } from './mastery-worker';
 import { NextController } from './next.controller';
 import { ParentSummaryController } from './parent-summary.controller';
@@ -8,7 +9,7 @@ import { XpRunner } from './xp-runner';
 
 @Module({
   imports: [IdentityModule],
-  controllers: [ProgressController, ParentSummaryController, NextController],
+  controllers: [ProgressController, ParentSummaryController, NextController, ...devProgressControllers()],
   providers: [MasteryWorker, XpRunner],
 })
 export class ProgressModule {}

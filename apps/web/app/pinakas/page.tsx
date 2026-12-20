@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
+import { ProgressDashboard } from './progress-dashboard';
 import { el } from '@ai-tutor/i18n';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
@@ -28,6 +29,9 @@ export default function Dashboard() {
         <Link href="/lysari/apothikevmena" className="chip"><StarIcon />{el.library.bookmarksTitle}</Link>
         <Link href="/lysari/lathi" className="chip"><AlertCircleIcon />{el.library.mistakesTitle}</Link>
       </div>
+      <Suspense fallback={null}>
+        <ProgressDashboard />
+      </Suspense>
       <div className="grid">
         {FEATURES.map((f) => (
           <div key={f} className="card">
