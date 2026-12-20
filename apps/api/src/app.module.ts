@@ -8,6 +8,7 @@ import { MarketplaceModule } from './marketplace/marketplace.module';
 import { PracticeModule } from './practice/practice.module';
 import { EventsModule } from './events/events.module';
 import { ProgressModule } from './progress/progress.module';
+import { AccountModule } from './account/account.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { ProgressModule } from './progress/progress.module';
     ProgressModule,
     MarketplaceModule,
     EventsModule,
+    AccountModule,
   ],
   controllers: [HealthController],
 })
