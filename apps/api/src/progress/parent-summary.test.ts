@@ -77,13 +77,18 @@ describe('parent summary', () => {
     expect(await sendWeeklyDigest(db, send, NOW)).toBe(1);
     expect(await sendWeeklyDigest(db, send, NOW)).toBe(0);
     const NEXT = new Date('2026-12-27T16:30:00Z');
-    const both = await Promise.all([sendWeeklyDigest(db, send, NEXT), sendWeeklyDigest(db, send, NEXT)]);
+    const both = await Promise.all([
+      sendWeeklyDigest(db, send, NEXT),
+      sendWeeklyDigest(db, send, NEXT),
+    ]);
     expect(both.sort()).toEqual([0, 1]);
     expect(sent).toHaveLength(2);
   });
 
   it('streak counts days with study time but no attempts', async () => {
-    await db.insert(dailyActivity).values({ userId: 'kid2', day: '2026-12-20', ms: 5000, attempts: 0 });
+    await db
+      .insert(dailyActivity)
+      .values({ userId: 'kid2', day: '2026-12-20', ms: 5000, attempts: 0 });
     const days = ['2026-12-20'];
     expect((await weeklySummary(db, 'kid2', NOW)).streak).toBe(streakOf(days, NOW));
     expect(streakOf(days, NOW)).toBe(1);

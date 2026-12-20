@@ -24,7 +24,10 @@ export const attemptInput = z.object({
   exerciseVersionId: z.number().int().positive(),
   sessionId: z.number().int().positive().optional(),
   answer: z.unknown().optional(), // checked against the answer-type union by parseAnswerPayload; omitted for multi-part (see answers)
-  answers: z.record(z.string().min(1), answerPayload).refine((a) => Object.keys(a).length <= 20, 'too many answers').optional(), // multi-part exercises: one payload per sub-question key
+  answers: z
+    .record(z.string().min(1), answerPayload)
+    .refine((a) => Object.keys(a).length <= 20, 'too many answers')
+    .optional(), // multi-part exercises: one payload per sub-question key
   correct: z.boolean().optional(), // ignored: correctness is graded server-side
   timeSpentMs: int,
   hintsUsed: int.default(0),
@@ -93,6 +96,7 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
     if (!s) return null;
   }
   const { correct, freeText } = await gradeAttempt(db, input, answer);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omitted from the insert, replaced below
   const { answer: _a, answers, correct: _c, ...rest } = input;
   const objective_ids = await objectiveIdsForVersion(db, input.exerciseVersionId);
   const exercise_id = await exerciseIdForVersion(db, input.exerciseVersionId);

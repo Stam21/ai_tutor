@@ -76,7 +76,13 @@ describe('practice attempts', () => {
 
 describe('attemptInput answers cap', () => {
   it('rejects more than 20 keys', () => {
-    const mk = (n: number) => ({ ...ok, answer: undefined, answers: Object.fromEntries(Array.from({ length: n }, (_, i) => [`k${i}`, { type: 'numeric', value: 1 }])) });
+    const mk = (n: number) => ({
+      ...ok,
+      answer: undefined,
+      answers: Object.fromEntries(
+        Array.from({ length: n }, (_, i) => [`k${i}`, { type: 'numeric', value: 1 }]),
+      ),
+    });
     expect(attemptInput.safeParse(mk(20)).success).toBe(true);
     expect(attemptInput.safeParse(mk(21)).success).toBe(false);
   });

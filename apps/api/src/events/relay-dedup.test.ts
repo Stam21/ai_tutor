@@ -3,7 +3,11 @@ import { createDb } from '../db';
 import { ClickhouseRelay } from './clickhouse-relay';
 import { emit, type DomainEvent } from './events';
 
-const ev = { type: 'hint_used', version: 1, payload: { user_id: 'u', objective_ids: [1], duration_ms: 5, correct: null, client: 'web' } } as DomainEvent;
+const ev = {
+  type: 'hint_used',
+  version: 1,
+  payload: { user_id: 'u', objective_ids: [1], duration_ms: 5, correct: null, client: 'web' },
+} as DomainEvent;
 
 describe('clickhouse relay dedup token', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -13,7 +17,10 @@ describe('clickhouse relay dedup token', () => {
     await emit(db, ev);
     const urls: URL[] = [];
     let ok = false;
-    vi.stubGlobal('fetch', async (u: URL) => { urls.push(u); return new Response('', { status: ok ? 200 : 500 }); });
+    vi.stubGlobal('fetch', async (u: URL) => {
+      urls.push(u);
+      return new Response('', { status: ok ? 200 : 500 });
+    });
     const relay = new ClickhouseRelay(db);
     relay.url = 'http://ch.invalid:8123';
     await relay.tick(); // fails, cursor stays

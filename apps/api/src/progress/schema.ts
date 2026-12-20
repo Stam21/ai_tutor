@@ -34,7 +34,15 @@ export const itemRating = progress.table('item_rating', {
 });
 
 // One row per parent and ISO week: insert-or-skip makes the weekly digest idempotent across restarts and instances.
-export const digestSent = progress.table('digest_sent', { parentId: text('parent_id').notNull(), week: text('week').notNull(), sentAt: timestamp('sent_at').notNull().defaultNow() }, (t) => [primaryKey({ columns: [t.parentId, t.week] })]);
+export const digestSent = progress.table(
+  'digest_sent',
+  {
+    parentId: text('parent_id').notNull(),
+    week: text('week').notNull(),
+    sentAt: timestamp('sent_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.parentId, t.week] })],
+);
 
 export const dailyActivity = progress.table(
   'daily_activity',
