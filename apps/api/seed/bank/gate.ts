@@ -3,7 +3,7 @@
 // and a sympy re-derivation of every answer key (verify.py). Exits 1 on any error.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { bankFile } from '@ai-tutor/content-schema';
+import { bankFile, type BankExercise } from '@ai-tutor/content-schema';
 import {
   DUP_THRESHOLD,
   grams,

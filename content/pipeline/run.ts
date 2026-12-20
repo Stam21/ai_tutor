@@ -109,9 +109,11 @@ export function writeReports(
   const ok = new Set(reports.filter((r) => r.status === 'review').map((r) => r.slug));
   const { items } = loadBatch(batchDir);
   const groups = new Map<string, { chapter: string; section: string; exercises: unknown[] }>();
-  for (const it of items.filter((x) => ok.has(x.ex.slug)))
-    groups.get(it.file)?.exercises.push(it.ex) ??
-      groups.set(it.file, { chapter: it.chapter, section: it.section, exercises: [it.ex] });
+  for (const it of items.filter((x) => ok.has(x.ex.slug))) {
+    const g = groups.get(it.file);
+    if (g) g.exercises.push(it.ex);
+    else groups.set(it.file, { chapter: it.chapter, section: it.section, exercises: [it.ex] });
+  }
   mkdirSync(path.join(outDir, 'review'), { recursive: true });
   for (const [f, g] of groups)
     writeFileSync(path.join(outDir, 'review', path.basename(f)), JSON.stringify(g, null, 2) + '\n');

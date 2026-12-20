@@ -116,7 +116,8 @@ export function gate7Duplicates(items: Item[], known: BankExercise[] = []): Gate
     }
     known.forEach((k, j) => {
       const sim = similarity(bg[i], kg[j]);
-      if (sim >= DUP_THRESHOLD || k.slug === it.ex.slug)
+      if (k.slug === it.ex.slug) p.push(`duplicate slug of bank item ${k.slug}`);
+      else if (sim >= DUP_THRESHOLD)
         p.push(`near-duplicate of bank item ${k.slug} (${sim.toFixed(2)})`);
     });
     return res('7a-originality', p);
