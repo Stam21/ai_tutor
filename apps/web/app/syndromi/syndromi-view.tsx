@@ -280,11 +280,7 @@ function ChildPlan({ child }: { child: { id: string; name: string } }) {
         : el.billing.statusRenews(date);
 
   return (
-    <section
-      className="card plan-confirm"
-      aria-labelledby={`child-${studentId}`}
-      data-testid="child-plan"
-    >
+    <section className="card" aria-labelledby={`child-${studentId}`} data-testid="child-plan">
       <h2 id={`child-${studentId}`}>
         {child.name}
         {plan && (
@@ -294,7 +290,7 @@ function ChildPlan({ child }: { child: { id: string; name: string } }) {
       <p
         ref={status}
         tabIndex={-1}
-        role={done ? 'status' : undefined}
+        role="status"
         data-testid="plan-status"
         className={done ? 'hint ok' : 'hint'}
       >
@@ -311,41 +307,43 @@ function ChildPlan({ child }: { child: { id: string; name: string } }) {
           </button>
         </div>
       )}
-      {plan && !premium && (
-        <button className="btn" data-testid="pay-btn" disabled={busy} onClick={pay}>
-          {busy ? el.billing.paying : el.billing.payFor(child.name)}
-        </button>
-      )}
-      {premium && !cancelled && !confirming && (
-        <button
-          ref={cancelBtn}
-          className="btn secondary"
-          data-testid="cancel-btn"
-          onClick={() => setConfirming(true)}
-        >
-          {el.billing.cancelFor(child.name)}
-        </button>
-      )}
-      {premium && !cancelled && confirming && (
-        <div className="card plan-confirm">
-          <p>{el.billing.cancelConfirmText(date)}</p>
-          <button className="btn" data-testid="cancel-confirm" disabled={busy} onClick={cancel}>
-            {busy ? el.billing.cancelling : el.billing.cancelConfirm}
+      <div className="plan-confirm">
+        {plan && !premium && (
+          <button className="btn" data-testid="pay-btn" disabled={busy} onClick={pay}>
+            {busy ? el.billing.paying : el.billing.payFor(child.name)}
           </button>
+        )}
+        {premium && !cancelled && !confirming && (
           <button
-            ref={backBtn}
+            ref={cancelBtn}
             className="btn secondary"
-            data-testid="cancel-back"
-            disabled={busy}
-            onClick={() => {
-              setConfirming(false);
-              setTimeout(() => cancelBtn.current?.focus());
-            }}
+            data-testid="cancel-btn"
+            onClick={() => setConfirming(true)}
           >
-            {el.billing.cancelBack}
+            {el.billing.cancelFor(child.name)}
           </button>
-        </div>
-      )}
+        )}
+        {premium && !cancelled && confirming && (
+          <div className="card plan-confirm">
+            <p>{el.billing.cancelConfirmText(date)}</p>
+            <button className="btn" data-testid="cancel-confirm" disabled={busy} onClick={cancel}>
+              {busy ? el.billing.cancelling : el.billing.cancelConfirm}
+            </button>
+            <button
+              ref={backBtn}
+              className="btn secondary"
+              data-testid="cancel-back"
+              disabled={busy}
+              onClick={() => {
+                setConfirming(false);
+                setTimeout(() => cancelBtn.current?.focus());
+              }}
+            >
+              {el.billing.cancelBack}
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
