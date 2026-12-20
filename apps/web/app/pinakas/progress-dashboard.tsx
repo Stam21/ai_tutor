@@ -149,13 +149,11 @@ export function ProgressDashboard() {
 
   const chips = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    chips.current
-      ?.querySelector('[aria-pressed="true"]')
-      ?.scrollIntoView({
-        inline: 'nearest',
-        block: 'nearest',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      });
+    chips.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
   }, [id, subjects]);
 
   const pick = (slug: string) => router.replace(`${pathname}?subject=${slug}`, { scroll: false });
