@@ -66,7 +66,8 @@ export async function importBank(db: Db, subjectSlug = 'math', bankDir = path.jo
         BANK_AUTHOR_ID,
       );
       if (!r.ok) throw new Error(`${e.slug}: ${JSON.stringify(r.error)}`);
-      await transitionExercise(db, (r.value as { id: number }).id, { to: 'review' }, BANK_AUTHOR_ID);
+      const t = await transitionExercise(db, (r.value as { id: number }).id, { to: 'review' }, BANK_AUTHOR_ID);
+      if (!t.ok) throw new Error(`${e.slug}: ${JSON.stringify(t.error)}`);
       imported++;
     }
   }

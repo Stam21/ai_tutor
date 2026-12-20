@@ -21,6 +21,8 @@ describe('math roadmap seed', () => {
     const chapters = tree!.books[0].chapters;
     expect(chapters.map((c) => c.title)).toEqual(['Κεφάλαιο 1: Όριο – Συνέχεια', 'Κεφάλαιο 2: Διαφορικός Λογισμός', 'Κεφάλαιο 3: Ολοκληρωτικός Λογισμός']);
     expect(chapters[0].sections.map((s) => s.title.slice(0, 3))).toEqual(['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8']);
+    expect(chapters[1].sections.map((s) => s.title.slice(0, 4).trim())).toEqual(['2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7', '2.8', '2.9', '2.10']);
+    expect(chapters[2].sections.map((s) => s.title.slice(0, 3))).toEqual(['3.1', '3.2', '3.4', '3.5', '3.7']);
     expect((await db.select().from(learningObjective)).length).toBeGreaterThan(40);
     expect((await db.select().from(objectivePrerequisite)).length).toBeGreaterThan(40);
     expect((await db.select().from(book).where(eq(book.subjectId, m.id)))).toHaveLength(1);
