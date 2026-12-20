@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../db';
 import { ageOn } from '../identity/profile';
@@ -59,6 +59,43 @@ export async function createCheckout(db: Db, callerId: string, studentId: string
   const out = z.object({ url: z.string().url() }).safeParse(await res.json().catch(() => null));
   if (!res.ok || !out.success) throw new BillingError(502, 'STRIPE_ERROR');
   return { url: out.data.url };
+}
+
+async function mayManage(db: Db, callerId: string, studentId: string) {
+  if (callerId === studentId) return;
+  if (!(await isParentOf(db, callerId, studentId))) throw new BillingError(403, 'NOT_PARENT_OF_STUDENT');
+}
+
+export async function getPlan(db: Db, callerId: string, studentId: string, now = new Date()) {
+  await mayManage(db, callerId, studentId);
+  const [ent] = await db.select().from(entitlement).where(and(eq(entitlement.userId, studentId), gt(entitlement.validUntil, now))).orderBy(sql`${entitlement.validUntil} desc`).limit(1);
+  if (!ent) return { plan: 'free' as const, validUntil: null, cancelAtPeriodEnd: false };
+  const subs = await db.select().from(stripeSubscription).where(eq(stripeSubscription.userId, studentId));
+  return { plan: 'premium' as const, validUntil: ent.validUntil.toISOString(), cancelAtPeriodEnd: subs.length > 0 && subs.every((s) => s.cancelAtPeriodEnd) };
+}
+
+/** Cancels at period end via Stripe; the entitlement is untouched and ends via customer.subscription.deleted. */
+export async function cancelSubscription(db: Db, callerId: string, studentId: string, fetchFn: typeof fetch = fetch, now = new Date()) {
+  const { key } = stripeConfig();
+  if (!key) throw new BillingError(503, 'BILLING_NOT_CONFIGURED');
+  if (callerId === studentId) {
+    const b = await birthDateOf(db, studentId);
+    if (!b || ageOn(b) < 18) throw new BillingError(403, 'MINOR_CANNOT_CANCEL'); // architecture §6
+  } else await mayManage(db, callerId, studentId);
+  const plan = await getPlan(db, studentId, studentId, now);
+  const subs = await db.select().from(stripeSubscription).where(eq(stripeSubscription.userId, studentId));
+  const target = subs.find((s) => !s.cancelAtPeriodEnd);
+  if (plan.plan === 'free' || !subs.length) throw new BillingError(404, 'NO_ACTIVE_SUBSCRIPTION');
+  if (target) {
+    const res = await fetchFn(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(target.id)}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ cancel_at_period_end: 'true' }),
+    }).catch(() => null);
+    if (!res?.ok) throw new BillingError(502, 'STRIPE_ERROR');
+    await db.update(stripeSubscription).set({ cancelAtPeriodEnd: true }).where(eq(stripeSubscription.id, target.id));
+  }
+  return getPlan(db, studentId, studentId, now);
 }
 
 const sec = z.number().int().positive();
