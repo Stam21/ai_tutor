@@ -130,6 +130,11 @@ a {
   color: var(--fg);
   border: 1px solid var(--border);
 }
+.btn.danger {
+  background: var(--err);
+  color: var(--accent-fg);
+  border: 1px solid var(--err);
+}
 .btn:disabled {
   opacity: 0.6;
 }
