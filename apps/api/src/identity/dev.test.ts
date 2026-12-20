@@ -22,7 +22,9 @@ describe('dev sign-in', () => {
 
   it('sets a session cookie that Better Auth and AuthorGuard accept', async () => {
     const headers: string[] = [];
-    await new DevController(auth).signIn({ append: (_: string, v: string) => headers.push(v) } as never);
+    await new DevController(auth).signIn({
+      append: (_: string, v: string) => headers.push(v),
+    } as never);
     expect(headers).toHaveLength(1);
     const cookie = headers[0].split(';')[0];
     const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
@@ -35,8 +37,13 @@ describe('dev sign-in', () => {
 
   it('signs in as the second author with {user:"reviewer"}', async () => {
     const headers: string[] = [];
-    await new DevController(auth).signIn({ append: (_: string, v: string) => headers.push(v) } as never, { user: 'reviewer' });
-    const session = await auth.api.getSession({ headers: new Headers({ cookie: headers[0].split(';')[0] }) });
+    await new DevController(auth).signIn(
+      { append: (_: string, v: string) => headers.push(v) } as never,
+      { user: 'reviewer' },
+    );
+    const session = await auth.api.getSession({
+      headers: new Headers({ cookie: headers[0].split(';')[0] }),
+    });
     expect(session?.user.id).toBe('dev-reviewer');
     expect((session?.user as { role?: string }).role).toBe('author');
     await expect(new DevController(auth).signIn({} as never, { user: 'x' })).rejects.toThrow();

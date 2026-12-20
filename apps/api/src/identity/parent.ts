@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, eq, gt } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../db';
 import { ageOn, CONSENT_AGE } from './profile';
@@ -97,4 +97,43 @@ export async function parentsWithChildren(db: Db) {
     m.set(r.parentId, e);
   }
   return [...m.values()];
+}
+
+export async function childrenWithNames(db: Db, parentId: string) {
+  const ids = await childrenOf(db, parentId);
+  if (!ids.length) return [];
+  return db
+    .select({ id: user.id, name: user.name })
+    .from(user)
+    .where(inArray(user.id, ids))
+    .orderBy(asc(user.name));
+}
+
+// shortcut: cooldown is per process memory, so it resets on restart and is per instance; move to Redis/DB when scaling out.
+const invited = new Map<string, number>();
+
+/** Always resolves the same way (no account enumeration). Emails only a student aged 15+; the link still needs the student's own request. */
+export async function inviteStudent(
+  db: Db,
+  sendEmail: SendEmail,
+  parentId: string,
+  rawEmail: unknown,
+) {
+  const parsed = z.email().safeParse(rawEmail);
+  if (!parsed.success) return { ok: false as const };
+  const [p] = await db.select().from(user).where(eq(user.id, parentId));
+  if (!p || p.role !== 'parent') return { ok: false as const };
+  const last = invited.get(parentId);
+  if (last && Date.now() - last < COOLDOWN_MS) return { ok: true as const };
+  invited.set(parentId, Date.now());
+  const [s] = await db.select().from(user).where(eq(user.email, parsed.data.trim().toLowerCase()));
+  if (s && s.role === 'student' && s.birthDate && ageOn(s.birthDate) >= CONSENT_AGE) {
+    await sendEmail(
+      s.email,
+      'Αίτημα σύνδεσης γονέα',
+      `${p.name} (${p.email}) ζητά να συνδεθεί με τον λογαριασμό σου για να βλέπει την πρόοδό σου.\n` +
+        `Για να το εγκρίνεις: ${WEB_URL()}/syndesi-gonea?email=${encodeURIComponent(p.email)}`,
+    );
+  }
+  return { ok: true as const };
 }

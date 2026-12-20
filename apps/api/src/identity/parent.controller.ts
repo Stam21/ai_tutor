@@ -2,19 +2,23 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
+  Get,
   Headers as HeadersParam,
   HttpCode,
   Inject,
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from './auth';
+import { user } from './schema';
 import { AUTH } from './auth.token';
 import { consoleEmail } from './email';
-import { redeemParentLink, requestParentLink } from './parent';
+import { childrenWithNames, inviteStudent, redeemParentLink, requestParentLink } from './parent';
 
 const body = z.object({ token: z.string().min(20).max(100) });
 
@@ -29,6 +33,32 @@ export class ParentController {
     const session = await this.auth.api.getSession({ headers: new Headers(headers) });
     if (!session) throw new UnauthorizedException();
     return session.user.id;
+  }
+
+  private async parentId(headers: Record<string, string>) {
+    const id = await this.userId(headers);
+    const [u] = await this.db.select({ role: user.role }).from(user).where(eq(user.id, id));
+    if (u?.role !== 'parent') throw new ForbiddenException();
+    return id;
+  }
+
+  @Get('children')
+  async children(@HeadersParam() headers: Record<string, string>) {
+    return childrenWithNames(this.db, await this.parentId(headers));
+  }
+
+  @Post('invite')
+  @HttpCode(200)
+  async invite(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    const id = await this.parentId(headers);
+    const res = await inviteStudent(
+      this.db,
+      consoleEmail,
+      id,
+      (raw as { studentEmail?: unknown } | null)?.studentEmail,
+    );
+    if (!res.ok) throw new BadRequestException('Μη έγκυρο email.');
+    return { ok: true };
   }
 
   @Post('request')
