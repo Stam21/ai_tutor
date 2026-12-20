@@ -49,7 +49,7 @@ export function SyndromiView() {
     setError('');
     const r = await fetch(`/api/billing/${path}`, { method: 'POST' }).catch(() => null);
     setBusy(false);
-    if (r?.ok) return r.json();
+    if (r?.ok) return await r.json().catch(() => null);
     const code = await r?.json().then((j) => j?.code ?? j?.message, () => '');
     if (r?.status === 403 && String(code).startsWith('MINOR_')) setMinor(true);
     else {
