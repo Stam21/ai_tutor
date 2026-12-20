@@ -29,6 +29,15 @@ def test_repeat_served_from_cache(monkeypatch):
     assert client.post("/equivalent", json=body).json() == {"equivalent": True}
 
 
+def test_token_required_when_configured(monkeypatch):
+    body = {"expected": "t+1", "given": "1+t", "variables": []}
+    assert client.post("/equivalent", json=body).status_code == 200  # unset: open
+    monkeypatch.setenv("MATH_GRADER_TOKEN", "s3cret")
+    assert client.post("/equivalent", json=body).status_code == 401
+    assert client.post("/equivalent", json=body, headers={"X-Grader-Token": "bad"}).status_code == 401
+    assert client.post("/equivalent", json=body, headers={"X-Grader-Token": "s3cret"}).json() == {"equivalent": True}
+
+
 def test_wrong_answer_is_false_not_timeout():
     r = client.post("/equivalent", json={"expected": "2x+2", "given": "2x+1", "variables": []})
     assert r.json() == {"equivalent": False}

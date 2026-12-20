@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/.pglite
+**/.media
+.git
+.claude
+.env*
+apps/web/e2e
+apps/web/shots

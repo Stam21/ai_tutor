@@ -26,6 +26,7 @@ describe('practice check', () => {
   let grader: Server;
   let hang = false;
   let graderStatus = 200;
+  let seenToken: string | string[] | undefined;
   beforeAll(async () => {
     db = await createDb({ url: '', pgliteDir: 'memory://' });
     ctl = new PracticeController(db, {
@@ -49,6 +50,7 @@ describe('practice check', () => {
     await transitionExercise(db, eid, { to: 'review' }, 'u1');
     await transitionExercise(db, eid, { to: 'published' }, 'u2');
     grader = createServer((req, res) => {
+      seenToken = req.headers['x-grader-token'];
       if (hang) return; // never answers
       res.statusCode = graderStatus;
       res.setHeader('content-type', 'application/json');
@@ -89,6 +91,18 @@ describe('practice check', () => {
     const out = JSON.stringify([right, wrong]);
     for (const s of ['ZZEXPECTEDZZ', 'SECRETWORD', 'correct', 'expected'])
       expect(out).not.toContain(s);
+  });
+
+  it('sends X-Grader-Token only when MATH_GRADER_TOKEN is set', async () => {
+    await ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'tok1' } } }, {});
+    expect(seenToken).toBeUndefined();
+    process.env.MATH_GRADER_TOKEN = 's3cret';
+    try {
+      await ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'tok2' } } }, {});
+      expect(seenToken).toBe('s3cret');
+    } finally {
+      delete process.env.MATH_GRADER_TOKEN;
+    }
   });
 
   it('rejects unknown sub-question and unknown exercise', async () => {
