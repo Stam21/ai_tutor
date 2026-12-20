@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: [
     {
       // Embedded PGlite (no DATABASE_URL); the test uses unique emails so reruns on the persisted .pglite are safe.
-      command: `mkdir -p .e2e && npm run build -w api && cd ../api && PORT=${API_PORT} WEB_URL=${WEB} node dist/main.js 2>&1 | tee ../web/${API_LOG}`,
+      command: `mkdir -p .e2e && npm run build -w api && cd ../api && FREE_DAILY_CHECKS=${process.env.FREE_DAILY_CHECKS ?? 100000} FREE_DAILY_FULL_SOLUTIONS=${process.env.FREE_DAILY_FULL_SOLUTIONS ?? 100000} PORT=${API_PORT} WEB_URL=${WEB} node dist/main.js 2>&1 | tee ../web/${API_LOG}`,
       url: `http://localhost:${API_PORT}/api/health`,
       timeout: 180_000,
       reuseExistingServer: false,

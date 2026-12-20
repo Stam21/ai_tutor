@@ -16,6 +16,7 @@ export default async function Page() {
       <p className="hint">{el.lysari.intro}</p>
       <Link href="/lysari/anazitisi" className="btn secondary">{el.search.link}</Link>
       <div className="lib-chips">
+        <Link href="/lysari/gia-mena" className="chip"><StarIcon />{el.adaptive.title}</Link>
         <Link href="/lysari/apothikevmena" className="chip"><StarIcon />{el.library.bookmarksTitle}</Link>
         <Link href="/lysari/lathi" className="chip"><AlertCircleIcon />{el.library.mistakesTitle}</Link>
       </div>
