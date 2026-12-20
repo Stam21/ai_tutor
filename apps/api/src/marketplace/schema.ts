@@ -10,6 +10,12 @@ export const entitlement = marketplace.table('entitlement', {
   validUntil: timestamp('valid_until').notNull(),
 });
 
+// Stripe event ids already handled: a replay is ignored.
+export const stripeEvent = marketplace.table('stripe_event', { id: text('id').primaryKey(), receivedAt: timestamp('received_at').notNull().defaultNow() });
+
+// Stripe subscription -> student, written at checkout so renewals and cancellations find the entitlement.
+export const stripeSubscription = marketplace.table('stripe_subscription', { id: text('id').primaryKey(), userId: text('user_id').notNull() });
+
 // shortcut: counters in Postgres, Redis later
 export const dailyUsage = marketplace.table(
   'daily_usage',

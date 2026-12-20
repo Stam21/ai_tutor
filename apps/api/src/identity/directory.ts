@@ -1,4 +1,4 @@
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db';
 import { user } from './schema';
 
@@ -14,4 +14,10 @@ export async function namesOf(db: Db, userIds: string[]): Promise<Map<string, st
   if (!userIds.length) return new Map();
   const rows = await db.select({ id: user.id, n: user.name }).from(user).where(inArray(user.id, userIds));
   return new Map(rows.map((r) => [r.id, r.n]));
+}
+
+/** Identity's read API for billing: birth date of a user (null when unknown or no such user). */
+export async function birthDateOf(db: Db, userId: string): Promise<Date | null> {
+  const [r] = await db.select({ b: user.birthDate }).from(user).where(eq(user.id, userId));
+  return r?.b ?? null;
 }

@@ -19,7 +19,12 @@ async function bootstrap() {
   app.use((req: IncomingMessage, res: ServerResponse, next: () => void) =>
     req.url?.startsWith('/api/auth/') ? authHandler(req, res) : next(),
   );
-  app.useBodyParser('json');
+  // the Stripe webhook signature covers the exact bytes, so keep them for that route only
+  app.useBodyParser('json', {
+    verify: (req: IncomingMessage & { rawBody?: Buffer }, _res: unknown, buf: Buffer) => {
+      if (req.url === '/api/billing/webhook') req.rawBody = buf;
+    },
+  } as object); // Nest's option type omits body-parser's `verify`, which it passes through
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();
   await app.listen(process.env.PORT ?? 4000);
