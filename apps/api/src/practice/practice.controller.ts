@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, Body, Controller, Delete, Get, HttpCode, Param, Put, Headers as HeadersParam, Inject, Post, UnauthorizedException, UseGuards } from '@nestjs/common';
-import { EntitlementGuard } from '../marketplace/entitlement.guard';
+import { EntitlementGuard, sessionOf } from '../marketplace/entitlement.guard';
 import { z } from 'zod';
 import { DB } from '../db.module';
 import type { Db } from '../db';
@@ -19,7 +19,7 @@ export class PracticeController {
   ) {}
 
   private async userId(headers: Record<string, string>) {
-    const session = await this.auth.api.getSession({ headers: new Headers(headers) });
+    const session = await sessionOf(this.auth, headers);
     if (!session) throw new UnauthorizedException();
     return session.user.id;
   }

@@ -27,23 +27,21 @@ export async function requestParentLink(
     return { ok: false as const, error: 'Διαθέσιμο από την ηλικία των 15.' };
   if (parentEmail === s.email.trim().toLowerCase())
     return { ok: false as const, error: 'Το email πρέπει να είναι διαφορετικό από το δικό σου.' };
-  // creation time = expiresAt - TTL, so no extra column
-  const recent = await db
-    .select()
-    .from(parentLinkToken)
-    .where(
-      and(
-        eq(parentLinkToken.studentId, studentId),
-        gt(parentLinkToken.expiresAt, new Date(Date.now() + TTL_MS - COOLDOWN_MS)),
-      ),
-    );
-  if (recent.length)
-    return { ok: false as const, error: 'Περίμενε λίγα λεπτά πριν ζητήσεις νέο σύνδεσμο.' };
-  await db.delete(parentLinkToken).where(eq(parentLinkToken.studentId, studentId));
   const token = randomBytes(32).toString('base64url');
-  await db
-    .insert(parentLinkToken)
-    .values({ tokenHash: hash(token), studentId, expiresAt: new Date(Date.now() + TTL_MS) });
+  // The student's row lock serialises concurrent requests, so the cooldown check and the insert are one atomic step.
+  const allowed = await db.transaction(async (tx) => {
+    await tx.select({ id: user.id }).from(user).where(eq(user.id, studentId)).for('update');
+    // creation time = expiresAt - TTL, so no extra column
+    const recent = await tx
+      .select()
+      .from(parentLinkToken)
+      .where(and(eq(parentLinkToken.studentId, studentId), gt(parentLinkToken.expiresAt, new Date(Date.now() + TTL_MS - COOLDOWN_MS))));
+    if (recent.length) return false;
+    await tx.delete(parentLinkToken).where(eq(parentLinkToken.studentId, studentId));
+    await tx.insert(parentLinkToken).values({ tokenHash: hash(token), studentId, expiresAt: new Date(Date.now() + TTL_MS) });
+    return true;
+  });
+  if (!allowed) return { ok: false as const, error: 'Περίμενε λίγα λεπτά πριν ζητήσεις νέο σύνδεσμο.' };
   await sendEmail(
     parentEmail,
     'Σύνδεση γονέα με λογαριασμό μαθητή',

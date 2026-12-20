@@ -93,6 +93,38 @@ describe('GET /progress/next controller', () => {
   });
 });
 
+describe('mastery data but no linked exercises, and exclude', () => {
+  it('falls back instead of returning null; exclude skips the given id when another exists', async () => {
+    const mk = async (slug: string, d: number) => {
+      const r = await createExercise(db, {
+        slug, title: slug, subject: 'chem', difficulty: d, tags: [], objectiveIds: [],
+        body: { blocks: [{ type: 'part', label: 'a', prompt: 'p', answerRef: 'a' }], answers: { a: { kind: 'true_false', correct: true } } },
+        solution: { steps: [{ markdown: 'S1' }] },
+      } as never, 'u1');
+      const id = (r as { value: { id: number } }).value.id;
+      await transitionExercise(db, id, { to: 'review' }, 'u1');
+      await transitionExercise(db, id, { to: 'published' }, 'u2');
+      return id;
+    };
+    const e1 = await mk('chem1', 1);
+    const e2 = await mk('chem2', 2);
+    expect(await nextExercise(db, 'x', 'chem', new Date(), e1)).toMatchObject({ exercise: { id: e2 } });
+    // a subject with objectives, mastery data, and no exercise linked to any objective
+    const [cl] = await db.select().from(c.schoolClass);
+    const [sb] = await db.insert(c.subject).values({ classId: cl.id, slug: 'chem', name: 'C' }).returning();
+    const [bk] = await db.insert(c.book).values({ subjectId: sb.id, title: 'b' }).returning();
+    const [ch] = await db.insert(c.chapter).values({ bookId: bk.id, title: '1', position: 1 }).returning();
+    const [se] = await db.insert(c.section).values({ chapterId: ch.id, title: 's' }).returning();
+    const [tp] = await db.insert(c.topic).values({ sectionId: se.id, title: 't' }).returning();
+    const [ob] = await db.insert(c.learningObjective).values({ topicId: tp.id, description: 'X' }).returning();
+    await setP('mx', ob.id, 0.5);
+    expect(await nextExercise(db, 'mx', 'chem')).toMatchObject({ exercise: { id: e1 } });
+    expect((await ctlFor('mx').next({ subject: String(subjectId), exclude: 'abc' }, {}).catch((e) => e.getStatus()))).toBe(400);
+  });
+});
+
+const ctlFor = (id: string) => new NextController(db, { api: { getSession: async () => ({ user: { id } }) } } as never);
+
 describe('nextExercise without objective links', () => {
   it('falls back to the easiest unsolved published exercise (reason start)', async () => {
     const d2 = await createExercise(db, {

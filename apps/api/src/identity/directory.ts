@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import type { Db } from '../db';
 import { user } from './schema';
 
@@ -21,3 +21,6 @@ export async function birthDateOf(db: Db, userId: string): Promise<Date | null> 
   const [r] = await db.select({ b: user.birthDate }).from(user).where(eq(user.id, userId));
   return r?.b ?? null;
 }
+
+/** Subquery of user ids in a school class, for other modules to filter with in SQL (`inArray(col, usersInClass(db, c))`). */
+export const usersInClass = (db: Db, schoolClass: string) => db.select({ id: user.id }).from(user).where(and(isNotNull(user.schoolClass), eq(user.schoolClass, schoolClass)));

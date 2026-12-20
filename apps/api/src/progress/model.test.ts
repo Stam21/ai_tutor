@@ -12,6 +12,10 @@ describe('model', () => {
     expect(two).toBeGreaterThan(0.4);
     expect(two).toBeLessThan(none);
   });
+  it('stepsRevealed is clamped to [0, total steps]', () => {
+    expect(bktUpdate(0.4, true, -5)).toBe(bktUpdate(0.4, true, 0));
+    expect(bktUpdate(0.4, true, 99, 1)).toBe(bktUpdate(0.4, true, 1));
+  });
   it('item that strong students get wrong rates higher than one they get right', () => {
     let hard = 1500;
     let easy = 1500;

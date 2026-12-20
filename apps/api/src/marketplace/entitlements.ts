@@ -12,9 +12,9 @@ export async function isPremium(db: Db, userId: string, now: Date) {
   return r.length > 0;
 }
 
-/** Counts one use and returns true, or returns false (counting nothing) when the free limit is reached. One atomic upsert. */
+/** Counts one use and returns 'counted' (or 'premium' when nothing was counted), or returns false (counting nothing) when the free limit is reached. One atomic upsert. */
 export async function consume(db: Db, userId: string, kind: 'checks' | 'fullSolutions', now = new Date(), day = athensDay(now)) {
-  if (await isPremium(db, userId, now)) return true;
+  if (await isPremium(db, userId, now)) return 'premium' as const;
   const limit = limits()[kind];
   if (limit < 1) return false;
   const col = dailyUsage[kind];
@@ -23,12 +23,11 @@ export async function consume(db: Db, userId: string, kind: 'checks' | 'fullSolu
     .values({ userId, day, [kind]: 1 })
     .onConflictDoUpdate({ target: [dailyUsage.userId, dailyUsage.day], set: { [kind]: sql`${col} + 1` }, setWhere: sql`${col} < ${limit}` })
     .returning({ n: col });
-  return rows.length > 0;
+  return rows.length > 0 ? ('counted' as const) : false;
 }
 
-/** Gives back one use counted by `consume` (the request failed). Premium uses are never counted, so never refunded. */
-export async function refund(db: Db, userId: string, kind: 'checks' | 'fullSolutions', day: string, now = new Date()) {
-  if (await isPremium(db, userId, now)) return;
+/** Gives back one use that `consume` reported as 'counted' (the request failed). Never call it for 'premium'. */
+export async function refund(db: Db, userId: string, kind: 'checks' | 'fullSolutions', day: string) {
   const col = dailyUsage[kind];
   await db.update(dailyUsage).set({ [kind]: sql`${col} - 1` }).where(and(eq(dailyUsage.userId, userId), eq(dailyUsage.day, day), gt(col, 0)));
 }

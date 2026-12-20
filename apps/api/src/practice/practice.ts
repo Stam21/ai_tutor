@@ -81,6 +81,12 @@ export async function solvedVersionIds(db: Db, userId: string): Promise<number[]
 
 export const revealInput = z.object({ attemptId: z.number().int().positive(), level: z.enum(['hint', 'next_step', 'full']) });
 
+/** True when this user's attempt already has its full solution revealed (a repeat reveal is free and counts once). */
+export async function hasFullReveal(db: Db, userId: string, attemptId: number) {
+  const r = await db.select({ id: reveal.id }).from(reveal).innerJoin(attempt, eq(attempt.id, reveal.attemptId)).where(and(eq(reveal.attemptId, attemptId), eq(reveal.level, 'full'), eq(attempt.userId, userId))).limit(1);
+  return r.length > 0;
+}
+
 export type RevealResult = { status: 200; body: unknown } | { status: 403 | 404 | 409; message: string };
 
 // shortcut: content has no hint field yet, so level=hint always 404s; add a hints field to the content schema and return it here.
@@ -91,7 +97,7 @@ export async function revealFor(db: Db, userId: string, input: z.infer<typeof re
   const steps = await getSolutionSteps(db, a.exerciseVersionId);
   if (!steps) return { status: 404, message: 'Solution not found' };
   if (input.level === 'full') {
-    await db.insert(reveal).values({ attemptId: a.id, level: 'full' });
+    if (!(await hasFullReveal(db, userId, a.id))) await db.insert(reveal).values({ attemptId: a.id, level: 'full' });
     // Free-text model answer and rubric: only after the attempt exists, only for its owner, only for free_text attempts.
     const ft = (a.answer as { type?: string }).type === 'free_text' ? Object.values((await getVersionSpec(db, a.exerciseVersionId)) ?? {}).find((x) => x.kind === 'free_text') : undefined;
     return { status: 200, body: ft && ft.kind === 'free_text' ? { steps, modelAnswer: ft.modelAnswer, rubric: ft.rubric } : { steps } };

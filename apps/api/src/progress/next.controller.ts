@@ -7,7 +7,7 @@ import { AUTH } from '../identity/auth.token';
 import { subjectSlugById } from '../curriculum/curriculum';
 import { nextExercise } from './next';
 
-const query = z.object({ subject: z.coerce.number().int().positive() }); // curriculum subject id, as in /progress/dashboard
+const query = z.object({ subject: z.coerce.number().int().positive(), exclude: z.coerce.number().int().positive().optional() }); // curriculum subject id, as in /progress/dashboard
 
 @Controller('progress')
 export class NextController {
@@ -25,7 +25,7 @@ export class NextController {
     if (!session) throw new UnauthorizedException();
     const slug = await subjectSlugById(this.db, q.data.subject);
     if (!slug) throw new NotFoundException('Unknown subject');
-    const next = await nextExercise(this.db, session.user.id, slug);
+    const next = await nextExercise(this.db, session.user.id, slug, new Date(), q.data.exclude);
     if (!next) throw new NotFoundException('No exercise available');
     return next;
   }
