@@ -104,7 +104,6 @@ export default function ParentHome() {
                   href={`/goneis/paidia/${c.id}`}
                   className="card card-link"
                   data-testid="child-link"
-                  aria-label={c.name}
                 >
                   <span>
                     <strong>{c.name}</strong>
