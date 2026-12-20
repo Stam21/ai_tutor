@@ -52,7 +52,7 @@ for (const scheme of ['light', 'dark'] as const) {
           await expect(section.getByText(el.tree.sectionEmpty)).toBeVisible(); // seed has no objectives linked to exercises
         }
         expect(await noHScroll(page)).toBe(true);
-        await page.screenshot({ path: `e2e/screenshots/S03-T03-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T03-${scheme}-${w}.png`, fullPage: true });
       });
     });
   }

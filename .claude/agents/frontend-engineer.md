@@ -17,7 +17,7 @@ You implement **only** the task block you were given. On a retry, fix every list
   - Strings go in `packages/i18n`. Layout must work at 360px wide and in dark mode. Inputs are labelled, and errors use `role="alert"`.
   - If the PM gives you a design brief path (`docs/design/...md`), build to it exactly. Any deviation must be listed in NOTES with the reason.
   - For a UI task, add a Playwright spec at `apps/web/e2e/<task-id>.spec.ts` that tests each acceptance criterion in the browser. The reviewer runs it. Keep it to the criteria.
-  - Save 360px and desktop screenshots in light and dark mode under `apps/web/e2e/screenshots/<task-id>-*.png`, and list the paths in your report.
+  - Save 360px and desktop screenshots in light and dark mode under `apps/web/.e2e/screenshots/<task-id>-*.png` (git-ignored, so reruns never modify committed PNGs; use that path in the spec), and list the paths in your report. Only `git add -f` them if the PM asks for committed evidence.
 - **Trello:**
   - The block names your task's card. Before you report, post 2–5 short bullet comments on that card: what you changed, and any shortcut or risk.
   - Don't move the card. The PM and reviewer move it.

@@ -99,7 +99,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await panel(page);
         await expect(page.getByRole('button', { name: el.lysari.unsolved })).toHaveAttribute('aria-disabled', 'true');
         expect(await noHScroll(page)).toBe(true);
-        await page.screenshot({ path: `e2e/screenshots/S03-T06-anon-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T06-anon-${scheme}-${w}.png`, fullPage: true });
       });
 
       test('invalid chapter/page params are ignored, no error page', async ({ page }) => {
@@ -118,7 +118,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await panel(page);
         await expect(page.getByRole('link', { name: el.lysari.unsolved })).toHaveAttribute('aria-current', 'true');
         await expect(page.locator('.notice')).toHaveCount(0);
-        await page.screenshot({ path: `e2e/screenshots/S03-T06-signed-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T06-signed-${scheme}-${w}.png`, fullPage: true });
       });
     });
   }

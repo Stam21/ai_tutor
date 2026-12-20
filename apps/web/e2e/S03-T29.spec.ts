@@ -13,7 +13,7 @@ async function check(page: Page, name: string) {
   const r = await page.evaluate(() => (window as any).axe.run());
   const bad = r.violations.filter((v: any) => ['serious', 'critical'].includes(v.impact));
   expect(bad.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target).join(' | ')}`)).toEqual([]);
-  await page.screenshot({ path: `e2e/screenshots/S03-T29-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `.e2e/screenshots/S03-T29-${name}.png`, fullPage: true });
 }
 
 for (const scheme of ['light', 'dark'] as const) {

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
-const shot = (n: string) => `e2e/screenshots/S02-T13-${n}.png`;
+const shot = (n: string) => `.e2e/screenshots/S02-T13-${n}.png`;
 
 test('published exercise renders via the shared renderer; unpublished/unknown is not visible', async ({ page, request }) => {
   const api = await request.get('/api/exercises/1');

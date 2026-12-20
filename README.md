@@ -15,6 +15,10 @@ npm run typecheck
 
 Emails (e.g. the parent consent link) are printed in the API console in dev.
 
+## E2E
+
+`npm run test:e2e -w web` (Playwright) starts the API, the web app and the math grader. The grader needs `pip install -r apps/math-grader/requirements.txt`; without it the math specs skip and print the start command (`cd apps/math-grader && python3 -m uvicorn service:app --port 8099`). Screenshots go to the git-ignored `apps/web/.e2e/screenshots/`.
+
 ## Layout
 
 ```

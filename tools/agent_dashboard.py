@@ -3,6 +3,7 @@
 
 Usage: python3 tools/agent_dashboard.py [--port 8765] [--projects-dir DIR] [--self-test]
        python3 tools/agent_dashboard.py --hook      # Claude Code PreToolUse hook (stop flags)
+Cycle time is measured from the first agent start to the first squash-merge on main, as a stand-in for IN PROGRESS -> DONE.
 Binds to 127.0.0.1 only. POST endpoints need the per-process token embedded in the page.
 """
 import json, os, re, sys, time
@@ -263,6 +264,7 @@ def git_merges(repo, now):
         return _git[1]
     out = []
     try:
+        # shortcut: reads only the last 400 commits on origin/main, older merges are not seen; raise -n or paginate if history outgrows it
         r = subprocess.run(["git", "-C", repo, "log", "origin/main", "-n", "400", "--format=%ct%x09%s"],
                            capture_output=True, text=True, timeout=5)
         for ln in r.stdout.splitlines():
@@ -274,6 +276,15 @@ def git_merges(repo, now):
         pass
     _git[0], _git[1] = now, out
     return out
+
+
+def cycle_times(first_start, merges, now):
+    """Seconds from a task's first agent start (IN PROGRESS) to its first merge (DONE), merged in the last 14 days.
+    Later commits that repeat the task id (follow-ups) are not extra cycles."""
+    done = {}
+    for ts, t in merges:
+        done[t] = min(ts, done.get(t, ts))
+    return [ts - first_start[t] for t, ts in done.items() if t in first_start and ts > first_start[t] and now - ts < 14 * 86400]
 
 
 def parse_sprint_text(readme, read_sprint):
@@ -381,7 +392,7 @@ def build_state(pdir, repo, now=None):
             first_start[a["task"]] = min(first_start.get(a["task"], a["start"]), a["start"])
     merges = git_merges(repo, now)
     merged_today = sum(1 for ts, _ in merges if fmt(ts, "%Y-%m-%d") == today)
-    cyc = [ts - first_start[t] for ts, t in merges if t in first_start and ts > first_start[t] and now - ts < 14 * 86400]
+    cyc = cycle_times(first_start, merges, now)
     visible = sorted(agents, key=lambda a: -a["mtime"])[:300]
     strip = lambda a: {k: v for k, v in a.items() if k not in ("by_hour", "by_model")}
     return dict(
@@ -532,7 +543,7 @@ td.r,th.r{text-align:right}th button{border:0;background:none;padding:0;min-heig
 @media (max-width:640px){main{padding:16px}header{padding:0 16px}#kpis{grid-template-columns:repeat(2,1fr)}#live{grid-template-columns:1fr}
 button,select,input{min-height:40px}.tl svg{min-width:600px}
 #recent thead{display:none}#recent tr,#recent td{display:block}#recent tbody tr{height:auto;padding:8px 0;border-bottom:1px solid var(--border)}
-#recent td{border:0;padding:2px 0;text-align:left}#recent td::before{content:attr(data-l) ": ";color:var(--muted)}}
+#recent td{border:0;padding:2px 0;text-align:left}#recent td::before{content:attr(data-l) ": ";color:var(--muted);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}}
 </style></head><body class="loading">
 <header><h1>Agent dashboard</h1><div><span class="meta" id="upd">Loading…</span><span id="dot" title="refresh status"></span>
 <button id="theme" aria-pressed="false">Dark theme</button></div></header>
@@ -548,7 +559,7 @@ button,select,input{min-height:40px}.tl svg{min-width:600px}
 <section><h2>Live floor</h2><div id="live"></div><div id="livempty" class="empty" hidden></div></section>
 <section class="charts">
 <figure class="card c5" style="margin:0"><h2 style="border:0;padding:0">Tokens by role</h2><svg id="ch-roles" role="img" aria-label="Tokens by role"></svg><table class="sr-only" id="tb-roles"></table><figcaption class="meta">All time, all token kinds</figcaption></figure>
-<figure class="card c7" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="border:0;padding:0;margin:0">Tokens over time</h2>
+<figure class="card c7" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px"><h2 style="border:0;padding:0;margin:0">Tokens over time</h2>
 <div class="seg" role="radiogroup" aria-label="Range"><button role="radio" aria-checked="true" data-r="hourly">Today (hourly)</button><button role="radio" aria-checked="false" data-r="daily">14 days (daily)</button></div></div>
 <svg id="ch-time" tabindex="0" role="img" aria-label="Tokens over time, use arrow keys to inspect"></svg><figcaption class="meta">Hover or use arrow keys for values (est. cost)</figcaption></figure>
 <figure class="card c12" style="margin:0"><h2 style="border:0;padding:0">Timeline, last 24 h</h2><div class="tl"><svg id="ch-tl" aria-label="Agent timeline"></svg></div><figcaption class="meta">One row per role; hatched edge means still running</figcaption></figure>
@@ -653,7 +664,7 @@ function timelineChart(){const svg=$('#ch-tl'),now=S.now,t0=now-86400;const ag=S
  svg.setAttribute('viewBox',`0 0 ${W} ${roles.length*RH+24}`);const X=t=>L+(t-t0)/86400*(W-L);
  for(let i=0;i<=8;i++){const x=L+i*(W-L)/8;svg.append(sv('line',{x1:x,x2:x,y1:0,y2:roles.length*RH,stroke:'var(--border)'}),sv('text',{x,y:roles.length*RH+16,'text-anchor':'middle'},new Date((t0+i*10800)*1000).toTimeString().slice(0,5)))}
  roles.forEach((r,i)=>svg.append(sv('text',{x:0,y:i*RH+18},r)));
- ag.forEach(a=>{const live=a.status==='running'||a.status==='stopping',e=live?now:a.last||a.start,x=X(Math.max(a.start,t0)),w=Math.max(3,X(e)-x),y=roles.indexOf(a.role)*RH+4;
+ ag.forEach(a=>{const live=a.status==='running'||a.status==='stopping',e=live?now:a.last||a.start,x=X(Math.max(a.start,t0)),w=Math.max(8,X(e)-x),y=roles.indexOf(a.role)*RH+4;
   const lab=`${a.role} ${a.task||''}, ${fTime(a.start).slice(-5)} to ${live?'now':fTime(e).slice(-5)}, ${fTok(a.tok.reduce((p,q)=>p+q,0))} tokens`;
   const r=sv('rect',{x,y,width:w,height:20,rx:2,fill:rc(a.role),tabindex:0,role:'img','aria-label':lab});svg.append(r);tipFor(r,lab);
   if(live)svg.append(sv('rect',{x:x+w-4,y,width:4,height:20,fill:'var(--surface)','fill-opacity':.6,'pointer-events':'none'}))});
@@ -763,6 +774,10 @@ def self_test():
                 e = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
                 e.update(env)
                 assert subprocess.run(["bash", "-c", cmd], input=b"{}", env=e, capture_output=True, timeout=10).returncode == 0, env
+    # average cycle time: first merge per task, follow-up commits ignored, old merges excluded
+    fs = {"S01-T01": now - 7200, "S01-T02": now - 3600, "S01-T03": now - 100}
+    mg = [(now - 60, "S01-T01"), (now - 600, "S01-T01"), (now - 60, "S01-T02"), (now - 30 * 86400, "S01-T03"), (now - 10, "S09-T09")]
+    assert sorted(cycle_times(fs, mg, now)) == [3540, 6600], cycle_times(fs, mg, now)
     # sprint parsing
     sp = parse_sprint_text("**Active sprint:** [x](sprint-9.md)", lambda fn: "# Sprint 9\n\n### S09-T01 — Do thing\n- Owner: backend\n- Depends on: S09-T00, S08-T02\n\n### S09-T02 — Other\n- Owner: frontend\n- Depends on: —\n")
     assert sp["file"] == "sprint-9.md" and [t["id"] for t in sp["tasks"]] == ["S09-T01", "S09-T02"]
@@ -854,7 +869,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--projects-dir", default=default_projects_dir())
-    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--self-test", "--self-check", action="store_true")
     ap.add_argument("--hook", action="store_true", help="PreToolUse hook mode (reads JSON on stdin)")
     a = ap.parse_args()
     if a.self_test:

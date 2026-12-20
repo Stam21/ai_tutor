@@ -99,7 +99,7 @@ for (const scheme of ['light', 'dark'] as const)
         await page.goto(path);
         await page.getByTestId(ready).first().waitFor();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        await page.screenshot({ path: `e2e/screenshots/S03-T21-${tag}-${scheme}-${name}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T21-${tag}-${scheme}-${name}.png`, fullPage: true });
       };
       await shot('/lysari/apothikevmena', 'bookmarks', `library-row-${id}`);
       await shot(`/lysari/askisi/${id}`, 'exercise', 'note-editor');

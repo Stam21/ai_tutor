@@ -45,7 +45,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(page.getByTestId('feedback-a')).toHaveAttribute('data-state', 'correct');
         await expect(page.locator('[role="status"]:not([data-testid])')).toHaveText(el.player.allCorrect);
         expect(await noHScroll(page)).toBe(true);
-        await page.screenshot({ path: `e2e/screenshots/S03-T15-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T15-${scheme}-${w}.png`, fullPage: true });
       });
 
       test('retryable error shows retry and keeps the typed answer', async ({ page, baseURL }) => {
@@ -65,7 +65,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(page.getByTestId('check-error')).toHaveAttribute('role', 'alert');
         await expect(page.getByTestId('check-error')).toContainText(el.player.retryLater);
         await expect(input).toBeChecked();
-        if (scheme === 'light' || w === '360') await page.screenshot({ path: `e2e/screenshots/S03-T15-error-${scheme}-${w}.png`, fullPage: true });
+        if (scheme === 'light' || w === '360') await page.screenshot({ path: `.e2e/screenshots/S03-T15-error-${scheme}-${w}.png`, fullPage: true });
         await page.getByTestId('retry-btn').click();
         await expect(page.getByTestId('feedback-a')).toHaveAttribute('data-state', 'correct');
         await expect(page.getByTestId('check-error')).toHaveCount(0);

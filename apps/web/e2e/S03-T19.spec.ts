@@ -64,7 +64,7 @@ for (const scheme of ['light', 'dark'] as const) {
         const sol = page.getByTestId('reveal-full-solution');
         expect(await sol.locator('p').first().evaluate((p) => { const k = p.querySelector('.katex')!.getBoundingClientRect().top; return k - p.getBoundingClientRect().top < 30; })).toBe(true);
         expect(await noHScroll(page)).toBe(true);
-        await page.screenshot({ path: `e2e/screenshots/S03-T19-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S03-T19-${scheme}-${w}.png`, fullPage: true });
 
         // a new attempt resets the reveal
         await page.getByTestId('freetext-a').fill('Άλλη απάντηση.');

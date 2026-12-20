@@ -24,7 +24,7 @@ const sentPairs = async (page: Page) => {
   await page.getByTestId('check-btn').click();
   return JSON.parse((await rq).postData()!).answers.a;
 };
-const shot = (page: Page, scheme: string, w: string) => page.screenshot({ path: `e2e/screenshots/S03-T18-${scheme}-${w}.png`, fullPage: true });
+const shot = (page: Page, scheme: string, w: string) => page.screenshot({ path: `.e2e/screenshots/S03-T18-${scheme}-${w}.png`, fullPage: true });
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [w, size] of Object.entries(SIZES)) {
