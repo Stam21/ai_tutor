@@ -4,7 +4,8 @@ import { objectiveDescriptions } from '../curriculum/curriculum';
 import { namesOf } from '../identity/directory';
 import { parentsWithChildren } from '../identity/parent';
 import type { SendEmail } from '../identity/email';
-import { dailyActivity, mastery } from './schema';
+import { streakOf } from './dashboard';
+import { dailyActivity, digestSent, mastery } from './schema';
 
 const athensDay = (t: Date) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(t);
@@ -19,12 +20,12 @@ export async function weeklySummary(db: Db, studentId: string, now = new Date())
     .select()
     .from(dailyActivity)
     .where(and(eq(dailyActivity.userId, studentId), gte(dailyActivity.day, dayBefore(today, 59))));
-  const active = new Set(rows.filter((r) => r.attempts > 0).map((r) => r.day));
   const from = dayBefore(today, 6);
   const week = rows.filter((r) => r.day >= from && r.day <= today);
-  let streak = 0;
-  for (let d = active.has(today) ? today : dayBefore(today, 1); active.has(d); d = dayBefore(d, 1))
-    streak++;
+  const streak = streakOf(
+    rows.filter((r) => r.ms > 0 || r.attempts > 0).map((r) => r.day),
+    now,
+  );
   const m = await db.select().from(mastery).where(eq(mastery.userId, studentId));
   const att = m.reduce((s, r) => s + r.attempts, 0);
   const weak = await db
@@ -51,29 +52,55 @@ export async function weeklySummary(db: Db, studentId: string, now = new Date())
   };
 }
 
-/** One email per parent, only about that parent's own linked children. */
+/** ISO 8601 week of the Athens date, e.g. 2026-W51. */
+export function isoWeek(now: Date) {
+  const d = new Date(athensDay(now) + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); // Thursday of this week decides the year
+  const week = Math.ceil(((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+}
+
+/** One email per parent and ISO week, only about that parent's own linked children. Returns the number sent. */
 export async function sendWeeklyDigest(db: Db, sendEmail: SendEmail, now = new Date()) {
   const parents = await parentsWithChildren(db);
+  const week = isoWeek(now);
+  let sent = 0;
   for (const p of parents) {
-    const names = await namesOf(db, p.childIds);
-    const parts: string[] = [];
-    for (const id of p.childIds) {
-      const s = await weeklySummary(db, id, now);
-      parts.push(
-        `${names.get(id) ?? 'Μαθητής'}: ${s.minutesStudied} λεπτά μελέτης, ${s.attempts} προσπάθειες, ` +
-          `ακρίβεια ${s.accuracy ?? '-'}%, σερί ${s.streak} ημέρες.` +
-          (s.weakObjectives.length
-            ? `\n  Να δουλέψει: ${s.weakObjectives.map((w) => w.description).join(' | ')}`
-            : ''),
+    // shortcut: a crash between claim and send loses that week's digest, upgrade with a claimed/sent status and a sweep of stale claims
+    // claim first (insert-or-skip): a restart or a second instance finds the row and sends nothing
+    const claim = await db
+      .insert(digestSent)
+      .values({ parentId: p.parentId, week })
+      .onConflictDoNothing()
+      .returning({ parentId: digestSent.parentId });
+    if (!claim.length) continue;
+    try {
+      const names = await namesOf(db, p.childIds);
+      const parts: string[] = [];
+      for (const id of p.childIds) {
+        const s = await weeklySummary(db, id, now);
+        parts.push(
+          `${names.get(id) ?? 'Μαθητής'}: ${s.minutesStudied} λεπτά μελέτης, ${s.attempts} προσπάθειες, ` +
+            `ακρίβεια ${s.accuracy ?? '-'}%, σερί ${s.streak} ημέρες.` +
+            (s.weakObjectives.length
+              ? `\n  Να δουλέψει: ${s.weakObjectives.map((w) => w.description).join(' | ')}`
+              : ''),
+        );
+      }
+      await sendEmail(
+        p.email,
+        'Εβδομαδιαία σύνοψη προόδου',
+        `Η εβδομάδα του παιδιού σας:\n\n${parts.join('\n\n')}`,
       );
+      sent++;
+    } catch (e) {
+      await db
+        .delete(digestSent)
+        .where(and(eq(digestSent.parentId, p.parentId), eq(digestSent.week, week))); // release so a later run retries
+      throw e;
     }
-    await sendEmail(
-      p.email,
-      'Εβδομαδιαία σύνοψη προόδου',
-      `Η εβδομάδα του παιδιού σας:\n\n${parts.join('\n\n')}`,
-    );
   }
-  return parents.length;
+  return sent;
 }
 
 const athensParts = (t: Date) =>
@@ -88,7 +115,7 @@ const athensParts = (t: Date) =>
       .map((x) => [x.type, x.value]),
   );
 
-// shortcut: in-process minute timer, fires on every API instance and is lost on restart; move to a scheduled job (EventBridge) before running >1 instance
+// shortcut: in-process minute timer, is lost on restart (sends are deduplicated per parent and week, so several instances are safe); move to a scheduled job (EventBridge) before running >1 instance
 export function startDigestTimer(db: Db, sendEmail: SendEmail) {
   let last = '';
   const t = setInterval(() => {

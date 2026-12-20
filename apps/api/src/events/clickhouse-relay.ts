@@ -54,7 +54,7 @@ export class ClickhouseRelay implements OnModuleInit, OnModuleDestroy {
             ...(r.payload as object),
           }),
         );
-        await this.insert(lines.join('\n'));
+        await this.insert(lines.join('\n'), `outbox-${rows[0].id}-${rows[rows.length - 1].id}`);
         await ack(this.db, CONSUMER, rows[rows.length - 1].id);
       }
     } catch (e) {
@@ -71,8 +71,8 @@ export class ClickhouseRelay implements OnModuleInit, OnModuleDestroy {
     return oldest ? Math.round((Date.now() - oldest.createdAt.getTime()) / 1000) : null;
   }
 
-  // shortcut: a lost insert response or failed ack resends the batch; events_raw dedups (ReplacingMergeTree) but the SummingMergeTree views double-count, upgrade to insert_deduplication_token
-  private async insert(body: string) {
+  // shortcut: the token is the batch's outbox id range, so a resend of the same batch dedups; if new rows arrive before a resend the range differs and the overlap can double-count, upgrade by pinning the batch end in consumer state
+  private async insert(body: string, token: string) {
     const u = new URL(this.url!);
     const headers: Record<string, string> = {};
     if (u.username)
@@ -84,6 +84,9 @@ export class ClickhouseRelay implements OnModuleInit, OnModuleDestroy {
     u.username = u.password = '';
     u.searchParams.set('query', 'INSERT INTO events_raw FORMAT JSONEachRow');
     u.searchParams.set('date_time_input_format', 'best_effort');
+    u.searchParams.set('insert_deduplicate', '1');
+    u.searchParams.set('insert_deduplication_token', token);
+    u.searchParams.set('deduplicate_blocks_in_dependent_materialized_views', '1');
     const res = await fetch(u, {
       method: 'POST',
       body,

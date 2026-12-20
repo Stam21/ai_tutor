@@ -32,6 +32,11 @@ export const stripeSubscription = marketplace.table('stripe_subscription', {
   cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
 });
 
+// Subscriptions already deleted: a late checkout.session.completed for one of these grants nothing.
+export const deletedSubscription = marketplace.table('deleted_subscription', {
+  id: text('id').primaryKey(),
+});
+
 // shortcut: counters in Postgres, Redis later
 export const dailyUsage = marketplace.table(
   'daily_usage',
