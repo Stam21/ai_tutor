@@ -3,11 +3,11 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import type { Db } from '../db';
 import { sendConsentRequest, WEB_URL } from './consent';
-import { consoleEmail, type SendEmail } from './email';
+import { defaultEmail, type SendEmail } from './email';
 import { validateProfile } from './profile';
 import * as schema from './schema';
 
-export function createAuth(db: Db, sendEmail: SendEmail = consoleEmail) {
+export function createAuth(db: Db, sendEmail: SendEmail = defaultEmail) {
   const webUrl = WEB_URL();
   return betterAuth({
     baseURL: webUrl, // the web app proxies /api/* to us, so cookies live on the web origin

@@ -44,12 +44,18 @@ export async function requestParentLink(
   await db
     .insert(parentLinkToken)
     .values({ tokenHash: hash(token), studentId, expiresAt: new Date(Date.now() + TTL_MS) });
-  await sendEmail(
-    parentEmail,
-    'Σύνδεση γονέα με λογαριασμό μαθητή',
-    `Το παιδί σας (${s.name}) ζήτησε να συνδέσετε τον λογαριασμό σας για να βλέπετε την πρόοδό του:\n` +
-      `${WEB_URL()}/goneis/syndesi?token=${token}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες.`,
-  );
+  try {
+    await sendEmail(
+      parentEmail,
+      'Σύνδεση γονέα με λογαριασμό μαθητή',
+      `Το παιδί σας (${s.name}) ζήτησε να συνδέσετε τον λογαριασμό σας για να βλέπετε την πρόοδό του:\n` +
+        `${WEB_URL()}/goneis/syndesi?token=${token}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες.`,
+    );
+  } catch {
+    // drop the token so the failed send does not start the cooldown; the student can retry
+    await db.delete(parentLinkToken).where(eq(parentLinkToken.studentId, studentId));
+    return { ok: false as const, error: 'Δεν στάλθηκε το email. Δοκίμασε ξανά.' };
+  }
   return { ok: true as const };
 }
 

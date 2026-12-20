@@ -3,7 +3,7 @@ import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
-import { consoleEmail } from '../identity/email';
+import { defaultEmail } from '../identity/email';
 import { isParentOf } from '../identity/parent';
 import { startDigestTimer, weeklySummary } from './parent-summary';
 
@@ -15,7 +15,7 @@ export class ParentSummaryController implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) startDigestTimer(this.db, consoleEmail);
+    if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) startDigestTimer(this.db, defaultEmail);
   }
 
   @Get('children/:id/summary')

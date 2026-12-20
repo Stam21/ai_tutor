@@ -37,10 +37,11 @@ export async function sendConsentRequest(
   u: { id: string; name: string; parentEmail: string },
 ) {
   const token = await createConsentToken(db, u.id);
+  // the sender already logged the failure (no address/body); signup must not fail, the student can resend
   await sendEmail(
     u.parentEmail,
     'Συγκατάθεση γονέα για λογαριασμό μαθητή',
     `Το παιδί σας (${u.name}) δημιούργησε λογαριασμό. Επειδή είναι κάτω των 15, χρειάζεται η συγκατάθεσή σας:\n` +
       `${WEB_URL()}/goneis/epivevaiosi?token=${token}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες.`,
-  );
+  ).catch(() => {});
 }

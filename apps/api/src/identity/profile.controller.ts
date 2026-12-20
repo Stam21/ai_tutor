@@ -11,7 +11,7 @@ import {
 import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from './auth';
-import { consoleEmail } from './email';
+import { defaultEmail } from './email';
 import { AUTH } from './auth.token';
 import { completeProfile } from './profile';
 
@@ -27,7 +27,7 @@ export class ProfileController {
   async complete(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     const session = await this.auth.api.getSession({ headers: new Headers(headers) });
     if (!session) throw new UnauthorizedException();
-    const res = await completeProfile(this.db, consoleEmail, session.user.id, raw);
+    const res = await completeProfile(this.db, defaultEmail, session.user.id, raw);
     if (!res.ok) throw new BadRequestException(res.error);
     return { consentStatus: res.consentStatus };
   }
