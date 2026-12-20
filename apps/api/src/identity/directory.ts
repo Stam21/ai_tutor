@@ -8,3 +8,10 @@ export async function schoolClassOf(db: Db, userIds: string[]): Promise<Map<stri
   const rows = await db.select({ id: user.id, c: user.schoolClass }).from(user).where(inArray(user.id, userIds));
   return new Map(rows.flatMap((r) => (r.c ? [[r.id, r.c] as [string, string]] : [])));
 }
+
+/** Display names; unknown ids are omitted. */
+export async function namesOf(db: Db, userIds: string[]): Promise<Map<string, string>> {
+  if (!userIds.length) return new Map();
+  const rows = await db.select({ id: user.id, n: user.name }).from(user).where(inArray(user.id, userIds));
+  return new Map(rows.map((r) => [r.id, r.n]));
+}

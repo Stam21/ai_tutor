@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../db';
 import { groupSubject, learningObjective, orientationGroup, schoolClass, section, subject, syllabusObjective, syllabusVersion, topic } from './schema';
 
@@ -105,4 +105,11 @@ export async function currentSyllabusObjectiveIds(db: Db): Promise<number[]> {
     .innerJoin(syllabusVersion, eq(syllabusVersion.id, syllabusObjective.syllabusVersionId))
     .where(sql`${syllabusVersion.examYear} = (select max(v.exam_year) from curriculum.syllabus_version v where v.subject_id = ${syllabusVersion.subjectId})`);
   return rows.map((r) => r.id);
+}
+
+/** Objective descriptions by id (Greek text for explanations). */
+export async function objectiveDescriptions(db: Db, ids: number[]): Promise<Map<number, string>> {
+  if (!ids.length) return new Map();
+  const rows = await db.select({ id: learningObjective.id, d: learningObjective.description }).from(learningObjective).where(inArray(learningObjective.id, ids));
+  return new Map(rows.map((r) => [r.id, r.d]));
 }

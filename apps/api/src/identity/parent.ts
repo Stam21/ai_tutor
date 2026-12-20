@@ -83,3 +83,18 @@ export async function isParentOf(db: Db, parentId: string, studentId: string): P
     .where(and(eq(parentLink.parentId, parentId), eq(parentLink.studentId, studentId)));
   return rows.length > 0;
 }
+
+/** Parents with at least one linked child, for the weekly digest. */
+export async function parentsWithChildren(db: Db) {
+  const rows = await db
+    .select({ parentId: parentLink.parentId, email: user.email, childId: parentLink.studentId })
+    .from(parentLink)
+    .innerJoin(user, eq(user.id, parentLink.parentId));
+  const m = new Map<string, { parentId: string; email: string; childIds: string[] }>();
+  for (const r of rows) {
+    const e = m.get(r.parentId) ?? { parentId: r.parentId, email: r.email, childIds: [] };
+    e.childIds.push(r.childId);
+    m.set(r.parentId, e);
+  }
+  return [...m.values()];
+}
