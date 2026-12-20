@@ -804,7 +804,7 @@ function renderBacklog(){const l=S.backlog||[],sig=JSON.stringify(l)+ui2.editing
  const box=$('#bl-list');box.textContent='';
  for(const st of BL.stat){const g=l.filter(i=>i.status===st).reverse();if(!g.length)continue;box.append(h('section',{class:'card',style:'margin-bottom:16px'},h('h2',{},st+' ('+g.length+')'),g.map(blItem)))}
  if(!l.length)box.append(h('div',{class:'empty'},'No backlog items yet'))}
-{const f=blForm(null,x=>{x.querySelector('textarea').value='';ann('Backlog item added');poll()}),add=$('#bl-add');add.replaceChildren(...f.children);add.onsubmit=f.onsubmit}
+{const f=blForm(null,()=>{f.querySelector('textarea').value='';ann('Backlog item added');poll()});f.id='bl-add';$('#bl-add').replaceWith(f)}
 function tab(b){const on=b==='bl';$('#dash').hidden=on;$('#blmain').hidden=!on;$('#tab-dash').setAttribute('aria-selected',!on);$('#tab-bl').setAttribute('aria-selected',on);try{localStorage.tab=b}catch(e){}}
 $('#tab-dash').onclick=()=>tab('dash');$('#tab-bl').onclick=()=>tab('bl');try{if(localStorage.tab==='bl')tab('bl')}catch(e){}
 
