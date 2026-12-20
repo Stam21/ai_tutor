@@ -18,10 +18,10 @@ export function createAuth(
     baseURL: webUrl, // the web app proxies /api/* to us, so cookies live on the web origin
     secret: process.env.BETTER_AUTH_SECRET,
     trustedOrigins: [webUrl],
-    // shortcut: Upstash free tier caps monthly commands (each session read is one), move to a paid plan or cookie cache when traffic nears the limit
+    // shortcut: Upstash free tier caps monthly commands (each session read is one), move to a paid plan when traffic nears the limit (no cookieCache: revoked sessions must 401 immediately)
     secondaryStorage,
     // DB keeps the session list for erasure (S04-T28); Redis is the fast read path.
-    session: { storeSessionInDatabase: true, cookieCache: { enabled: true, maxAge: 60 } },
+    session: { storeSessionInDatabase: true },
     database: drizzleAdapter(db, { provider: 'pg', schema }),
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     // Providers stay off unless their credentials are in the environment.

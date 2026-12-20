@@ -51,7 +51,7 @@ describe('sessions in secondaryStorage', () => {
     const login = await call('sign-in/email', { method: 'POST', body });
     const cookie = cookieOf(login);
     expect(store.size).toBeGreaterThan(0);
-    const get = () => call('get-session?disableCookieCache=true', { headers: { ...headers, cookie } }).then((r) => r.json());
+    const get = () => call('get-session', { headers: { ...headers, cookie } }).then((r) => r.json());
     expect((await get())?.user?.email).toBe('r@example.com');
 
     await call('sign-out', { method: 'POST', body: '{}', headers: { ...headers, cookie } });
@@ -61,6 +61,6 @@ describe('sessions in secondaryStorage', () => {
     const c2 = cookieOf(await call('sign-in/email', { method: 'POST', body }));
     await call('revoke-sessions', { method: 'POST', body: '{}', headers: { ...headers, cookie: c2 } });
     expect(sessionKeys()).toEqual([]);
-    expect(await call('get-session?disableCookieCache=true', { headers: { ...headers, cookie: c2 } }).then((r) => r.json())).toBeNull();
+    expect(await call('get-session', { headers: { ...headers, cookie: c2 } }).then((r) => r.json())).toBeNull();
   });
 });

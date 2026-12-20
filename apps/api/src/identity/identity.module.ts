@@ -1,8 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Module, type OnModuleDestroy } from '@nestjs/common';
 import { DB } from '../db.module';
 import type { Db } from '../db';
 import { createAuth } from './auth';
-import { secondaryStorageFromEnv } from './redis-storage';
+import { closeRedis, secondaryStorageFromEnv } from './redis-storage';
 import { AUTH } from './auth.token';
 import { ConsentController } from './consent.controller';
 import { ProfileController } from './profile.controller';
@@ -21,4 +21,8 @@ export async function authFactory(db: Db) {
   providers: [{ provide: AUTH, inject: [DB], useFactory: authFactory }],
   exports: [AUTH],
 })
-export class IdentityModule {}
+export class IdentityModule implements OnModuleDestroy {
+  onModuleDestroy() {
+    return closeRedis();
+  }
+}
