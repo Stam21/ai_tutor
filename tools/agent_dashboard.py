@@ -3,6 +3,7 @@
 
 Usage: python3 tools/agent_dashboard.py [--port 8765] [--projects-dir DIR] [--self-test]
        python3 tools/agent_dashboard.py --hook      # Claude Code PreToolUse hook (stop flags)
+Cycle time is measured from the first agent start to the first squash-merge on main, as a stand-in for IN PROGRESS -> DONE.
 Binds to 127.0.0.1 only. POST endpoints need the per-process token embedded in the page.
 """
 import json, os, re, sys, time
@@ -263,6 +264,7 @@ def git_merges(repo, now):
         return _git[1]
     out = []
     try:
+        # shortcut: reads only the last 400 commits on origin/main, older merges are not seen; raise -n or paginate if history outgrows it
         r = subprocess.run(["git", "-C", repo, "log", "origin/main", "-n", "400", "--format=%ct%x09%s"],
                            capture_output=True, text=True, timeout=5)
         for ln in r.stdout.splitlines():

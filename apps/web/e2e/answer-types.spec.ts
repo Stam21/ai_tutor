@@ -1,9 +1,7 @@
 // One suite per answer type, each with a correct and an incorrect case (S03-T25). Real API and dev seeds.
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
-import { GRADER_URL } from '../playwright.config';
-
-const GRADER_PORT = process.env.E2E_GRADER_PORT ?? '8099';
+import { skipUnlessGrader } from '../playwright.config';
 
 async function open(page: Page, baseURL: string, slug: string) {
   await page.goto('/');
@@ -65,10 +63,7 @@ test.describe('numeric', () => {
 });
 
 test.describe('math', () => {
-  test.beforeAll(async () => {
-    const up = await fetch(`${GRADER_URL}/openapi.json`).then((r) => r.ok, () => false);
-    test.skip(!up, `Math grader is not running. Start it: cd apps/math-grader && pip install -r requirements.txt && python3 -m uvicorn service:app --port ${GRADER_PORT}`);
-  });
+  test.beforeAll(() => skipUnlessGrader(test.skip));
   const type = async (page: Page, text: string) => {
     const f = page.getByTestId('math-input-a');
     await expect(f).toHaveAttribute('data-mode', 'mathlive');

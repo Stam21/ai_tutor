@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
+import { skipUnlessGrader } from '../playwright.config';
 
 const SIZES = { '360': { width: 360, height: 640 }, desktop: { width: 1280, height: 800 } } as const;
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 const SPEC_API = '/api/practice/check';
+test.beforeAll(() => skipUnlessGrader(test.skip));
 
 async function openExpression(page: Page, baseURL: string) {
   await page.goto('/');
