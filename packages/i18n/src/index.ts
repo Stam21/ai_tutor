@@ -448,6 +448,26 @@ export const el = {
       correct_100: { name: '100 σωστές', desc: 'Απάντησε σωστά 100 φορές.' },
     },
   },
+  parent: {
+    accountTypeLegend: 'Ποιος κάνει την εγγραφή;',
+    accountTypeStudent: 'Μαθητής',
+    accountTypeParent: 'Γονέας',
+    adultConfirm: 'Είμαι γονέας/κηδεμόνας και ενήλικας',
+    homeTitle: 'Τα παιδιά μου',
+    loading: 'Φόρτωση…',
+    loadError: 'Δεν φορτώθηκαν τα παιδιά.',
+    retry: 'Ξαναδοκίμασε',
+    emptyTitle: 'Δεν έχεις συνδεδεμένα παιδιά ακόμη',
+    emptyBody:
+      'Το αίτημα σύνδεσης το στέλνει το παιδί από τον δικό του λογαριασμό. Πρέπει να είναι 15 ετών και άνω.',
+    inviteTitle: 'Σύνδεση με παιδί',
+    inviteHint: 'Γράψε το email του παιδιού σου. Θα πάρει το αίτημα και αποφασίζει εκείνο.',
+    inviteLabel: 'Email του παιδιού',
+    inviteSubmit: 'Στείλε αίτημα σύνδεσης',
+    inviteInvalid: 'Γράψε ένα έγκυρο email.',
+    inviteSent: 'Αν το email αντιστοιχεί σε λογαριασμό, το παιδί θα δει το αίτημά σου.',
+    menuChildren: 'Τα παιδιά μου',
+  },
   billing: {
     limitChecksTitle: 'Έφτασες το όριο ελέγχων',
     limitChecksBody:

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
 import { SocialButtons } from '../social-buttons';
+import { AccountTypeChoice, AdultConfirm, type AccountType } from '../account-type-choice';
 import { authClient } from '@/lib/auth-client';
 
 // Display-only: the API re-validates everything (apps/api/src/identity/profile.ts).
@@ -25,6 +26,8 @@ export default function SignUp() {
   const [schoolType, setSchoolType] = useState('GEL');
   const [schoolClass, setSchoolClass] = useState('C');
   const [birthDate, setBirthDate] = useState('');
+  const [acct, setAcct] = useState<AccountType>('student');
+  const parent = acct === 'parent';
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const groups = schoolType === 'GEL' ? GROUPS[schoolClass] : [];
@@ -35,19 +38,28 @@ export default function SignUp() {
     const f = new FormData(e.currentTarget);
     setBusy(true);
     setError('');
-    const { error } = await authClient.signUp.email({
+    const base = {
       name: String(f.get('name')),
       email: String(f.get('email')),
       password: String(f.get('password')),
-      birthDate: new Date(birthDate),
-      schoolType,
-      schoolClass,
-      orientationGroup: groups.length ? String(f.get('group')) : undefined,
-      parentEmail: under15 ? String(f.get('parentEmail')) : undefined,
-    });
+    };
+    // accountType/adultConfirmed are read by the API's create hook but are not declared additionalFields, hence the cast.
+    const payload = parent
+      ? { ...base, accountType: 'parent', adultConfirmed: true }
+      : {
+          ...base,
+          birthDate: new Date(birthDate),
+          schoolType,
+          schoolClass,
+          orientationGroup: groups.length ? String(f.get('group')) : undefined,
+          parentEmail: under15 ? String(f.get('parentEmail')) : undefined,
+        };
+    const { error } = await authClient.signUp.email(
+      payload as typeof base & { birthDate: Date; schoolType: string; schoolClass: string },
+    );
     setBusy(false);
     if (error) setError(error.message ?? el.form.genericError);
-    else window.location.assign('/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
+    else window.location.assign(parent ? '/goneis/paidia' : '/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
   }
 
   return (
@@ -55,6 +67,7 @@ export default function SignUp() {
       <h1>{el.nav.signUp}</h1>
       <SocialButtons />
       <form onSubmit={onSubmit}>
+        <AccountTypeChoice value={acct} onChange={setAcct} />
         <label>
           {el.form.name}
           <input name="name" required autoComplete="nickname" />
@@ -73,53 +86,59 @@ export default function SignUp() {
             autoComplete="new-password"
           />
         </label>
-        <label>
-          {el.form.birthDate}
-          <input
-            type="date"
-            required
-            value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-          />
-        </label>
-        <label>
-          {el.form.schoolType}
-          <select value={schoolType} onChange={(e) => setSchoolType(e.target.value)}>
-            {Object.entries(el.schoolTypes).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {el.form.schoolClass}
-          <select value={schoolClass} onChange={(e) => setSchoolClass(e.target.value)}>
-            {Object.entries(el.classes).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        {groups.length > 0 && (
-          <label>
-            {el.form.group}
-            <select name="group" required>
-              {groups.map((g) => (
-                <option key={g} value={g}>
-                  {el.groups[g]}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {under15 && (
-          <label>
-            {el.form.parentEmail}
-            <span className="hint">{el.form.parentEmailHint}</span>
-            <input name="parentEmail" type="email" required />
-          </label>
+        {parent ? (
+          <AdultConfirm />
+        ) : (
+          <>
+            <label>
+              {el.form.birthDate}
+              <input
+                type="date"
+                required
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+              />
+            </label>
+            <label>
+              {el.form.schoolType}
+              <select value={schoolType} onChange={(e) => setSchoolType(e.target.value)}>
+                {Object.entries(el.schoolTypes).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {el.form.schoolClass}
+              <select value={schoolClass} onChange={(e) => setSchoolClass(e.target.value)}>
+                {Object.entries(el.classes).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {groups.length > 0 && (
+              <label>
+                {el.form.group}
+                <select name="group" required>
+                  {groups.map((g) => (
+                    <option key={g} value={g}>
+                      {el.groups[g]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {under15 && (
+              <label>
+                {el.form.parentEmail}
+                <span className="hint">{el.form.parentEmailHint}</span>
+                <input name="parentEmail" type="email" required />
+              </label>
+            )}
+          </>
         )}
         {error && (
           <p className="error" role="alert">
