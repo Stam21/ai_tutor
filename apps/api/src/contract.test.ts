@@ -23,12 +23,14 @@ import { DevController } from './identity/dev.controller';
 import { PublicContentController } from './content/public.controller';
 import { ExercisesController, ImportController } from './content/exercises.controller';
 import { MediaController, MediaServeController } from './content/media.controller';
+import { ClickhouseRelay } from './events/clickhouse-relay';
 import { PracticeController } from './practice/practice.controller';
 
 // Same controllers as the real modules, with in-memory PGlite and a stub grader.
 @Module({
   controllers: [HealthController, ConsentController, ProfileController, DevController, PublicContentController, ExercisesController, ImportController, MediaController, MediaServeController, PracticeController],
   providers: [
+    ClickhouseRelay,
     { provide: DB, useFactory: async () => { const db = await createDb({ url: '', pgliteDir: 'memory://' }); await seedCurriculum(db); await seedDevContent(db); return db; } },
     { provide: AUTH, inject: [DB], useFactory: async (db: never) => { const a = createAuth(db); await seedTestUser(a); return a; } },
   ],
