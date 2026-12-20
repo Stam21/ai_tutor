@@ -180,6 +180,8 @@ export async function handleWebhook(db: Db, raw: string, now = new Date()) {
       throw new BillingError(409, 'UNKNOWN_SUBSCRIPTION');
     }
     await setValidUntil(tx, row.userId, end ? new Date(end * 1000) : now, kind !== 'customer.subscription.deleted');
+    // drop the dead row so cancel/plan never target a deleted subscription; a replay then takes the no-row path
+    if (kind === 'customer.subscription.deleted') await tx.delete(stripeSubscription).where(eq(stripeSubscription.id, sub));
     return { handled: true };
   });
 }

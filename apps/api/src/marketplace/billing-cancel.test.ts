@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { UnauthorizedException } from '@nestjs/common';
 import { createDb, type Db } from '../db';
 import { parentLink, user } from '../identity/schema';
@@ -68,10 +68,24 @@ describe('billing plan and cancel', () => {
     expect(await ctl(db, 'adult').plan(undefined, H)).toEqual({ plan: 'free', validUntil: null, cancelAtPeriodEnd: false });
   });
 
+  it('resubscribe after deletion: cancel targets the new subscription', async () => {
+    await handleWebhook(db, ev('co_sub_b', 'checkout.session.completed', { client_reference_id: 'adult', subscription: 'sub_b' }));
+    await handleWebhook(db, ev('inv_sub_b', 'invoice.paid', { subscription: 'sub_b', lines: { data: [{ period: { end: future } }] } }));
+    await handleWebhook(db, ev('del_a', 'customer.subscription.deleted', { id: 'sub_a' })); // replay: acknowledged
+    await expect(handleWebhook(db, ev('inv_late_a', 'invoice.paid', { subscription: 'sub_a', lines: { data: [{ period: { end: future } }] } }))).rejects.toMatchObject({ status: 409 });
+    const f = stub();
+    expect(await ctlWith(db, 'adult', f).cancel({}, H)).toMatchObject({ plan: 'premium', cancelAtPeriodEnd: true });
+    expect((f.mock.calls[0] as [string])[0]).toBe('https://api.stripe.com/v1/subscriptions/sub_b');
+  });
+
   it('linked parent reads and cancels for a 16-year-old', async () => {
     expect(await ctl(db, 'mama').plan('kid', H)).toMatchObject({ plan: 'premium' });
     const f = stub();
     expect(await ctlWith(db, 'mama', f).cancel({ studentId: 'kid' }, H)).toMatchObject({ cancelAtPeriodEnd: true });
     expect(f).toHaveBeenCalledTimes(1);
   });
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
 });
