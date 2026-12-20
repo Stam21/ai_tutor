@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../db';
 import { createExercise, transitionExercise } from '../content/exercises';
 import { getPublished } from '../content/public';
-import { exerciseVersion } from '../content/schema';
+import { exerciseObjective, exerciseVersion } from '../content/schema';
+import { outbox } from '../events/schema';
 import { PracticeController } from './practice.controller';
 import { reveal } from './schema';
 
@@ -75,5 +76,31 @@ describe('reveal', () => {
 
   it('exercise GET has no solution text', async () => {
     expect(JSON.stringify(await getPublished(db, exId))).not.toMatch(/S1|solution/);
+  });
+
+  it('emits one exercise_attempted per attempt (retry-safe) and one step_revealed per next_step', async () => {
+    const r = await createExercise(db, {
+      slug: 'rv-ev', title: 'T', subject: 'math', difficulty: 3, tags: [], objectiveIds: [],
+      body: { blocks: [{ type: 'part', label: 'a', prompt: 'p', answerRef: 'a' }], answers: { a: { kind: 'true_false', correct: true } } },
+      solution: { steps: [{ markdown: 'S1' }, { markdown: 'S2' }] },
+    } as never, 'u1');
+    const id = (r as { value: { id: number } }).value.id;
+    await transitionExercise(db, id, { to: 'review' }, 'u1');
+    await transitionExercise(db, id, { to: 'published' }, 'u2');
+    await db.insert(exerciseObjective).values([{ exerciseId: id, objectiveId: 7 }, { exerciseId: id, objectiveId: 9 }]);
+    const vid = (await db.select().from(exerciseVersion).where(eq(exerciseVersion.exerciseId, id)))[0].id;
+    const body = { idempotencyKey: 'ev1', exerciseVersionId: vid, answer: { type: 'true_false', value: 'Σωστό' }, timeSpentMs: 5 };
+    const a = await ctl.attempt(body, {});
+    await ctl.attempt(body, {});
+    const attempted = (await db.select().from(outbox)).filter((x) => x.type === 'exercise_attempted');
+    const mine = attempted.filter((x) => (x.payload as { duration_ms: number }).duration_ms === 5);
+    expect(mine).toHaveLength(1);
+    expect(mine[0].payload).toMatchObject({ user_id: 'u1', correct: true, exercise_id: id });
+    expect((mine[0].payload as { objective_ids: number[] }).objective_ids.sort()).toEqual([7, 9]);
+    const before = (await db.select().from(outbox)).filter((x) => x.type === 'step_revealed').length;
+    await call({ attemptId: a.id, level: 'next_step' });
+    await call({ attemptId: a.id, level: 'next_step' });
+    await expect(call({ attemptId: a.id, level: 'next_step' })).rejects.toMatchObject({ status: 409 });
+    expect((await db.select().from(outbox)).filter((x) => x.type === 'step_revealed').length).toBe(before + 2);
   });
 });

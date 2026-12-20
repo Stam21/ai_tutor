@@ -9,6 +9,7 @@ const base = {
   duration_ms: z.number().int().nonnegative(),
   correct: z.boolean().nullable(),
   client: z.string().min(1),
+  exercise_id: z.number().int().positive().optional(), // optional: old rows lack it
 };
 const ev = <T extends string>(type: T) => z.object({ type: z.literal(type), version: z.literal(1), payload: z.object(base) });
 

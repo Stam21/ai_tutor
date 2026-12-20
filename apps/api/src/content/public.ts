@@ -150,3 +150,19 @@ export async function exerciseIdsByVersion(db: Db, versionIds: number[]) {
   const rows = await db.select({ id: exerciseVersion.id, ex: exerciseVersion.exerciseId }).from(exerciseVersion).where(inArray(exerciseVersion.id, versionIds));
   return new Map(rows.map((r) => [r.id, r.ex]));
 }
+
+/** Objective ids tagged on the exercise that owns this version (practice events). */
+export async function objectiveIdsForVersion(db: Db, versionId: number) {
+  const rows = await db
+    .select({ id: exerciseObjective.objectiveId })
+    .from(exerciseVersion)
+    .innerJoin(exerciseObjective, eq(exerciseObjective.exerciseId, exerciseVersion.exerciseId))
+    .where(eq(exerciseVersion.id, versionId));
+  return rows.map((r) => r.id);
+}
+
+/** Exercise id that owns this version (practice events). */
+export async function exerciseIdForVersion(db: Db, versionId: number) {
+  const [r] = await db.select({ id: exerciseVersion.exerciseId }).from(exerciseVersion).where(eq(exerciseVersion.id, versionId));
+  return r?.id;
+}

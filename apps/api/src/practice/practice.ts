@@ -3,7 +3,8 @@ import { z } from 'zod';
 import type { AnswerPayload } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
 import { parseAnswerPayload } from '../content/answer-payload';
-import { getSolutionSteps, getVersionSpec } from '../content/public';
+import { exerciseIdForVersion, getSolutionSteps, getVersionSpec, objectiveIdsForVersion } from '../content/public';
+import { emit } from '../events/events';
 import { checkAnswers } from './check';
 import { attempt, reveal, session } from './schema';
 
@@ -51,12 +52,19 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
   }
   const { correct, freeText } = await gradeAttempt(db, input, answer);
   const { answer: _a, correct: _c, ...rest } = input;
-  const [row] = await db
-    .insert(attempt)
-    .values({ ...rest, answer, correct, userId })
-    // Retry with the same key only updates the self-assessment, and free_text correctness derived from it (same version only; conflict target includes userId, so only the caller's own row).
-    .onConflictDoUpdate({ target: [attempt.userId, attempt.idempotencyKey], set: { selfAssessment: sql`excluded.self_assessment`, ...(freeText && { correct: sql`excluded.correct` }) }, setWhere: sql`excluded.self_assessment is not null and ${attempt.exerciseVersionId} = excluded.exercise_version_id` })
-    .returning({ id: attempt.id });
+  const objective_ids = await objectiveIdsForVersion(db, input.exerciseVersionId);
+  const exercise_id = await exerciseIdForVersion(db, input.exerciseVersionId);
+  const row = await db.transaction(async (tx) => {
+    const [r] = await tx
+      .insert(attempt)
+      .values({ ...rest, answer, correct, userId })
+      // Retry with the same key only updates the self-assessment, and free_text correctness derived from it (same version only; conflict target includes userId, so only the caller's own row).
+      .onConflictDoUpdate({ target: [attempt.userId, attempt.idempotencyKey], set: { selfAssessment: sql`excluded.self_assessment`, ...(freeText && { correct: sql`excluded.correct` }) }, setWhere: sql`excluded.self_assessment is not null and ${attempt.exerciseVersionId} = excluded.exercise_version_id` })
+      .returning({ id: attempt.id, inserted: sql<boolean>`(xmax = 0)` });
+    // A retry takes the conflict branch (xmax != 0) and emits nothing.
+    if (r?.inserted) await emit(tx, { type: 'exercise_attempted', version: 1, payload: { user_id: userId, objective_ids, exercise_id, duration_ms: input.timeSpentMs, correct, client: 'web' } });
+    return r;
+  });
   if (row) return row.id;
   const [existing] = await db
     .select({ id: attempt.id })
@@ -90,7 +98,14 @@ export async function revealFor(db: Db, userId: string, input: z.infer<typeof re
   }
   const [{ n }] = await db.select({ n: count() }).from(reveal).where(and(eq(reveal.attemptId, a.id), eq(reveal.level, 'next_step')));
   if (n >= steps.length) return { status: 409, message: 'All steps already revealed' };
-  const ins = await db.insert(reveal).values({ attemptId: a.id, level: 'next_step', stepIndex: n }).onConflictDoNothing().returning({ id: reveal.id });
+  const objective_ids = await objectiveIdsForVersion(db, a.exerciseVersionId);
+  const exercise_id = await exerciseIdForVersion(db, a.exerciseVersionId);
+  const ins = await db.transaction(async (tx) => {
+    const r = await tx.insert(reveal).values({ attemptId: a.id, level: 'next_step', stepIndex: n }).onConflictDoNothing().returning({ id: reveal.id });
+    // shortcut: duration_ms is 0 (reveals carry no timing), add client timing when a consumer needs it.
+    if (r.length) await emit(tx, { type: 'step_revealed', version: 1, payload: { user_id: userId, objective_ids, exercise_id, duration_ms: 0, correct: a.correct, client: 'web' } });
+    return r;
+  });
   if (!ins.length) return { status: 409, message: 'Concurrent reveal, retry' };
   return { status: 200, body: { step: n + 1, total: steps.length, markdown: steps[n].markdown } };
 }
