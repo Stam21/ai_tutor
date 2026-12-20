@@ -34,6 +34,9 @@ export default function Dashboard() {
           <AlertCircleIcon />
           {el.library.mistakesTitle}
         </Link>
+        <Link href="/logariasmos" className="chip">
+          {el.account.title}
+        </Link>
       </div>
       <Suspense fallback={null}>
         <ProgressDashboard />
