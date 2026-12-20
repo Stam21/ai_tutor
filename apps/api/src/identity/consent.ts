@@ -5,6 +5,7 @@ import type { SendEmail } from './email';
 import { consentToken, user } from './schema';
 
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const COOLDOWN_MS = 10 * 60 * 1000;
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 
 export async function createConsentToken(db: Db, userId: string): Promise<string> {
@@ -43,5 +44,26 @@ export async function sendConsentRequest(
     'Συγκατάθεση γονέα για λογαριασμό μαθητή',
     `Το παιδί σας (${u.name}) δημιούργησε λογαριασμό. Επειδή είναι κάτω των 15, χρειάζεται η συγκατάθεσή σας:\n` +
       `${WEB_URL()}/goneis/epivevaiosi?token=${token}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες.`,
-  ).catch(() => {});
+  ).catch(() => console.error('[email] consent send failed'));
+}
+
+
+/** Pending under-15 students only; one resend per cooldown (creation time = expiresAt - TTL). */
+export async function resendConsent(db: Db, sendEmail: SendEmail, userId: string) {
+  const [s] = await db.select().from(user).where(eq(user.id, userId));
+  if (!s || s.role !== 'student' || s.consentStatus !== 'pending' || !s.parentEmail)
+    return { ok: false as const, error: 'Δεν απαιτείται συγκατάθεση.' };
+  const recent = await db
+    .select()
+    .from(consentToken)
+    .where(
+      and(
+        eq(consentToken.userId, userId),
+        gt(consentToken.expiresAt, new Date(Date.now() + TTL_MS - COOLDOWN_MS)),
+      ),
+    );
+  if (recent.length) return { ok: false as const, error: 'Περίμενε λίγα λεπτά πριν ζητήσεις νέο email.' };
+  await db.delete(consentToken).where(eq(consentToken.userId, userId));
+  await sendConsentRequest(db, sendEmail, { id: s.id, name: s.name, parentEmail: s.parentEmail });
+  return { ok: true as const };
 }

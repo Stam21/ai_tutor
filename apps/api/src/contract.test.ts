@@ -111,7 +111,9 @@ describe('API contract', () => {
   it('identity endpoints', async () => {
     expect((await hit('POST', '/profile/complete', '/profile/complete', { json: {} })).status).toBe(401);
     expect((await call('POST', '/profile/complete', { cookie: student, json: {} })).status).toBe(400);
-    expect((await hit('POST', '/consent/confirm', '/consent/confirm', { json: { token: 'bad' } })).status).toBe(400);
+    expect((await hit('POST', '/consent/resend', '/consent/resend')).status).toBe(401);
+    expect((await call('POST', '/consent/resend', { cookie: student })).status).toBe(400);
+    expect((await hit('POST', '/consent/confirm','/consent/confirm', { json: { token: 'bad' } })).status).toBe(400);
     expect((await hit('POST', '/dev/sign-in', '/dev/sign-in')).status).toBe(201);
   });
 

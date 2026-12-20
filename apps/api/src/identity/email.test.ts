@@ -1,10 +1,11 @@
+import { eq } from 'drizzle-orm';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createDb, type Db } from '../db';
-import { sendConsentRequest } from './consent';
-import { defaultEmail } from './email';
+import { resendConsent, sendConsentRequest } from './consent';
+import { assertEmailConfig, defaultEmail } from './email';
 import { requestParentLink } from './parent';
 import { validateProfile } from './profile';
-import { user } from './schema';
+import { consentToken, user } from './schema';
 
 describe('resend email', () => {
   let db: Db;
@@ -50,5 +51,37 @@ describe('resend email', () => {
     expect(logged).not.toContain('token=');
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })));
     expect((await requestParentLink(db, defaultEmail, 'kid', PE)).ok).toBe(true);
+  });
+
+  it('consent resend: 503 at sign-up, then resend works; cooldown and ineligible users are refused', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await db.insert(user).values({
+      id: 'young', name: 'Young', email: 'young@example.com', role: 'student',
+      parentEmail: PE, consentStatus: 'pending',
+    });
+    const f1 = vi.fn(async () => new Response('bad', { status: 503 }));
+    vi.stubGlobal('fetch', f1);
+    await sendConsentRequest(db, defaultEmail, { id: 'young', name: 'Young', parentEmail: PE });
+    expect(f1).toHaveBeenCalledTimes(1);
+    const f2 = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', f2);
+    // sign-up token is inside the cooldown
+    expect((await resendConsent(db, defaultEmail, 'young')).ok).toBe(false);
+    await db.delete(consentToken).where(eq(consentToken.userId, 'young'));
+    expect((await resendConsent(db, defaultEmail, 'young')).ok).toBe(true);
+    expect(f2).toHaveBeenCalledTimes(1);
+    expect((await resendConsent(db, defaultEmail, 'young')).ok).toBe(false);
+    expect((await resendConsent(db, defaultEmail, 'kid')).ok).toBe(false);
+  });
+
+  it('rethrows network errors logging only the name; prod boot needs config', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError(`fail ${PE}`); }));
+    await expect(defaultEmail(PE, 's', 't')).rejects.toThrow();
+    expect(JSON.stringify(err.mock.calls)).toContain('TypeError');
+    expect(JSON.stringify(err.mock.calls)).not.toContain(PE);
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('EMAIL_FROM', '');
+    expect(assertEmailConfig).toThrow();
   });
 });
