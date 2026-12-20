@@ -52,7 +52,10 @@ test('empty result shows a Greek message', async ({ page }) => {
 });
 
 for (const scheme of ['light', 'dark'] as const) {
-  for (const [name, size] of [['360', { width: 360, height: 740 }], ['desktop', { width: 1280, height: 800 }]] as const) {
+  for (const [name, size] of [
+    ['360', { width: 360, height: 740 }],
+    ['desktop', { width: 1280, height: 800 }],
+  ] as const) {
     test(`screenshot ${scheme} ${name}`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.emulateMedia({ colorScheme: scheme });
@@ -60,8 +63,13 @@ for (const scheme of ['light', 'dark'] as const) {
       const ok = page.getByRole('button', { name: el.legal.cookieOk });
       if (await ok.count()) await ok.click();
       await expect(page.locator('.ex-row').first()).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: `.e2e/screenshots/S04-T24-${name}-${scheme}.png`, fullPage: true });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      await page.screenshot({
+        path: `.e2e/screenshots/S04-T24-${name}-${scheme}.png`,
+        fullPage: true,
+      });
     });
   }
 }

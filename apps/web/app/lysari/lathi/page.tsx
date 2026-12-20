@@ -8,7 +8,9 @@ export const metadata: Metadata = { title: `${el.library.mistakesTitle} | ${el.a
 export default function Page() {
   return (
     <>
-      <Breadcrumb items={[{ label: el.lysari.title, href: '/lysari' }, { label: el.library.mistakesTitle }]} />
+      <Breadcrumb
+        items={[{ label: el.lysari.title, href: '/lysari' }, { label: el.library.mistakesTitle }]}
+      />
       <LibraryList kind="mistakes" />
     </>
   );

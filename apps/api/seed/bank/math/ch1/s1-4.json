@@ -1,517 +1,479 @@
 {
- "chapter": "1",
- "section": "1.4",
- "exercises": [
-  {
-   "slug": "mg-1-4-01",
-   "title": "Όριο και τιμή της συνάρτησης",
-   "level": "A",
-   "difficulty": 2,
-   "objectives": [
-    "1.4.1"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Έστω συνάρτηση $f$ και $x_0\\in\\mathbb{R}$ με $\\lim_{x\\to x_0}f(x)=\\ell\\in\\mathbb{R}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Αναγκαστικά η $f$ ορίζεται στο $x_0$ και ισχύει $f(x_0)=\\ell$.",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "true_false",
-      "correct": false
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Το όριο στο $x_0$ περιγράφει τη συμπεριφορά της $f$ κοντά στο $x_0$ και όχι στο ίδιο το $x_0$."
-     },
-     {
-      "markdown": "Αντιπαράδειγμα: για $f(x)=\\dfrac{x^2-4}{x-2}$ έχουμε $f(x)=x+2$ για $x\\neq2$, άρα $\\lim_{x\\to2}f(x)=4$, αλλά η $f$ δεν ορίζεται στο $2$. Η πρόταση είναι **Λάθος**."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "support": [
-      "L((x**2-4)/(x-2),2)==4"
-     ]
-    }
-   }
-  },
-  {
-   "slug": "mg-1-4-02",
-   "title": "Όριο ρητής με παραγοντοποίηση",
-   "level": "B",
-   "difficulty": 2,
-   "objectives": [
-    "1.4.2"
-   ],
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Να υπολογίσετε το όριο $\\displaystyle\\lim_{x\\to 3}\\dfrac{x^3-27}{x^2-9}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Η τιμή του ορίου είναι:",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 4.5,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Για $x=3$ προκύπτει $\\dfrac00$. Παραγοντοποιούμε: $x^3-27=(x-3)(x^2+3x+9)$ και $x^2-9=(x-3)(x+3)$."
-     },
-     {
-      "markdown": "Για $x\\neq3$: $\\dfrac{x^3-27}{x^2-9}=\\dfrac{x^2+3x+9}{x+3}$."
-     },
-     {
-      "markdown": "Άρα $\\lim_{x\\to3}\\dfrac{x^2+3x+9}{x+3}=\\dfrac{27}{6}=\\dfrac92$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L((x**3-27)/(x**2-9),3)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-4-03",
-   "title": "Πλευρικά όρια και απόλυτο",
-   "level": "B",
-   "difficulty": 3,
-   "objectives": [
-    "1.4.1"
-   ],
-   "defs": {
-    "lp": "L(Abs(x-3)/(x-3),3,'+')",
-    "lm": "L(Abs(x-3)/(x-3),3,'-')"
-   },
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{|x-3|}{x-3}$, $x\\neq3$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Ποιο είναι το $\\lim_{x\\to3}f(x)$;",
-      "answerRef": "a"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "mcq",
-      "options": [
-       "$1$",
-       "$-1$",
-       "$0$",
-       "δεν υπάρχει"
-      ],
-      "correct": 3
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "Για $x>3$: $|x-3|=x-3$, άρα $f(x)=1$ και $\\lim_{x\\to3^+}f(x)=1$."
-     },
-     {
-      "markdown": "Για $x<3$: $|x-3|=-(x-3)$, άρα $f(x)=-1$ και $\\lim_{x\\to3^-}f(x)=-1$."
-     },
-     {
-      "markdown": "Τα πλευρικά όρια είναι διαφορετικά, άρα το όριο στο $3$ δεν υπάρχει."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": [
-      "lp==lm and lp==1",
-      "lp==lm and lp==-1",
-      "lp==lm and lp==0",
-      "lp!=lm"
-     ]
-    }
-   }
-  },
-  {
-   "slug": "mg-1-4-04",
-   "title": "Εύρεση παραμέτρων από όριο",
-   "level": "G",
-   "difficulty": 3,
-   "objectives": [
-    "1.4.2",
-    "1.5.4"
-   ],
-   "defs": {
-    "sol": "solve([1+a+b,2+a-3],[a,b],dict=True)[0]"
-   },
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x^2+ax+b}{x-1}$, $x\\neq1$, με $\\displaystyle\\lim_{x\\to1}f(x)=3$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να βρείτε την τιμή του $a$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε την τιμή του $b$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Για τις τιμές αυτές, να υπολογίσετε το $\\displaystyle\\lim_{x\\to-2}\\dfrac{x^2+ax+b}{x^2-4}$.",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 1,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": -2,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 0.75,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α, β) Ο παρονομαστής τείνει στο $0$ και το όριο είναι πραγματικός αριθμός, άρα και ο αριθμητής τείνει στο $0$: $1+a+b=0$, δηλαδή $b=-1-a$."
-     },
-     {
-      "markdown": "Τότε $x^2+ax-1-a=(x-1)(x+1+a)$, άρα $f(x)=x+1+a$ για $x\\neq1$ και $\\lim_{x\\to1}f(x)=2+a$. Από $2+a=3$ προκύπτει $a=1$ και $b=-2$."
-     },
-     {
-      "markdown": "γ) $\\dfrac{x^2+x-2}{x^2-4}=\\dfrac{(x-1)(x+2)}{(x-2)(x+2)}=\\dfrac{x-1}{x-2}$ για $x\\neq-2$. Το όριο είναι $\\dfrac{-3}{-4}=\\dfrac34$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "sol[a]"
+  "chapter": "1",
+  "section": "1.4",
+  "exercises": [
+    {
+      "slug": "mg-1-4-01",
+      "title": "Όριο και τιμή της συνάρτησης",
+      "level": "A",
+      "difficulty": 2,
+      "objectives": ["1.4.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Έστω συνάρτηση $f$ και $x_0\\in\\mathbb{R}$ με $\\lim_{x\\to x_0}f(x)=\\ell\\in\\mathbb{R}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Αναγκαστικά η $f$ ορίζεται στο $x_0$ και ισχύει $f(x_0)=\\ell$.",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "true_false",
+            "correct": false
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Το όριο στο $x_0$ περιγράφει τη συμπεριφορά της $f$ κοντά στο $x_0$ και όχι στο ίδιο το $x_0$."
+          },
+          {
+            "markdown": "Αντιπαράδειγμα: για $f(x)=\\dfrac{x^2-4}{x-2}$ έχουμε $f(x)=x+2$ για $x\\neq2$, άρα $\\lim_{x\\to2}f(x)=4$, αλλά η $f$ δεν ορίζεται στο $2$. Η πρόταση είναι **Λάθος**."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "support": ["L((x**2-4)/(x-2),2)==4"]
+        }
+      }
     },
-    "b": {
-     "py": "sol[b]"
+    {
+      "slug": "mg-1-4-02",
+      "title": "Όριο ρητής με παραγοντοποίηση",
+      "level": "B",
+      "difficulty": 2,
+      "objectives": ["1.4.2"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε το όριο $\\displaystyle\\lim_{x\\to 3}\\dfrac{x^3-27}{x^2-9}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Η τιμή του ορίου είναι:",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 4.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Για $x=3$ προκύπτει $\\dfrac00$. Παραγοντοποιούμε: $x^3-27=(x-3)(x^2+3x+9)$ και $x^2-9=(x-3)(x+3)$."
+          },
+          {
+            "markdown": "Για $x\\neq3$: $\\dfrac{x^3-27}{x^2-9}=\\dfrac{x^2+3x+9}{x+3}$."
+          },
+          {
+            "markdown": "Άρα $\\lim_{x\\to3}\\dfrac{x^2+3x+9}{x+3}=\\dfrac{27}{6}=\\dfrac92$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L((x**3-27)/(x**2-9),3)"
+        }
+      }
     },
-    "c": {
-     "py": "L((x**2+x-2)/(x**2-4),-2)"
+    {
+      "slug": "mg-1-4-03",
+      "title": "Πλευρικά όρια και απόλυτο",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["1.4.1"],
+      "defs": {
+        "lp": "L(Abs(x-3)/(x-3),3,'+')",
+        "lm": "L(Abs(x-3)/(x-3),3,'-')"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{|x-3|}{x-3}$, $x\\neq3$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Ποιο είναι το $\\lim_{x\\to3}f(x)$;",
+            "answerRef": "a"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "mcq",
+            "options": ["$1$", "$-1$", "$0$", "δεν υπάρχει"],
+            "correct": 3
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "Για $x>3$: $|x-3|=x-3$, άρα $f(x)=1$ και $\\lim_{x\\to3^+}f(x)=1$."
+          },
+          {
+            "markdown": "Για $x<3$: $|x-3|=-(x-3)$, άρα $f(x)=-1$ και $\\lim_{x\\to3^-}f(x)=-1$."
+          },
+          {
+            "markdown": "Τα πλευρικά όρια είναι διαφορετικά, άρα το όριο στο $3$ δεν υπάρχει."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": ["lp==lm and lp==1", "lp==lm and lp==-1", "lp==lm and lp==0", "lp!=lm"]
+        }
+      }
+    },
+    {
+      "slug": "mg-1-4-04",
+      "title": "Εύρεση παραμέτρων από όριο",
+      "level": "G",
+      "difficulty": 3,
+      "objectives": ["1.4.2", "1.5.4"],
+      "defs": {
+        "sol": "solve([1+a+b,2+a-3],[a,b],dict=True)[0]"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x^2+ax+b}{x-1}$, $x\\neq1$, με $\\displaystyle\\lim_{x\\to1}f(x)=3$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την τιμή του $a$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε την τιμή του $b$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Για τις τιμές αυτές, να υπολογίσετε το $\\displaystyle\\lim_{x\\to-2}\\dfrac{x^2+ax+b}{x^2-4}$.",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": -2,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 0.75,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α, β) Ο παρονομαστής τείνει στο $0$ και το όριο είναι πραγματικός αριθμός, άρα και ο αριθμητής τείνει στο $0$: $1+a+b=0$, δηλαδή $b=-1-a$."
+          },
+          {
+            "markdown": "Τότε $x^2+ax-1-a=(x-1)(x+1+a)$, άρα $f(x)=x+1+a$ για $x\\neq1$ και $\\lim_{x\\to1}f(x)=2+a$. Από $2+a=3$ προκύπτει $a=1$ και $b=-2$."
+          },
+          {
+            "markdown": "γ) $\\dfrac{x^2+x-2}{x^2-4}=\\dfrac{(x-1)(x+2)}{(x-2)(x+2)}=\\dfrac{x-1}{x-2}$ για $x\\neq-2$. Το όριο είναι $\\dfrac{-3}{-4}=\\dfrac34$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "sol[a]"
+        },
+        "b": {
+          "py": "sol[b]"
+        },
+        "c": {
+          "py": "L((x**2+x-2)/(x**2-4),-2)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-4-05",
+      "title": "Κριτήριο παρεμβολής με ανισότητα στο f",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["1.4.4", "1.4.3"],
+      "defs": {
+        "fm": "Lambda(x,3*x+(x-2)**2/2)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Η συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ικανοποιεί την ανισότητα $|f(x)-3x|\\le (x-2)^2$ για κάθε $x\\in\\mathbb{R}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την τιμή $f(2)$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\lim_{x\\to2}f(x)$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to2}\\dfrac{f(x)-6}{x-2}$.",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 6,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 6,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 3,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Για $x=2$ η ανισότητα δίνει $|f(2)-6|\\le0$, άρα $f(2)=6$."
+          },
+          {
+            "markdown": "β) $-(x-2)^2\\le f(x)-3x\\le(x-2)^2$ και $\\lim_{x\\to2}(x-2)^2=0$. Από το κριτήριο παρεμβολής $\\lim_{x\\to2}(f(x)-3x)=0$, άρα $\\lim_{x\\to2}f(x)=\\lim_{x\\to2}(f(x)-3x)+\\lim_{x\\to2}3x=6$."
+          },
+          {
+            "markdown": "γ) Για $x\\neq2$: $\\left|\\dfrac{f(x)-3x}{x-2}\\right|\\le|x-2|$, άρα $-|x-2|\\le\\dfrac{f(x)-3x}{x-2}\\le|x-2|$ και από το κριτήριο παρεμβολής $\\lim_{x\\to2}\\dfrac{f(x)-3x}{x-2}=0$."
+          },
+          {
+            "markdown": "Τότε $\\dfrac{f(x)-6}{x-2}=\\dfrac{f(x)-3x}{x-2}+\\dfrac{3x-6}{x-2}=\\dfrac{f(x)-3x}{x-2}+3\\to0+3=3$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "fm(2)",
+          "support": ["Abs(fm(x)-3*x)<=(x-2)**2"]
+        },
+        "b": {
+          "py": "L(fm(x),2)"
+        },
+        "c": {
+          "py": "L((fm(x)-6)/(x-2),2)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-4-06",
+      "title": "Όρια με άγνωστη συνάρτηση",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["1.4.3", "1.4.2"],
+      "defs": {
+        "fm": "Lambda(x,4*(x-1))"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Για τη συνάρτηση $f$, ορισμένη στο $\\mathbb{R}\\setminus\\{1\\}$, ισχύει $\\displaystyle\\lim_{x\\to1}\\dfrac{f(x)}{x-1}=4$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε το $\\lim_{x\\to1}f(x)$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to1}\\dfrac{f(x)}{x^2-1}$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to1}\\dfrac{f(x)+x-1}{x^2-1}$.",
+            "answerRef": "c"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 0,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 2,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 2.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Για $x\\neq1$: $f(x)=\\dfrac{f(x)}{x-1}\\cdot(x-1)$. Άρα $\\lim_{x\\to1}f(x)=4\\cdot0=0$."
+          },
+          {
+            "markdown": "β) $\\dfrac{f(x)}{x^2-1}=\\dfrac{f(x)}{x-1}\\cdot\\dfrac{1}{x+1}\\to4\\cdot\\dfrac12=2$."
+          },
+          {
+            "markdown": "γ) $\\dfrac{f(x)+x-1}{x^2-1}=\\dfrac{\\frac{f(x)}{x-1}+1}{x+1}\\to\\dfrac{4+1}{2}=\\dfrac52$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "L(fm(x),1)",
+          "support": ["L(fm(x)/(x-1),1)==4"]
+        },
+        "b": {
+          "py": "L(fm(x)/(x**2-1),1)"
+        },
+        "c": {
+          "py": "L((fm(x)+x-1)/(x**2-1),1)"
+        }
+      }
+    },
+    {
+      "slug": "mg-1-4-07",
+      "title": "Κλαδική συνάρτηση με όριο που δίνεται από άλλο όριο",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["1.4.1", "1.4.2", "1.5.4"],
+      "defs": {
+        "lam": "L((x**3-8)/(x**2-4),2)",
+        "sol": "solve([1+a+b,2+a-3],[a,b],dict=True)[0]"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\begin{cases}\\dfrac{x^2+ax+b}{x-1}, & x<1\\\\[2mm] c\\cdot\\dfrac{\\sqrt{x+3}-2}{x-1}, & x>1\\end{cases}$ όπου $a,b,c\\in\\mathbb{R}$. Ισχύει ότι $\\displaystyle\\lim_{x\\to1}f(x)=\\lim_{x\\to2}\\dfrac{x^3-8}{x^2-4}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να υπολογίσετε το $\\lambda=\\displaystyle\\lim_{x\\to2}\\dfrac{x^3-8}{x^2-4}$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $a$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $b$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να βρείτε το $c$.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 3,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": -2,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 12,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $\\dfrac{x^3-8}{x^2-4}=\\dfrac{(x-2)(x^2+2x+4)}{(x-2)(x+2)}=\\dfrac{x^2+2x+4}{x+2}$ για $x\\neq2$, άρα $\\lambda=\\dfrac{12}{4}=3$."
+          },
+          {
+            "markdown": "Το όριο της $f$ στο $1$ υπάρχει και ισούται με $3$ αν και μόνο αν $\\lim_{x\\to1^-}f(x)=\\lim_{x\\to1^+}f(x)=3$."
+          },
+          {
+            "markdown": "β, γ) Στον κλάδο $x<1$ ο παρονομαστής τείνει στο $0$ και το όριο είναι πεπερασμένο, άρα $1+a+b=0$, $b=-1-a$. Τότε $x^2+ax-1-a=(x-1)(x+1+a)$ και $\\lim_{x\\to1^-}f(x)=2+a$. Από $2+a=3$: $a=1$, $b=-2$."
+          },
+          {
+            "markdown": "δ) Για $x>1$: $\\dfrac{\\sqrt{x+3}-2}{x-1}=\\dfrac{(x+3)-4}{(x-1)(\\sqrt{x+3}+2)}=\\dfrac{1}{\\sqrt{x+3}+2}$. Άρα $\\lim_{x\\to1^+}f(x)=\\dfrac c4$."
+          },
+          {
+            "markdown": "Από $\\dfrac c4=3$ προκύπτει $c=12$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "lam"
+        },
+        "b": {
+          "py": "sol[a]"
+        },
+        "c": {
+          "py": "sol[b]"
+        },
+        "d": {
+          "py": "solve(c/4-lam,c)[0]",
+          "support": ["L(12*(sqrt(x+3)-2)/(x-1),1,'+')==lam", "L((x**2+x-2)/(x-1),1,'-')==lam"]
+        }
+      }
     }
-   }
-  },
-  {
-   "slug": "mg-1-4-05",
-   "title": "Κριτήριο παρεμβολής με ανισότητα στο f",
-   "level": "G",
-   "difficulty": 4,
-   "objectives": [
-    "1.4.4",
-    "1.4.3"
-   ],
-   "defs": {
-    "fm": "Lambda(x,3*x+(x-2)**2/2)"
-   },
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Η συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ικανοποιεί την ανισότητα $|f(x)-3x|\\le (x-2)^2$ για κάθε $x\\in\\mathbb{R}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να βρείτε την τιμή $f(2)$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε το $\\lim_{x\\to2}f(x)$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to2}\\dfrac{f(x)-6}{x-2}$.",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 6,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 6,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 3,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) Για $x=2$ η ανισότητα δίνει $|f(2)-6|\\le0$, άρα $f(2)=6$."
-     },
-     {
-      "markdown": "β) $-(x-2)^2\\le f(x)-3x\\le(x-2)^2$ και $\\lim_{x\\to2}(x-2)^2=0$. Από το κριτήριο παρεμβολής $\\lim_{x\\to2}(f(x)-3x)=0$, άρα $\\lim_{x\\to2}f(x)=\\lim_{x\\to2}(f(x)-3x)+\\lim_{x\\to2}3x=6$."
-     },
-     {
-      "markdown": "γ) Για $x\\neq2$: $\\left|\\dfrac{f(x)-3x}{x-2}\\right|\\le|x-2|$, άρα $-|x-2|\\le\\dfrac{f(x)-3x}{x-2}\\le|x-2|$ και από το κριτήριο παρεμβολής $\\lim_{x\\to2}\\dfrac{f(x)-3x}{x-2}=0$."
-     },
-     {
-      "markdown": "Τότε $\\dfrac{f(x)-6}{x-2}=\\dfrac{f(x)-3x}{x-2}+\\dfrac{3x-6}{x-2}=\\dfrac{f(x)-3x}{x-2}+3\\to0+3=3$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "fm(2)",
-     "support": [
-      "Abs(fm(x)-3*x)<=(x-2)**2"
-     ]
-    },
-    "b": {
-     "py": "L(fm(x),2)"
-    },
-    "c": {
-     "py": "L((fm(x)-6)/(x-2),2)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-4-06",
-   "title": "Όρια με άγνωστη συνάρτηση",
-   "level": "G",
-   "difficulty": 4,
-   "objectives": [
-    "1.4.3",
-    "1.4.2"
-   ],
-   "defs": {
-    "fm": "Lambda(x,4*(x-1))"
-   },
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Για τη συνάρτηση $f$, ορισμένη στο $\\mathbb{R}\\setminus\\{1\\}$, ισχύει $\\displaystyle\\lim_{x\\to1}\\dfrac{f(x)}{x-1}=4$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να βρείτε το $\\lim_{x\\to1}f(x)$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to1}\\dfrac{f(x)}{x^2-1}$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to1}\\dfrac{f(x)+x-1}{x^2-1}$.",
-      "answerRef": "c"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 0,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 2,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": 2.5,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) Για $x\\neq1$: $f(x)=\\dfrac{f(x)}{x-1}\\cdot(x-1)$. Άρα $\\lim_{x\\to1}f(x)=4\\cdot0=0$."
-     },
-     {
-      "markdown": "β) $\\dfrac{f(x)}{x^2-1}=\\dfrac{f(x)}{x-1}\\cdot\\dfrac{1}{x+1}\\to4\\cdot\\dfrac12=2$."
-     },
-     {
-      "markdown": "γ) $\\dfrac{f(x)+x-1}{x^2-1}=\\dfrac{\\frac{f(x)}{x-1}+1}{x+1}\\to\\dfrac{4+1}{2}=\\dfrac52$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "L(fm(x),1)",
-     "support": [
-      "L(fm(x)/(x-1),1)==4"
-     ]
-    },
-    "b": {
-     "py": "L(fm(x)/(x**2-1),1)"
-    },
-    "c": {
-     "py": "L((fm(x)+x-1)/(x**2-1),1)"
-    }
-   }
-  },
-  {
-   "slug": "mg-1-4-07",
-   "title": "Κλαδική συνάρτηση με όριο που δίνεται από άλλο όριο",
-   "level": "D",
-   "difficulty": 5,
-   "objectives": [
-    "1.4.1",
-    "1.4.2",
-    "1.5.4"
-   ],
-   "defs": {
-    "lam": "L((x**3-8)/(x**2-4),2)",
-    "sol": "solve([1+a+b,2+a-3],[a,b],dict=True)[0]"
-   },
-   "body": {
-    "blocks": [
-     {
-      "type": "text",
-      "markdown": "Δίνεται η συνάρτηση $f(x)=\\begin{cases}\\dfrac{x^2+ax+b}{x-1}, & x<1\\\\[2mm] c\\cdot\\dfrac{\\sqrt{x+3}-2}{x-1}, & x>1\\end{cases}$ όπου $a,b,c\\in\\mathbb{R}$. Ισχύει ότι $\\displaystyle\\lim_{x\\to1}f(x)=\\lim_{x\\to2}\\dfrac{x^3-8}{x^2-4}$."
-     },
-     {
-      "type": "part",
-      "label": "α",
-      "prompt": "Να υπολογίσετε το $\\lambda=\\displaystyle\\lim_{x\\to2}\\dfrac{x^3-8}{x^2-4}$.",
-      "answerRef": "a"
-     },
-     {
-      "type": "part",
-      "label": "β",
-      "prompt": "Να βρείτε το $a$.",
-      "answerRef": "b"
-     },
-     {
-      "type": "part",
-      "label": "γ",
-      "prompt": "Να βρείτε το $b$.",
-      "answerRef": "c"
-     },
-     {
-      "type": "part",
-      "label": "δ",
-      "prompt": "Να βρείτε το $c$.",
-      "answerRef": "d"
-     }
-    ],
-    "answers": {
-     "a": {
-      "kind": "numeric",
-      "value": 3,
-      "tolerance": 0.001
-     },
-     "b": {
-      "kind": "numeric",
-      "value": 1,
-      "tolerance": 0.001
-     },
-     "c": {
-      "kind": "numeric",
-      "value": -2,
-      "tolerance": 0.001
-     },
-     "d": {
-      "kind": "numeric",
-      "value": 12,
-      "tolerance": 0.001
-     }
-    }
-   },
-   "solution": {
-    "steps": [
-     {
-      "markdown": "α) $\\dfrac{x^3-8}{x^2-4}=\\dfrac{(x-2)(x^2+2x+4)}{(x-2)(x+2)}=\\dfrac{x^2+2x+4}{x+2}$ για $x\\neq2$, άρα $\\lambda=\\dfrac{12}{4}=3$."
-     },
-     {
-      "markdown": "Το όριο της $f$ στο $1$ υπάρχει και ισούται με $3$ αν και μόνο αν $\\lim_{x\\to1^-}f(x)=\\lim_{x\\to1^+}f(x)=3$."
-     },
-     {
-      "markdown": "β, γ) Στον κλάδο $x<1$ ο παρονομαστής τείνει στο $0$ και το όριο είναι πεπερασμένο, άρα $1+a+b=0$, $b=-1-a$. Τότε $x^2+ax-1-a=(x-1)(x+1+a)$ και $\\lim_{x\\to1^-}f(x)=2+a$. Από $2+a=3$: $a=1$, $b=-2$."
-     },
-     {
-      "markdown": "δ) Για $x>1$: $\\dfrac{\\sqrt{x+3}-2}{x-1}=\\dfrac{(x+3)-4}{(x-1)(\\sqrt{x+3}+2)}=\\dfrac{1}{\\sqrt{x+3}+2}$. Άρα $\\lim_{x\\to1^+}f(x)=\\dfrac c4$."
-     },
-     {
-      "markdown": "Από $\\dfrac c4=3$ προκύπτει $c=12$."
-     }
-    ]
-   },
-   "checks": {
-    "a": {
-     "py": "lam"
-    },
-    "b": {
-     "py": "sol[a]"
-    },
-    "c": {
-     "py": "sol[b]"
-    },
-    "d": {
-     "py": "solve(c/4-lam,c)[0]",
-     "support": [
-      "L(12*(sqrt(x+3)-2)/(x-1),1,'+')==lam",
-      "L((x**2+x-2)/(x-1),1,'-')==lam"
-     ]
-    }
-   }
-  }
- ]
+  ]
 }

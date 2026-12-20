@@ -14,16 +14,31 @@ let ctl: ProgressController;
 beforeAll(async () => {
   db = await createDb({ pgliteDir: 'memory://' });
   await db.insert(s.schoolType).values({ id: 'GEL', name: 'ΓΕΛ' });
-  const [c] = await db.insert(s.schoolClass).values({ schoolTypeId: 'GEL', code: 'C', name: 'Γ' }).returning();
-  const [sub] = await db.insert(s.subject).values({ classId: c.id, slug: 'math', name: 'Μαθηματικά' }).returning();
+  const [c] = await db
+    .insert(s.schoolClass)
+    .values({ schoolTypeId: 'GEL', code: 'C', name: 'Γ' })
+    .returning();
+  const [sub] = await db
+    .insert(s.subject)
+    .values({ classId: c.id, slug: 'math', name: 'Μαθηματικά' })
+    .returning();
   subjectId = sub.id;
   const [b] = await db.insert(s.book).values({ subjectId, title: 'b' }).returning();
   ids = [];
   for (const [i, n] of [3, 1].entries()) {
-    const [ch] = await db.insert(s.chapter).values({ bookId: b.id, title: `ch${i}`, position: i }).returning();
-    const [se] = await db.insert(s.section).values({ chapterId: ch.id, title: `sec${i}` }).returning();
+    const [ch] = await db
+      .insert(s.chapter)
+      .values({ bookId: b.id, title: `ch${i}`, position: i })
+      .returning();
+    const [se] = await db
+      .insert(s.section)
+      .values({ chapterId: ch.id, title: `sec${i}` })
+      .returning();
     const [t] = await db.insert(s.topic).values({ sectionId: se.id, title: 't' }).returning();
-    const o = await db.insert(s.learningObjective).values(Array.from({ length: n }, (_, k) => ({ topicId: t.id, description: `o${i}${k}` }))).returning();
+    const o = await db
+      .insert(s.learningObjective)
+      .values(Array.from({ length: n }, (_, k) => ({ topicId: t.id, description: `o${i}${k}` })))
+      .returning();
     ids.push(...o.map((x) => x.id));
   }
   // ch0: attempts 4+2+0 = 6 (>=5); ch1: 2 attempts -> null
@@ -48,7 +63,10 @@ describe('dashboard', () => {
     expect(r.weakest[0]).toMatchObject({ explanation: '1/2 σωστές', section: 'sec0' });
     expect(r.timeStudiedMs).toBe(3000);
     expect(r.streakDays).toBe(2);
-    expect(r.readiness).toEqual({ score: Math.round(((0.9 + 0.2 + 0.3 + 0.5) / 4) * 100), estimate: true });
+    expect(r.readiness).toEqual({
+      score: Math.round(((0.9 + 0.2 + 0.3 + 0.5) / 4) * 100),
+      estimate: true,
+    });
   });
 
   it('chapter with under 5 attempts has mastery null', async () => {

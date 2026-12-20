@@ -10,7 +10,15 @@ type Code = '409' | '403' | '404' | 'network';
 type Full = { steps: string[]; modelAnswer?: string; rubric?: string[] };
 
 // `counts` mirrors what is shown here so the player can send it with the next attempt (hintsUsed / stepsRevealed).
-export function StepReveal({ attemptId, anon, counts }: { attemptId: number | null; anon: boolean; counts: MutableRefObject<{ hints: number; steps: number }> }) {
+export function StepReveal({
+  attemptId,
+  anon,
+  counts,
+}: {
+  attemptId: number | null;
+  anon: boolean;
+  counts: MutableRefObject<{ hints: number; steps: number }>;
+}) {
   const [hint, setHint] = useState<{ text?: string; none?: boolean } | null>(null);
   const [steps, setSteps] = useState<string[]>([]);
   const [total, setTotal] = useState(0);
@@ -39,9 +47,20 @@ export function StepReveal({ attemptId, anon, counts }: { attemptId: number | nu
     setLoading(level);
     setError(null);
     try {
-      const r = await fetch('/api/practice/reveal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ attemptId, level }) });
+      const r = await fetch('/api/practice/reveal', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ attemptId, level }),
+      });
       if (r.ok) {
-        const b = (await r.json()) as { step?: number; total?: number; markdown?: string; steps?: { markdown: string }[]; modelAnswer?: string; rubric?: string[] };
+        const b = (await r.json()) as {
+          step?: number;
+          total?: number;
+          markdown?: string;
+          steps?: { markdown: string }[];
+          modelAnswer?: string;
+          rubric?: string[];
+        };
         if (level === 'hint') {
           // shortcut: hint 200 body is undefined in the API today; assume { markdown }.
           setHint({ text: b.markdown ?? '' });
@@ -52,16 +71,22 @@ export function StepReveal({ attemptId, anon, counts }: { attemptId: number | nu
           if (b.step === b.total) setAllSteps(true);
           setStatus(el.reveal.announceStep(b.step ?? 0, b.total ?? 0));
         } else {
-          setFull({ steps: (b.steps ?? []).map((x) => x.markdown), modelAnswer: b.modelAnswer, rubric: b.rubric });
+          setFull({
+            steps: (b.steps ?? []).map((x) => x.markdown),
+            modelAnswer: b.modelAnswer,
+            rubric: b.rubric,
+          });
           setStatus(el.reveal.announceFull);
         }
       } else if (r.status === 402) setLimited(true);
       else if (level === 'hint' && r.status === 404) setHint({ none: true });
-      else if (r.status === 409 && level === 'next_step' && total > 0 && steps.length >= total) setAllSteps(true);
+      else if (r.status === 409 && level === 'next_step' && total > 0 && steps.length >= total)
+        setAllSteps(true);
       else if (r.status === 403) {
         setForbidden(true);
         setError({ code: '403', level });
-      } else if (r.status === 404 || r.status === 409) setError({ code: r.status === 404 ? '404' : '409', level });
+      } else if (r.status === 404 || r.status === 409)
+        setError({ code: r.status === 404 ? '404' : '409', level });
       else throw new Error();
     } catch {
       setError({ code: 'network', level });
@@ -72,23 +97,50 @@ export function StepReveal({ attemptId, anon, counts }: { attemptId: number | nu
   }
 
   const btn = (level: Level, label: string, testid: string) => (
-    <button type="button" className="btn secondary" data-testid={testid} aria-disabled={dis[level] || (!!loading && loading !== level) || undefined} aria-busy={loading === level || undefined} aria-describedby={reason} onClick={() => void go(level)}>
+    <button
+      type="button"
+      className="btn secondary"
+      data-testid={testid}
+      aria-disabled={dis[level] || (!!loading && loading !== level) || undefined}
+      aria-busy={loading === level || undefined}
+      aria-describedby={reason}
+      onClick={() => void go(level)}
+    >
       {hint && level === 'hint' && !hint.none ? '✓ ' : ''}
       {label}
       {loading === level && <span aria-hidden="true"> …</span>}
     </button>
   );
   const shown = full ? full.steps : steps;
-  const errText = { '409': el.reveal.errConflict, '403': el.reveal.errForbidden, '404': el.reveal.errNotFound, network: el.reveal.errNetwork };
+  const errText = {
+    '409': el.reveal.errConflict,
+    '403': el.reveal.errForbidden,
+    '404': el.reveal.errNotFound,
+    network: el.reveal.errNetwork,
+  };
 
   return (
-    <section className="reveal-steps" data-testid="reveal-section" aria-labelledby="reveal-steps-title">
+    <section
+      className="reveal-steps"
+      data-testid="reveal-section"
+      aria-labelledby="reveal-steps-title"
+    >
       <h2 id="reveal-steps-title">{el.reveal.title}</h2>
       {error && (
-        <div role="alert" data-testid="reveal-error" data-code={error.code} className="player-error">
+        <div
+          role="alert"
+          data-testid="reveal-error"
+          data-code={error.code}
+          className="player-error"
+        >
           <p>{errText[error.code]}</p>
           {error.code === 'network' && (
-            <button type="button" className="btn secondary" data-testid="reveal-retry" onClick={() => void go(error.level)}>
+            <button
+              type="button"
+              className="btn secondary"
+              data-testid="reveal-retry"
+              onClick={() => void go(error.level)}
+            >
               {el.reveal.retry}
             </button>
           )}
@@ -96,7 +148,15 @@ export function StepReveal({ attemptId, anon, counts }: { attemptId: number | nu
       )}
       <div className="reveal-btns">
         {btn('hint', el.reveal.hint, 'reveal-hint-btn')}
-        {btn('next_step', allSteps ? el.reveal.allSteps : total ? el.reveal.nextCount(steps.length, total) : el.reveal.nextStep, 'reveal-next-btn')}
+        {btn(
+          'next_step',
+          allSteps
+            ? el.reveal.allSteps
+            : total
+              ? el.reveal.nextCount(steps.length, total)
+              : el.reveal.nextStep,
+          'reveal-next-btn',
+        )}
         {btn('full', el.reveal.full, 'reveal-full-btn')}
       </div>
       {noAttempt && (
@@ -110,34 +170,56 @@ export function StepReveal({ attemptId, anon, counts }: { attemptId: number | nu
           {!hint && !steps.length && !full && ` ${el.reveal.recorded}`}
         </p>
       )}
-      {hint?.none && <p className="hint" data-testid="reveal-nohint">{el.reveal.noHint}</p>}
+      {hint?.none && (
+        <p className="hint" data-testid="reveal-nohint">
+          {el.reveal.noHint}
+        </p>
+      )}
       {hint?.text && (
         <div className="reveal-block" data-testid="reveal-hint">
           <strong>{el.reveal.hintLabel}</strong>
-          <p><Rich src={hint.text} /></p>
+          <p>
+            <Rich src={hint.text} />
+          </p>
         </div>
       )}
       <ol className="reveal-list">
         {shown.map((m, i) => (
           <li key={i} className="reveal-block" data-testid={`reveal-step-${i + 1}`}>
             <strong>{el.reveal.stepLabel(i + 1, shown.length || total)}</strong>
-            <p><Rich src={m} /></p>
+            <p>
+              <Rich src={m} />
+            </p>
           </li>
         ))}
       </ol>
       {full && (full.modelAnswer || full.rubric) && (
         <div className="reveal" data-testid="reveal-full-solution">
-          {full.modelAnswer && <p><Rich src={full.modelAnswer} /></p>}
+          {full.modelAnswer && (
+            <p>
+              <Rich src={full.modelAnswer} />
+            </p>
+          )}
           {full.rubric?.length ? (
             <ul className="criteria">
               {full.rubric.map((r, i) => (
-                <li key={i}><Rich src={r} /></li>
+                <li key={i}>
+                  <Rich src={r} />
+                </li>
               ))}
             </ul>
           ) : null}
         </div>
       )}
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr" data-testid="reveal-status">{status}</div>
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr"
+        data-testid="reveal-status"
+      >
+        {status}
+      </div>
       {limited && <LimitReachedDialog kind="solutions" onClose={() => setLimited(false)} />}
     </section>
   );

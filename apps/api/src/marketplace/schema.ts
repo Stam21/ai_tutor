@@ -1,4 +1,13 @@
-import { boolean, date, integer, pgSchema, primaryKey, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  date,
+  integer,
+  pgSchema,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 
 export const marketplace = pgSchema('marketplace');
 
@@ -11,7 +20,10 @@ export const entitlement = marketplace.table('entitlement', {
 });
 
 // Stripe event ids already handled: a replay is ignored.
-export const stripeEvent = marketplace.table('stripe_event', { id: text('id').primaryKey(), receivedAt: timestamp('received_at').notNull().defaultNow() });
+export const stripeEvent = marketplace.table('stripe_event', {
+  id: text('id').primaryKey(),
+  receivedAt: timestamp('received_at').notNull().defaultNow(),
+});
 
 // Stripe subscription -> student, written at checkout so renewals and cancellations find the entitlement.
 export const stripeSubscription = marketplace.table('stripe_subscription', {

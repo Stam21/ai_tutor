@@ -15,7 +15,15 @@ import * as marketplace from './marketplace/schema';
 import * as identity from './identity/schema';
 import * as events from './events/schema';
 
-const schema = { ...identity, ...curriculum, ...content, ...practice, ...progress, ...marketplace, ...events };
+const schema = {
+  ...identity,
+  ...curriculum,
+  ...content,
+  ...practice,
+  ...progress,
+  ...marketplace,
+  ...events,
+};
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 

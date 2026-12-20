@@ -17,7 +17,11 @@ const structure = z.object({
   subjects: z.array(z.object({ slug: z.string(), name: z.string(), groups: z.array(z.string()) })),
 });
 // A topic is a title, or a title with learning objectives. `key` ("1.4.2") is the id used by the exercise bank and `requires`.
-const objectiveSchema = z.object({ key: z.string().min(1), text: z.string().min(1), requires: z.array(z.string()).optional() });
+const objectiveSchema = z.object({
+  key: z.string().min(1),
+  text: z.string().min(1),
+  requires: z.array(z.string()).optional(),
+});
 const topicSchema = z.object({ title: z.string(), objectives: z.array(objectiveSchema) });
 // `verified` is review state for the content lead; the schema has no column for it yet.
 const trees = z.record(
@@ -28,7 +32,13 @@ const trees = z.record(
     chapters: z.array(
       z.object({
         title: z.string(),
-        sections: z.array(z.object({ title: z.string(), note: z.string().optional(), topics: z.array(z.union([z.string(), topicSchema])) })),
+        sections: z.array(
+          z.object({
+            title: z.string(),
+            note: z.string().optional(),
+            topics: z.array(z.union([z.string(), topicSchema])),
+          }),
+        ),
       }),
     ),
   }),
@@ -104,10 +114,16 @@ export async function seedCurriculum(db: Db) {
           .returning();
         for (const [position, t] of sec.topics.entries()) {
           const title = typeof t === 'string' ? t : t.title;
-          const [tp] = await db.insert(s.topic).values({ sectionId: se.id, title, position }).returning();
+          const [tp] = await db
+            .insert(s.topic)
+            .values({ sectionId: se.id, title, position })
+            .returning();
           if (typeof t === 'string') continue;
           for (const o of t.objectives) {
-            const [lo] = await db.insert(s.learningObjective).values({ topicId: tp.id, description: o.text }).returning();
+            const [lo] = await db
+              .insert(s.learningObjective)
+              .values({ topicId: tp.id, description: o.text })
+              .returning();
             objectiveId.set(o.key, lo.id);
           }
         }
@@ -121,7 +137,10 @@ export async function seedCurriculum(db: Db) {
               for (const req of o.requires ?? []) {
                 const prerequisiteId = objectiveId.get(req);
                 if (!prerequisiteId) throw new Error(`unknown prerequisite ${req} of ${o.key}`);
-                await db.insert(s.objectivePrerequisite).values({ objectiveId: objectiveId.get(o.key)!, prerequisiteId }).onConflictDoNothing();
+                await db
+                  .insert(s.objectivePrerequisite)
+                  .values({ objectiveId: objectiveId.get(o.key)!, prerequisiteId })
+                  .onConflictDoNothing();
               }
   }
 }

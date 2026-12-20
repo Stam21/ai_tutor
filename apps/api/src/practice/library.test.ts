@@ -13,19 +13,43 @@ describe('bookmarks, notes, mistakes', () => {
   let versionId = 0;
   let n = 0;
   const attempt = (correct: boolean) =>
-    ctl.attempt({ idempotencyKey: `k${n++}`, exerciseVersionId: versionId, answer: { type: 'true_false', value: correct ? 'Σωστό' : 'Λάθος' }, timeSpentMs: 1 }, {});
+    ctl.attempt(
+      {
+        idempotencyKey: `k${n++}`,
+        exerciseVersionId: versionId,
+        answer: { type: 'true_false', value: correct ? 'Σωστό' : 'Λάθος' },
+        timeSpentMs: 1,
+      },
+      {},
+    );
   beforeAll(async () => {
     db = await createDb({ url: '', pgliteDir: 'memory://' });
-    ctl = new PracticeController(db, { api: { getSession: async () => (user ? { user: { id: user } } : null) } } as never);
-    const r = await createExercise(db, {
-      slug: 'lib', title: 'T', subject: 'math', difficulty: 3, tags: [], objectiveIds: [],
-      body: { blocks: [{ type: 'part', label: 'a', prompt: 'p', answerRef: 'a' }], answers: { a: { kind: 'true_false', correct: true } } },
-      solution: { steps: [{ markdown: 'S1' }] },
-    } as never, 'u1');
+    ctl = new PracticeController(db, {
+      api: { getSession: async () => (user ? { user: { id: user } } : null) },
+    } as never);
+    const r = await createExercise(
+      db,
+      {
+        slug: 'lib',
+        title: 'T',
+        subject: 'math',
+        difficulty: 3,
+        tags: [],
+        objectiveIds: [],
+        body: {
+          blocks: [{ type: 'part', label: 'a', prompt: 'p', answerRef: 'a' }],
+          answers: { a: { kind: 'true_false', correct: true } },
+        },
+        solution: { steps: [{ markdown: 'S1' }] },
+      } as never,
+      'u1',
+    );
     exId = (r as { value: { id: number } }).value.id;
     await transitionExercise(db, exId, { to: 'review' }, 'u1');
     await transitionExercise(db, exId, { to: 'published' }, 'u2');
-    versionId = (await db.select().from(exerciseVersion).where(eq(exerciseVersion.exerciseId, exId)))[0].id;
+    versionId = (
+      await db.select().from(exerciseVersion).where(eq(exerciseVersion.exerciseId, exId))
+    )[0].id;
   });
 
   it('bookmark add (idempotent), list, remove; 401 anonymous', async () => {
@@ -55,7 +79,9 @@ describe('bookmarks, notes, mistakes', () => {
   });
 
   it('note over the limit is 400', async () => {
-    await expect(ctl.putNote(String(exId), { body: 'x'.repeat(2001) }, {})).rejects.toMatchObject({ status: 400 });
+    await expect(ctl.putNote(String(exId), { body: 'x'.repeat(2001) }, {})).rejects.toMatchObject({
+      status: 400,
+    });
     expect(await ctl.getNote(String(exId), {})).toMatchObject({ body: 'secret' });
   });
 

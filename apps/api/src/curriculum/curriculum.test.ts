@@ -50,7 +50,10 @@ describe('subjectTree', () => {
 describe('subjectTree order', () => {
   it('returns chapters and sections in book order, not insertion or alphabetical order', async () => {
     const [c] = await db.select().from(s.schoolClass);
-    const [sub] = await db.insert(s.subject).values({ classId: c.id, slug: 'ord', name: 'Ord' }).returning();
+    const [sub] = await db
+      .insert(s.subject)
+      .values({ classId: c.id, slug: 'ord', name: 'Ord' })
+      .returning();
     const [b] = await db.insert(s.book).values({ subjectId: sub.id, title: 'b' }).returning();
     const chs = await db
       .insert(s.chapter)

@@ -20,7 +20,11 @@ export async function backfillSearchText(db: Db) {
     .from(exercise)
     .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
     .where(isNull(exercise.searchText));
-  for (const r of rows) await db.update(exercise).set({ searchText: searchTextOf(r.title, r.body) }).where(eq(exercise.id, r.id));
+  for (const r of rows)
+    await db
+      .update(exercise)
+      .set({ searchText: searchTextOf(r.title, r.body) })
+      .where(eq(exercise.id, r.id));
 }
 
 const status = z.enum(['draft', 'review', 'published', 'archived']);
@@ -47,13 +51,31 @@ const listQuery = z.object({
   difficulty: z.coerce.number().int().min(1).max(5).optional(),
 });
 
-export type Result<T> = { ok: true; value: T } | { ok: false; status: 400 | 403 | 404 | 409; error: unknown };
-const bad = (e: z.ZodError): Result<never> => ({ ok: false, status: 400, error: z.flattenError(e) });
+export type Result<T> =
+  { ok: true; value: T } | { ok: false; status: 400 | 403 | 404 | 409; error: unknown };
+const bad = (e: z.ZodError): Result<never> => ({
+  ok: false,
+  status: 400,
+  error: z.flattenError(e),
+});
 
-const insertVersion = (db: Db, exerciseId: number, version: number, v: z.infer<typeof createInput>, createdBy: string) =>
+const insertVersion = (
+  db: Db,
+  exerciseId: number,
+  version: number,
+  v: z.infer<typeof createInput>,
+  createdBy: string,
+) =>
   db
     .insert(exerciseVersion)
-    .values({ exerciseId, version, createdBy, body: v.body, solution: v.solution, answerSpec: v.body.answers })
+    .values({
+      exerciseId,
+      version,
+      createdBy,
+      body: v.body,
+      solution: v.solution,
+      answerSpec: v.body.answers,
+    })
     .returning();
 
 const setObjectives = async (db: Db, id: number, ids: number[]) => {
@@ -64,7 +86,11 @@ const setObjectives = async (db: Db, id: number, ids: number[]) => {
       .values([...new Set(ids)].map((objectiveId) => ({ exerciseId: id, objectiveId })));
 };
 
-export async function createExercise(db: Db, raw: unknown, userId: string): Promise<Result<unknown>> {
+export async function createExercise(
+  db: Db,
+  raw: unknown,
+  userId: string,
+): Promise<Result<unknown>> {
   const p = createInput.safeParse(raw);
   if (!p.success) return bad(p.error);
   const { objectiveIds, ...cols } = p.data;
@@ -76,7 +102,12 @@ export async function createExercise(db: Db, raw: unknown, userId: string): Prom
   return { ok: true, value: await getExercise(db, ex.id) };
 }
 
-export async function updateExercise(db: Db, id: number, raw: unknown, userId: string): Promise<Result<unknown>> {
+export async function updateExercise(
+  db: Db,
+  id: number,
+  raw: unknown,
+  userId: string,
+): Promise<Result<unknown>> {
   const p = updateInput.safeParse(raw);
   if (!p.success) return bad(p.error);
   const ex = await db.query.exercise.findFirst({ where: eq(exercise.id, id) });
@@ -98,7 +129,12 @@ export async function updateExercise(db: Db, id: number, raw: unknown, userId: s
     } else {
       await db
         .update(exerciseVersion)
-        .set({ body: next.body, solution: next.solution, answerSpec: next.body.answers, createdBy: userId })
+        .set({
+          body: next.body,
+          solution: next.solution,
+          answerSpec: next.body.answers,
+          createdBy: userId,
+        })
         .where(eq(exerciseVersion.id, latest.id));
     }
   }
@@ -109,7 +145,12 @@ export async function updateExercise(db: Db, id: number, raw: unknown, userId: s
   }
   await db
     .update(exercise)
-    .set({ ...cols, ...(searchText ? { searchText } : {}), ...(body || sol ? { status: 'draft' } : {}), updatedAt: new Date() }) // content edits restart review
+    .set({
+      ...cols,
+      ...(searchText ? { searchText } : {}),
+      ...(body || sol ? { status: 'draft' } : {}),
+      updatedAt: new Date(),
+    }) // content edits restart review
     .where(eq(exercise.id, id));
   if (objectiveIds) await setObjectives(db, id, objectiveIds);
   return { ok: true, value: await getExercise(db, id) };
@@ -140,7 +181,14 @@ export async function listExercises(db: Db, raw: unknown): Promise<Result<unknow
     p.data.difficulty ? eq(exercise.difficulty, p.data.difficulty) : undefined,
     p.data.tag ? arrayContains(exercise.tags, [p.data.tag]) : undefined,
   ];
-  return { ok: true, value: await db.select().from(exercise).where(and(...f)).orderBy(exercise.id) };
+  return {
+    ok: true,
+    value: await db
+      .select()
+      .from(exercise)
+      .where(and(...f))
+      .orderBy(exercise.id),
+  };
 }
 
 // shortcut: exercise.status tracks the latest version's workflow state; students read currentVersionId, so a
@@ -153,7 +201,12 @@ const transitions: Record<string, string[]> = {
 };
 const transitionInput = z.object({ to: status });
 
-export async function transitionExercise(db: Db, id: number, raw: unknown, userId: string): Promise<Result<unknown>> {
+export async function transitionExercise(
+  db: Db,
+  id: number,
+  raw: unknown,
+  userId: string,
+): Promise<Result<unknown>> {
   const p = transitionInput.safeParse(raw);
   if (!p.success) return bad(p.error);
   const ex = await db.query.exercise.findFirst({ where: eq(exercise.id, id) });
@@ -167,7 +220,8 @@ export async function transitionExercise(db: Db, id: number, raw: unknown, userI
       .where(eq(exerciseVersion.exerciseId, id))
       .orderBy(desc(exerciseVersion.version))
       .limit(1);
-    if (latest.createdBy === userId) return { ok: false, status: 403, error: 'creator cannot approve own version' };
+    if (latest.createdBy === userId)
+      return { ok: false, status: 403, error: 'creator cannot approve own version' };
     await db
       .update(exerciseVersion)
       .set({ publishedAt: new Date() })
@@ -177,7 +231,10 @@ export async function transitionExercise(db: Db, id: number, raw: unknown, userI
       .set({ currentVersionId: latest.id, searchText: searchTextOf(ex.title, latest.body) })
       .where(eq(exercise.id, id));
   }
-  await db.update(exercise).set({ status: p.data.to, updatedAt: new Date() }).where(eq(exercise.id, id));
+  await db
+    .update(exercise)
+    .set({ status: p.data.to, updatedAt: new Date() })
+    .where(eq(exercise.id, id));
   return { ok: true, value: await getExercise(db, id) };
 }
 
@@ -188,18 +245,37 @@ const versionOf = (db: Db, exerciseId: number, versionId: number) =>
     where: and(eq(exerciseVersion.id, versionId), eq(exerciseVersion.exerciseId, exerciseId)),
   });
 
-export async function addComment(db: Db, exerciseId: number, versionId: number, raw: unknown, userId: string): Promise<Result<unknown>> {
+export async function addComment(
+  db: Db,
+  exerciseId: number,
+  versionId: number,
+  raw: unknown,
+  userId: string,
+): Promise<Result<unknown>> {
   const p = commentInput.safeParse(raw);
   if (!p.success) return bad(p.error);
-  if (!(await versionOf(db, exerciseId, versionId))) return { ok: false, status: 404, error: 'not found' };
-  const [c] = await db.insert(versionComment).values({ versionId, authorId: userId, text: p.data.text }).returning();
+  if (!(await versionOf(db, exerciseId, versionId)))
+    return { ok: false, status: 404, error: 'not found' };
+  const [c] = await db
+    .insert(versionComment)
+    .values({ versionId, authorId: userId, text: p.data.text })
+    .returning();
   return { ok: true, value: c };
 }
 
-export async function listComments(db: Db, exerciseId: number, versionId: number): Promise<Result<unknown>> {
-  if (!(await versionOf(db, exerciseId, versionId))) return { ok: false, status: 404, error: 'not found' };
+export async function listComments(
+  db: Db,
+  exerciseId: number,
+  versionId: number,
+): Promise<Result<unknown>> {
+  if (!(await versionOf(db, exerciseId, versionId)))
+    return { ok: false, status: 404, error: 'not found' };
   return {
     ok: true,
-    value: await db.select().from(versionComment).where(eq(versionComment.versionId, versionId)).orderBy(versionComment.createdAt, versionComment.id),
+    value: await db
+      .select()
+      .from(versionComment)
+      .where(eq(versionComment.versionId, versionId))
+      .orderBy(versionComment.createdAt, versionComment.id),
   };
 }

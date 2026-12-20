@@ -10,7 +10,10 @@ import { ChevronIcon } from '../../icons';
 
 const PAGE = 10;
 type Tree = { books: { chapters: { id: number; title: string }[] }[] };
-type Q = Record<'chapter' | 'difficulty' | 'source' | 'set' | 'unsolved' | 'inSyllabus' | 'page', string | undefined>;
+type Q = Record<
+  'chapter' | 'difficulty' | 'source' | 'set' | 'unsolved' | 'inSyllabus' | 'page',
+  string | undefined
+>;
 
 async function find(slug: string) {
   const s = (await subjects()).find((x) => x.slug === slug);
@@ -18,17 +21,28 @@ async function find(slug: string) {
   return s;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ subject: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ subject: string }>;
+}): Promise<Metadata> {
   const s = await find((await params).subject);
   return { title: `${s.name} | ${el.lysari.title}` };
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ subject: string }>; searchParams: Promise<Q> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ subject: string }>;
+  searchParams: Promise<Q>;
+}) {
   const { subject: slug } = await params;
   const q = await searchParams;
   const s = await find(slug);
   const chapter = /^[1-9]\d{0,8}$/.test(q.chapter ?? '') ? q.chapter : undefined;
-  const set = SETS.includes(q.set ?? '') && (q.set !== 'chapter_review' || chapter) ? q.set : undefined;
+  const set =
+    SETS.includes(q.set ?? '') && (q.set !== 'chapter_review' || chapter) ? q.set : undefined;
   const f: F = {
     chapter,
     difficulty: /^[1-5]$/.test(q.difficulty ?? '') ? q.difficulty : undefined,
@@ -42,10 +56,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const authed = await signedIn(cookie); // anonymous: unsolved is ignored and its control disabled
   let sessionLost = false;
 
-  const qs = new URLSearchParams({ subject: slug, limit: String(PAGE), offset: String((page - 1) * PAGE) });
+  const qs = new URLSearchParams({
+    subject: slug,
+    limit: String(PAGE),
+    offset: String((page - 1) * PAGE),
+  });
   for (const k of ['chapter', 'difficulty', 'source', 'set'] as const) if (f[k]) qs.set(k, f[k]);
   if (f.inSyllabus) qs.set('inSyllabus', 'true');
-  const list = (extra = '') => api<{ items: Card[]; total: number }>(`/exercises?${qs}${extra}`, cookie);
+  const list = (extra = '') =>
+    api<{ items: Card[]; total: number }>(`/exercises?${qs}${extra}`, cookie);
   const [tree, res] = await Promise.all([
     api<Tree>(`/subjects/${s.id}/tree`),
     f.unsolved && authed
@@ -67,7 +86,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <Breadcrumb items={[{ label: el.lysari.title, href: '/lysari' }, { label: s.name }]} />
       <h1>{s.name}</h1>
       <p className="hint">{el.lysari.count(res.total)}</p>
-      <Link href={`${base}/tree`} className="btn secondary">{el.tree.link}</Link>
+      <Link href={`${base}/tree`} className="btn secondary">
+        {el.tree.link}
+      </Link>
       <div className="browse">
         <aside aria-label={el.lysari.filters}>
           <SetChooser base={base} f={eff} />
@@ -84,9 +105,19 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                       <ChevronIcon />
                     </summary>
                     {sel ? (
-                      <Link href={hrefOf(base, eff, { chapter: undefined, set: set === 'chapter_review' ? undefined : set })} aria-current="true">{el.lysari.allChapters}</Link>
+                      <Link
+                        href={hrefOf(base, eff, {
+                          chapter: undefined,
+                          set: set === 'chapter_review' ? undefined : set,
+                        })}
+                        aria-current="true"
+                      >
+                        {el.lysari.allChapters}
+                      </Link>
                     ) : (
-                      <Link href={hrefOf(base, eff, { chapter: String(c.id) })}>{el.lysari.openChapter(c.title)}</Link>
+                      <Link href={hrefOf(base, eff, { chapter: String(c.id) })}>
+                        {el.lysari.openChapter(c.title)}
+                      </Link>
                     )}
                   </details>
                 </li>
@@ -95,9 +126,17 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </ul>
         </aside>
         <section aria-labelledby="results-h">
-          <h2 id="results-h" className="sr">{el.lysari.title}</h2>
-          <p className="sr" role="status">{el.lysari.count(res.total)}</p>
-          {sessionLost && <p className="notice" role="alert">{el.lysari.unsolvedSession}</p>}
+          <h2 id="results-h" className="sr">
+            {el.lysari.title}
+          </h2>
+          <p className="sr" role="status">
+            {el.lysari.count(res.total)}
+          </p>
+          {sessionLost && (
+            <p className="notice" role="alert">
+              {el.lysari.unsolvedSession}
+            </p>
+          )}
           {res.items.length === 0 ? (
             <div className="card">
               <p>{el.lysari.empty}</p>

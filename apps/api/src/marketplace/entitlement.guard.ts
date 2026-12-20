@@ -1,4 +1,12 @@
-import { CanActivate, Logger, ExecutionContext, HttpException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  Logger,
+  ExecutionContext,
+  HttpException,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
@@ -25,13 +33,22 @@ export class EntitlementGuard implements CanActivate {
   ) {}
 
   async canActivate(ctx: ExecutionContext) {
-    const req = ctx.switchToHttp().getRequest<{ url: string; headers: Record<string, string>; body?: { level?: unknown; attemptId?: unknown } }>();
+    const req = ctx.switchToHttp().getRequest<{
+      url: string;
+      headers: Record<string, string>;
+      body?: { level?: unknown; attemptId?: unknown };
+    }>();
     const isReveal = req.url.split('?')[0].endsWith('/reveal');
     if (isReveal && req.body?.level !== 'full') return true;
     const session = await sessionOf(this.auth, req.headers);
     if (!session) throw new UnauthorizedException();
     const attemptId = req.body?.attemptId;
-    if (isReveal && typeof attemptId === 'number' && (await hasFullReveal(this.db, session.user.id, attemptId))) return true;
+    if (
+      isReveal &&
+      typeof attemptId === 'number' &&
+      (await hasFullReveal(this.db, session.user.id, attemptId))
+    )
+      return true;
     const kind = isReveal ? 'fullSolutions' : 'checks';
     const userId = session.user.id;
     const now = clock.now();
@@ -40,11 +57,25 @@ export class EntitlementGuard implements CanActivate {
     if (used) {
       // failed requests (4xx/5xx) must not burn quota; refund only what this request counted
       const db = this.db;
-      if (used === 'counted') ctx.switchToHttp().getResponse<{ statusCode: number; once: (e: 'finish', f: () => void) => void }>().once('finish', function (this: { statusCode: number }) {
-        if (this.statusCode >= 400) refund(db, userId, kind, day).catch((e) => new Logger('EntitlementGuard').error(`refund failed: ${e}`));
-      });
+      if (used === 'counted')
+        ctx
+          .switchToHttp()
+          .getResponse<{ statusCode: number; once: (e: 'finish', f: () => void) => void }>()
+          .once('finish', function (this: { statusCode: number }) {
+            if (this.statusCode >= 400)
+              refund(db, userId, kind, day).catch((e) =>
+                new Logger('EntitlementGuard').error(`refund failed: ${e}`),
+              );
+          });
       return true;
     }
-    throw new HttpException({ statusCode: 402, error: 'Payment Required', code: isReveal ? 'FREE_LIMIT_FULL_SOLUTIONS' : 'FREE_LIMIT_CHECKS' }, 402);
+    throw new HttpException(
+      {
+        statusCode: 402,
+        error: 'Payment Required',
+        code: isReveal ? 'FREE_LIMIT_FULL_SOLUTIONS' : 'FREE_LIMIT_CHECKS',
+      },
+      402,
+    );
   }
 }

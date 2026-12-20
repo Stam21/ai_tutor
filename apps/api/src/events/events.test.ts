@@ -5,7 +5,11 @@ import { ack, emit, readBatch, type DomainEvent } from './events';
 import { outbox } from './schema';
 
 const e = (type = 'hint_used') =>
-  ({ type, version: 1, payload: { user_id: 'u', objective_ids: [1], duration_ms: 5, correct: null, client: 'web' } }) as DomainEvent;
+  ({
+    type,
+    version: 1,
+    payload: { user_id: 'u', objective_ids: [1], duration_ms: 5, correct: null, client: 'web' },
+  }) as DomainEvent;
 
 describe('events outbox', () => {
   let db: Db;
@@ -15,12 +19,19 @@ describe('events outbox', () => {
   });
 
   it('rolled-back tx leaves no row', async () => {
-    await expect(db.transaction(async (tx) => { await emit(tx, e()); throw new Error('x'); })).rejects.toThrow('x');
+    await expect(
+      db.transaction(async (tx) => {
+        await emit(tx, e());
+        throw new Error('x');
+      }),
+    ).rejects.toThrow('x');
     expect(await rows()).toBe(0);
   });
 
   it('invalid event throws and inserts nothing', async () => {
-    await expect(emit(db, { ...e(), payload: { ...e().payload, duration_ms: -1 } })).rejects.toThrow();
+    await expect(
+      emit(db, { ...e(), payload: { ...e().payload, duration_ms: -1 } }),
+    ).rejects.toThrow();
     await expect(emit(db, { ...e(), version: 2 } as never)).rejects.toThrow();
     expect(await rows()).toBe(0);
   });

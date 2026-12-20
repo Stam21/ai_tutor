@@ -32,7 +32,8 @@ import {
 import { importDrafts, MAX_UPLOAD } from './import';
 
 async function readUpload(req: IncomingMessage) {
-  if (Number(req.headers['content-length']) > MAX_UPLOAD) throw new BadRequestException('file too large');
+  if (Number(req.headers['content-length']) > MAX_UPLOAD)
+    throw new BadRequestException('file too large');
   const chunks: Buffer[] = [];
   let n = 0;
   for await (const c of req) {
@@ -59,7 +60,10 @@ function unwrap<T>(r: Result<T>): T {
 export class ImportController {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  @Post() async import(@Query() q: unknown, @Req() req: IncomingMessage & { user: { id: string } }) {
+  @Post() async import(
+    @Query() q: unknown,
+    @Req() req: IncomingMessage & { user: { id: string } },
+  ) {
     return importDrafts(this.db, q, await readUpload(req), uid(req)).then(unwrap);
   }
 }
@@ -83,11 +87,19 @@ export class ExercisesController {
     return ex;
   }
 
-  @Patch(':id') update(@Param('id', ParseIntPipe) id: number, @Body() raw: unknown, @Req() req: never) {
+  @Patch(':id') update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() raw: unknown,
+    @Req() req: never,
+  ) {
     return updateExercise(this.db, id, raw, uid(req)).then(unwrap);
   }
 
-  @Post(':id/transition') transition(@Param('id', ParseIntPipe) id: number, @Body() raw: unknown, @Req() req: never) {
+  @Post(':id/transition') transition(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() raw: unknown,
+    @Req() req: never,
+  ) {
     return transitionExercise(this.db, id, raw, uid(req)).then(unwrap);
   }
 

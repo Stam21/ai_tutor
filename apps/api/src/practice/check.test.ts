@@ -28,8 +28,23 @@ describe('practice check', () => {
   let graderStatus = 200;
   beforeAll(async () => {
     db = await createDb({ url: '', pgliteDir: 'memory://' });
-    ctl = new PracticeController(db, { api: { getSession: async () => ({ user: { id: 'u1' } }) } } as never);
-    const r = await createExercise(db, { slug: 'c1', title: 'T', subject: 'math', difficulty: 3, tags: [], objectiveIds: [], body, solution: { steps: [{ markdown: 's' }] } }, 'u1');
+    ctl = new PracticeController(db, {
+      api: { getSession: async () => ({ user: { id: 'u1' } }) },
+    } as never);
+    const r = await createExercise(
+      db,
+      {
+        slug: 'c1',
+        title: 'T',
+        subject: 'math',
+        difficulty: 3,
+        tags: [],
+        objectiveIds: [],
+        body,
+        solution: { steps: [{ markdown: 's' }] },
+      },
+      'u1',
+    );
     eid = (r as { value: { id: number } }).value.id;
     await transitionExercise(db, eid, { to: 'review' }, 'u1');
     await transitionExercise(db, eid, { to: 'published' }, 'u2');
@@ -42,26 +57,55 @@ describe('practice check', () => {
     await new Promise<void>((ok) => grader.listen(0, '127.0.0.1', ok));
     process.env.MATH_GRADER_URL = `http://127.0.0.1:${(grader.address() as AddressInfo).port}`;
   });
-  afterAll(() => { grader.closeAllConnections(); grader.close(); });
+  afterAll(() => {
+    grader.closeAllConnections();
+    grader.close();
+  });
 
   it('returns per-sub-question correctness and never the expected answers', async () => {
-    const right = await ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' }, b: { type: 'choices', selected: [1] }, c: { type: 'fill_blank', blanks: [' secretword '] } } }, {});
+    const right = await ctl.check(
+      {
+        exerciseId: eid,
+        answers: {
+          a: { type: 'math', latex: 'x' },
+          b: { type: 'choices', selected: [1] },
+          c: { type: 'fill_blank', blanks: [' secretword '] },
+        },
+      },
+      {},
+    );
     expect(right).toEqual({ results: { a: true, b: true, c: true } });
-    const wrong = await ctl.check({ exerciseId: eid, answers: { b: { type: 'choices', selected: [0] }, c: { type: 'fill_blank', blanks: ['nope'] } } }, {});
+    const wrong = await ctl.check(
+      {
+        exerciseId: eid,
+        answers: {
+          b: { type: 'choices', selected: [0] },
+          c: { type: 'fill_blank', blanks: ['nope'] },
+        },
+      },
+      {},
+    );
     expect(wrong).toEqual({ results: { b: false, c: false } });
     const out = JSON.stringify([right, wrong]);
-    for (const s of ['ZZEXPECTEDZZ', 'SECRETWORD', 'correct', 'expected']) expect(out).not.toContain(s);
+    for (const s of ['ZZEXPECTEDZZ', 'SECRETWORD', 'correct', 'expected'])
+      expect(out).not.toContain(s);
   });
 
   it('rejects unknown sub-question and unknown exercise', async () => {
-    await expect(ctl.check({ exerciseId: eid, answers: { zz: { type: 'math', latex: 'x' } } }, {})).rejects.toMatchObject({ status: 400 });
-    await expect(ctl.check({ exerciseId: 9999, answers: { a: { type: 'math', latex: 'x' } } }, {})).rejects.toMatchObject({ status: 404 });
+    await expect(
+      ctl.check({ exerciseId: eid, answers: { zz: { type: 'math', latex: 'x' } } }, {}),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      ctl.check({ exerciseId: 9999, answers: { a: { type: 'math', latex: 'x' } } }, {}),
+    ).rejects.toMatchObject({ status: 404 });
   });
 
   it('hanging grader gives retryable 503 within 1 s', async () => {
     hang = true;
     const t = Date.now();
-    const err = await ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' } } }, {}).catch((e) => e);
+    const err = await ctl
+      .check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' } } }, {})
+      .catch((e) => e);
     expect(Date.now() - t).toBeLessThan(1000);
     expect(err.getStatus()).toBe(503);
     expect(err.getResponse()).toMatchObject({ retryable: true });
@@ -69,23 +113,36 @@ describe('practice check', () => {
 
   it('prototype keys are unknown sub-questions (400)', async () => {
     for (const k of ['toString', '__proto__', 'constructor', 'hasOwnProperty'])
-      await expect(ctl.check({ exerciseId: eid, answers: JSON.parse(`{"${k}":{"type":"math","latex":"x"}}`) }, {})).rejects.toMatchObject({ status: 400 });
+      await expect(
+        ctl.check(
+          { exerciseId: eid, answers: JSON.parse(`{"${k}":{"type":"math","latex":"x"}}`) },
+          {},
+        ),
+      ).rejects.toMatchObject({ status: 400 });
   });
 
   it('latex over 2000 chars is 400', async () => {
-    await expect(ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x'.repeat(2001) } } }, {})).rejects.toMatchObject({ status: 400 });
+    await expect(
+      ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x'.repeat(2001) } } }, {}),
+    ).rejects.toMatchObject({ status: 400 });
   });
 
   it('grader 4xx is 400, grader 5xx and connection error are retryable 503', async () => {
     hang = false;
     graderStatus = 422;
-    await expect(ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' } } }, {})).rejects.toMatchObject({ status: 400 });
+    await expect(
+      ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' } } }, {}),
+    ).rejects.toMatchObject({ status: 400 });
     graderStatus = 500;
-    await expect(ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' } } }, {})).rejects.toMatchObject({ status: 503 });
+    await expect(
+      ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' } } }, {}),
+    ).rejects.toMatchObject({ status: 503 });
     graderStatus = 200;
     const url = process.env.MATH_GRADER_URL;
     process.env.MATH_GRADER_URL = 'http://127.0.0.1:1';
-    const err = await ctl.check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' } } }, {}).catch((e) => e);
+    const err = await ctl
+      .check({ exerciseId: eid, answers: { a: { type: 'math', latex: 'x' } } }, {})
+      .catch((e) => e);
     process.env.MATH_GRADER_URL = url;
     expect(err.getStatus()).toBe(503);
     expect(err.getResponse()).toMatchObject({ retryable: true });

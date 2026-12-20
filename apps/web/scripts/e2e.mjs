@@ -8,7 +8,9 @@ const all = ['playwright.config.ts', 'playwright.retry.config.ts', 'playwright.s
 let ran = 0;
 for (const cfg of all) {
   if (args.length) {
-    const l = spawnSync('npx', ['playwright', 'test', '-c', cfg, '--list', ...args], { stdio: 'ignore' });
+    const l = spawnSync('npx', ['playwright', 'test', '-c', cfg, '--list', ...args], {
+      stdio: 'ignore',
+    });
     if (l.status !== 0) continue;
   }
   ran++;

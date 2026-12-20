@@ -1,4 +1,17 @@
-import { BadRequestException, Body, Controller, Get, Inject, NotFoundException, Param, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Put,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { IncomingMessage } from 'node:http';
@@ -49,7 +62,11 @@ export class MediaServeController {
     const buf = await readFile(path.join(localDir(), file)).catch(() => null);
     if (!buf) throw new NotFoundException();
     // sandbox + nosniff so an uploaded SVG cannot run script on our origin
-    res.set({ 'Content-Type': MIME_BY_EXT[m[1]], 'Content-Security-Policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'", 'X-Content-Type-Options': 'nosniff' });
+    res.set({
+      'Content-Type': MIME_BY_EXT[m[1]],
+      'Content-Security-Policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+      'X-Content-Type-Options': 'nosniff',
+    });
     res.send(buf);
   }
 }

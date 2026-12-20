@@ -21,7 +21,10 @@ const LINKED = ['dev-numeric', 'dev-true-false'];
 // wrong attempt two days ago (a due review) on the dev math exercises. Never registered in production (see below).
 @Controller('dev')
 export class PracticeFixtureController {
-  constructor(@Inject(DB) private readonly db: Db, @Inject(AUTH) private readonly auth: Auth) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(AUTH) private readonly auth: Auth,
+  ) {}
 
   @Post('practice-fixture')
   async seed(@Res({ passthrough: true }) res: Response, @Body() raw?: unknown) {
@@ -29,29 +32,78 @@ export class PracticeFixtureController {
     if (!parsed.success) throw new BadRequestException(parsed.error.issues);
     const db = this.db;
     const ctx = await this.auth.$context;
-    const u = await ctx.internalAdapter.createUser({
-      name: 'E2E', email: `e2e-${randomUUID()}@example.com`, emailVerified: true, birthDate: new Date('2008-01-01'), schoolType: 'GEL', schoolClass: 'A', consentStatus: 'not_required',
-    } as never, undefined as never);
+    const u = await ctx.internalAdapter.createUser(
+      {
+        name: 'E2E',
+        email: `e2e-${randomUUID()}@example.com`,
+        emailVerified: true,
+        birthDate: new Date('2008-01-01'),
+        schoolType: 'GEL',
+        schoolClass: 'A',
+        consentStatus: 'not_required',
+      } as never,
+      undefined as never,
+    );
 
-    const [math] = await db.select({ id: subject.id }).from(subject).where(eq(subject.slug, 'math'));
-    const [tp] = await db.select({ id: topic.id }).from(topic).innerJoin(section, eq(topic.sectionId, section.id)).innerJoin(chapter, eq(section.chapterId, chapter.id)).innerJoin(book, eq(chapter.bookId, book.id)).where(eq(book.subjectId, math.id)).limit(1);
-    let [obj] = await db.select().from(learningObjective).where(eq(learningObjective.description, FIXTURE_OBJECTIVE));
-    if (!obj) [obj] = await db.insert(learningObjective).values({ topicId: tp.id, description: FIXTURE_OBJECTIVE }).returning();
+    const [math] = await db
+      .select({ id: subject.id })
+      .from(subject)
+      .where(eq(subject.slug, 'math'));
+    const [tp] = await db
+      .select({ id: topic.id })
+      .from(topic)
+      .innerJoin(section, eq(topic.sectionId, section.id))
+      .innerJoin(chapter, eq(section.chapterId, chapter.id))
+      .innerJoin(book, eq(chapter.bookId, book.id))
+      .where(eq(book.subjectId, math.id))
+      .limit(1);
+    let [obj] = await db
+      .select()
+      .from(learningObjective)
+      .where(eq(learningObjective.description, FIXTURE_OBJECTIVE));
+    if (!obj)
+      [obj] = await db
+        .insert(learningObjective)
+        .values({ topicId: tp.id, description: FIXTURE_OBJECTIVE })
+        .returning();
     const exs = await db.select().from(exercise).where(inArray(exercise.slug, LINKED));
-    await db.insert(exerciseObjective).values(exs.map((e) => ({ exerciseId: e.id, objectiveId: obj.id }))).onConflictDoNothing();
+    await db
+      .insert(exerciseObjective)
+      .values(exs.map((e) => ({ exerciseId: e.id, objectiveId: obj.id })))
+      .onConflictDoNothing();
 
     if (parsed.data.kind === 'weak') {
       await db.insert(mastery).values({ userId: u.id, objectiveId: obj.id, pKnown: 0.2 });
     } else {
-      const [v] = await db.select().from(exerciseVersion).where(eq(exerciseVersion.id, exs.find((e) => e.slug === 'dev-numeric')!.currentVersionId!));
-      await db.insert(attempt).values({ userId: u.id, exerciseVersionId: v.id, idempotencyKey: randomUUID(), answer: {}, correct: false, timeSpentMs: 1000, createdAt: new Date(Date.now() - 2 * 86_400_000) });
+      const [v] = await db
+        .select()
+        .from(exerciseVersion)
+        .where(
+          eq(exerciseVersion.id, exs.find((e) => e.slug === 'dev-numeric')!.currentVersionId!),
+        );
+      await db.insert(attempt).values({
+        userId: u.id,
+        exerciseVersionId: v.id,
+        idempotencyKey: randomUUID(),
+        answer: {},
+        correct: false,
+        timeSpentMs: 1000,
+        createdAt: new Date(Date.now() - 2 * 86_400_000),
+      });
     }
 
     const session = await ctx.internalAdapter.createSession(u.id);
     const { name, attributes } = ctx.authCookies.sessionToken;
-    res.append('set-cookie', await serializeSignedCookie(name, session.token, ctx.secret, { ...attributes, maxAge: ctx.sessionConfig.expiresIn }));
+    res.append(
+      'set-cookie',
+      await serializeSignedCookie(name, session.token, ctx.secret, {
+        ...attributes,
+        maxAge: ctx.sessionConfig.expiresIn,
+      }),
+    );
     return { ok: true, objective: FIXTURE_OBJECTIVE };
   }
 }
 
-export const practiceFixtureControllers = (env = process.env.NODE_ENV) => (env === 'production' ? [] : [PracticeFixtureController]);
+export const practiceFixtureControllers = (env = process.env.NODE_ENV) =>
+  env === 'production' ? [] : [PracticeFixtureController];

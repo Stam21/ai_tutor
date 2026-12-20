@@ -10,7 +10,13 @@ async function open(page: Page) {
   // The hook answers 404 for a subject whose first chapter has no objectives; use the first subject it accepts.
   let slug = '';
   for (const s of await (await page.request.get('/api/subjects')).json()) {
-    if ((await page.request.post('/api/dev/progress-seed', { data: { subject: s.id, chapterIndex: 0 } })).status() === 201) {
+    if (
+      (
+        await page.request.post('/api/dev/progress-seed', {
+          data: { subject: s.id, chapterIndex: 0 },
+        })
+      ).status() === 201
+    ) {
       slug = s.slug;
       break;
     }
@@ -40,19 +46,35 @@ test('readiness is labelled as an estimate', async ({ page }) => {
 });
 
 for (const scheme of ['light', 'dark'] as const) {
-  for (const [name, size] of [['360', { width: 360, height: 740 }], ['desktop', { width: 1280, height: 800 }]] as const) {
-    test(`no horizontal scroll, labelled cells, axe, screenshot ${scheme} ${name}`, async ({ page }) => {
+  for (const [name, size] of [
+    ['360', { width: 360, height: 740 }],
+    ['desktop', { width: 1280, height: 800 }],
+  ] as const) {
+    test(`no horizontal scroll, labelled cells, axe, screenshot ${scheme} ${name}`, async ({
+      page,
+    }) => {
       await page.setViewportSize(size);
       await page.emulateMedia({ colorScheme: scheme });
       await open(page);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
       await expect(page.locator('.heat-cell .sr').first()).toContainText('κατάκτηση');
-      await expect(page.locator('.heat-cell .sr').nth(1)).toContainText(el.progress.cellAriaNone(await page.locator('.heat-cell strong').nth(1).innerText()));
+      await expect(page.locator('.heat-cell .sr').nth(1)).toContainText(
+        el.progress.cellAriaNone(await page.locator('.heat-cell strong').nth(1).innerText()),
+      );
       await page.evaluate(AXE);
       const r = await page.evaluate(() => (window as any).axe.run());
       const bad = r.violations.filter((v: any) => ['serious', 'critical'].includes(v.impact));
-      expect(bad.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target).join(' | ')}`)).toEqual([]);
-      await page.screenshot({ path: `.e2e/screenshots/S04-T18-${name}-${scheme}.png`, fullPage: true });
+      expect(
+        bad.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target).join(' | ')}`),
+      ).toEqual([]);
+      await page.screenshot({
+        path: `.e2e/screenshots/S04-T18-${name}-${scheme}.png`,
+        fullPage: true,
+      });
     });
   }
 }

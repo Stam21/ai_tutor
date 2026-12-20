@@ -64,18 +64,26 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
         >
           <ul>
             <li>
-              <Link href="/oroi" onClick={() => dlg.current?.close()}>{el.legal.terms}</Link>
+              <Link href="/oroi" onClick={() => dlg.current?.close()}>
+                {el.legal.terms}
+              </Link>
             </li>
             <li>
-              <Link href="/aporrito" onClick={() => dlg.current?.close()}>{el.legal.privacy}</Link>
+              <Link href="/aporrito" onClick={() => dlg.current?.close()}>
+                {el.legal.privacy}
+              </Link>
             </li>
             {canCms && (
               <li>
-                <Link href="/cms" onClick={() => dlg.current?.close()}>{el.nav.cms}</Link>
+                <Link href="/cms" onClick={() => dlg.current?.close()}>
+                  {el.nav.cms}
+                </Link>
               </li>
             )}
             <li>
-              <button type="button" onClick={signOut}>{el.nav.signOut}</button>
+              <button type="button" onClick={signOut}>
+                {el.nav.signOut}
+              </button>
             </li>
           </ul>
           {failed && (

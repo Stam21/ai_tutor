@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
-const SIZES = { '360': { width: 360, height: 740 }, desktop: { width: 1280, height: 800 } } as const;
+const SIZES = {
+  '360': { width: 360, height: 740 },
+  desktop: { width: 1280, height: 800 },
+} as const;
 const B = '/lysari/math';
 
 async function open(page: Page, url: string) {
@@ -13,11 +16,15 @@ async function open(page: Page, url: string) {
 async function panel(page: Page) {
   if (page.viewportSize()!.width >= 768) return; // always shown on desktop
   const d = page.locator('.filters');
-  if (!(await d.evaluate((e) => (e as HTMLDetailsElement).open))) await d.locator('summary').click();
+  if (!(await d.evaluate((e) => (e as HTMLDetailsElement).open)))
+    await d.locator('summary').click();
 }
-const chip = (page: Page, group: string, name: string) => page.getByRole('group', { name: group }).getByRole('link', { name, exact: true });
-const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-const dots = (page: Page) => page.locator('.ex-row .dots').evaluateAll((l) => l.map((d) => d.querySelectorAll('i.on').length));
+const chip = (page: Page, group: string, name: string) =>
+  page.getByRole('group', { name: group }).getByRole('link', { name, exact: true });
+const noHScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+const dots = (page: Page) =>
+  page.locator('.ex-row .dots').evaluateAll((l) => l.map((d) => d.querySelectorAll('i.on').length));
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [w, size] of Object.entries(SIZES)) {
@@ -51,7 +58,10 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(page).toHaveURL(/source=%CE%A0/);
         await page.reload();
         await panel(page);
-        await expect(chip(page, el.lysari.source, 'Πανελλαδικές')).toHaveAttribute('aria-current', 'true');
+        await expect(chip(page, el.lysari.source, 'Πανελλαδικές')).toHaveAttribute(
+          'aria-current',
+          'true',
+        );
         await expect(page.locator('.ex-row')).toHaveCount(0); // seed exercise has no source, so the list narrows to empty
 
         await page.getByRole('link', { name: el.lysari.inSyllabus }).click();
@@ -59,17 +69,25 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.reload();
         await expect(page).toHaveURL(/inSyllabus=true/);
         await panel(page);
-        await expect(page.getByRole('link', { name: el.lysari.inSyllabus })).toHaveAttribute('aria-current', 'true');
+        await expect(page.getByRole('link', { name: el.lysari.inSyllabus })).toHaveAttribute(
+          'aria-current',
+          'true',
+        );
 
         // set: drops source from the URL, source chips disabled; chapter review needs a chapter
         await page.getByRole('link', { name: el.lysari.setPastPapers }).click();
         await expect(page).toHaveURL(/set=past_papers_by_chapter/);
         expect(page.url()).not.toContain('source=');
         await panel(page);
-        await expect(page.getByRole('button', { name: 'Τράπεζα Θεμάτων' })).toHaveAttribute('aria-disabled', 'true');
+        await expect(page.getByRole('button', { name: 'Τράπεζα Θεμάτων' })).toHaveAttribute(
+          'aria-disabled',
+          'true',
+        );
         const review = page.getByRole('button', { name: el.lysari.setChapterReview });
         await expect(review).toHaveAttribute('aria-disabled', 'true');
-        await expect(page.locator(`#${await review.getAttribute('aria-describedby')}`)).toHaveText(el.lysari.setChapterHint);
+        await expect(page.locator(`#${await review.getAttribute('aria-describedby')}`)).toHaveText(
+          el.lysari.setChapterHint,
+        );
         const url = page.url();
         await review.click({ force: true });
         expect(page.url()).toBe(url);
@@ -83,12 +101,16 @@ for (const scheme of ['light', 'dark'] as const) {
         expect(await noHScroll(page)).toBe(true);
       });
 
-      test('anonymous: unsolved disabled with Greek hint, ?unsolved=true ignored', async ({ page }) => {
+      test('anonymous: unsolved disabled with Greek hint, ?unsolved=true ignored', async ({
+        page,
+      }) => {
         await open(page, B);
         await panel(page);
         const b = page.getByRole('button', { name: el.lysari.unsolved });
         await expect(b).toHaveAttribute('aria-disabled', 'true');
-        await expect(page.locator(`#${await b.getAttribute('aria-describedby')}`)).toContainText(el.lysari.unsolvedHint);
+        await expect(page.locator(`#${await b.getAttribute('aria-describedby')}`)).toContainText(
+          el.lysari.unsolvedHint,
+        );
         await b.click({ force: true });
         expect(page.url()).toContain(B);
         expect(page.url()).not.toContain('unsolved');
@@ -97,9 +119,15 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page.locator('.notice')).toHaveCount(0);
         await panel(page);
-        await expect(page.getByRole('button', { name: el.lysari.unsolved })).toHaveAttribute('aria-disabled', 'true');
+        await expect(page.getByRole('button', { name: el.lysari.unsolved })).toHaveAttribute(
+          'aria-disabled',
+          'true',
+        );
         expect(await noHScroll(page)).toBe(true);
-        await page.screenshot({ path: `.e2e/screenshots/S03-T06-anon-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({
+          path: `.e2e/screenshots/S03-T06-anon-${scheme}-${w}.png`,
+          fullPage: true,
+        });
       });
 
       test('invalid chapter/page params are ignored, no error page', async ({ page }) => {
@@ -116,9 +144,15 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(page).toHaveURL(/unsolved=true/);
         await page.reload();
         await panel(page);
-        await expect(page.getByRole('link', { name: el.lysari.unsolved })).toHaveAttribute('aria-current', 'true');
+        await expect(page.getByRole('link', { name: el.lysari.unsolved })).toHaveAttribute(
+          'aria-current',
+          'true',
+        );
         await expect(page.locator('.notice')).toHaveCount(0);
-        await page.screenshot({ path: `.e2e/screenshots/S03-T06-signed-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({
+          path: `.e2e/screenshots/S03-T06-signed-${scheme}-${w}.png`,
+          fullPage: true,
+        });
       });
     });
   }

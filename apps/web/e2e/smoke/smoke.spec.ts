@@ -13,7 +13,13 @@ const authorCtx = async () => {
 };
 const studentCtx = async () => {
   const ctx = await pwRequest.newContext({ baseURL: BASE, extraHTTPHeaders: { origin: BASE } });
-  expect((await ctx.post('/api/auth/sign-in/email', { data: { email: 'test@example.com', password: 'test' } })).ok()).toBe(true);
+  expect(
+    (
+      await ctx.post('/api/auth/sign-in/email', {
+        data: { email: 'test@example.com', password: 'test' },
+      })
+    ).ok(),
+  ).toBe(true);
   return ctx;
 };
 
@@ -33,7 +39,10 @@ test.describe('student', () => {
 
     await page.goto('/lysari');
     await expect(page.getByRole('heading', { level: 1, name: el.lysari.title })).toBeVisible();
-    await page.getByRole('link', { name: /Μαθηματικά/ }).first().click();
+    await page
+      .getByRole('link', { name: /Μαθηματικά/ })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/lysari\/[^/]+$/);
     await expect(page.getByRole('link', { name: /Παράγωγος/ })).toBeVisible();
   });
@@ -51,7 +60,9 @@ test.describe('author', () => {
   test('dev sign-in gives a session that can use the CMS API', async () => {
     const ctx = await authorCtx();
     expect((await ctx.get('/api/cms/exercises')).status()).toBe(200);
-    expect((await (await pwRequest.newContext({ baseURL: BASE })).get('/api/cms/exercises')).ok()).toBe(false);
+    expect(
+      (await (await pwRequest.newContext({ baseURL: BASE })).get('/api/cms/exercises')).ok(),
+    ).toBe(false);
   });
 
   test('creates, saves, submits for review and comments on an exercise', async ({ page }) => {
@@ -90,7 +101,9 @@ test.describe('author', () => {
       await page.goto('/cms');
       await page.getByRole('button', { name: el.cms.import }).click();
       await expect(page.getByLabel(el.cms.subject).first().locator('option')).not.toHaveCount(1);
-      await page.getByLabel(el.cms.importFile).setInputFiles(path.join(FIX, `two-exercises.${ext}`));
+      await page
+        .getByLabel(el.cms.importFile)
+        .setInputFiles(path.join(FIX, `two-exercises.${ext}`));
       await page.getByLabel(el.cms.subject).first().selectOption({ index: 1 });
       await page.getByRole('button', { name: el.cms.importSubmit, exact: true }).click();
       const sec = page.locator('section[aria-labelledby="import-done"]');
@@ -108,24 +121,53 @@ test.describe('practice (request level)', () => {
     const s = await studentCtx();
 
     const anon = await pwRequest.newContext({ baseURL: BASE });
-    expect((await anon.post('/api/practice/check', { data: { exerciseId: 1, answers: { a: { type: 'choices', selected: [0] } } } })).status()).toBe(401);
+    expect(
+      (
+        await anon.post('/api/practice/check', {
+          data: { exerciseId: 1, answers: { a: { type: 'choices', selected: [0] } } },
+        })
+      ).status(),
+    ).toBe(401);
 
-    const ok = await s.post('/api/practice/check', { data: { exerciseId: 1, answers: { a: { type: 'choices', selected: [0] } } } });
+    const ok = await s.post('/api/practice/check', {
+      data: { exerciseId: 1, answers: { a: { type: 'choices', selected: [0] } } },
+    });
     expect(ok.status()).toBe(200);
     expect((await ok.json()).results).toEqual({ a: true });
-    const bad = await s.post('/api/practice/check', { data: { exerciseId: 1, answers: { a: { type: 'choices', selected: [1] } } } });
+    const bad = await s.post('/api/practice/check', {
+      data: { exerciseId: 1, answers: { a: { type: 'choices', selected: [1] } } },
+    });
     expect((await bad.json()).results).toEqual({ a: false });
-    expect((await s.post('/api/practice/check', { data: { exerciseId: 1, answers: { zz: { type: 'choices', selected: [0] } } } })).status()).toBe(400);
+    expect(
+      (
+        await s.post('/api/practice/check', {
+          data: { exerciseId: 1, answers: { zz: { type: 'choices', selected: [0] } } },
+        })
+      ).status(),
+    ).toBe(400);
 
     const sess = await s.post('/api/practice/sessions');
     expect(sess.status()).toBe(201);
     const sessionId = (await sess.json()).id as number;
-    const attempt = { idempotencyKey: `smoke-${Date.now()}`, exerciseVersionId: versionId, sessionId, answer: { type: 'choices', selected: [0] }, correct: true, timeSpentMs: 1000 };
+    const attempt = {
+      idempotencyKey: `smoke-${Date.now()}`,
+      exerciseVersionId: versionId,
+      sessionId,
+      answer: { type: 'choices', selected: [0] },
+      correct: true,
+      timeSpentMs: 1000,
+    };
     const a1 = await s.post('/api/practice/attempts', { data: attempt });
     expect(a1.status()).toBe(201);
     const id = (await a1.json()).id;
     expect(id).toBeGreaterThan(0);
     expect((await (await s.post('/api/practice/attempts', { data: attempt })).json()).id).toBe(id); // idempotent retry
-    expect((await s.post('/api/practice/attempts', { data: { ...attempt, idempotencyKey: 'x', sessionId: 999999 } })).status()).toBe(400);
+    expect(
+      (
+        await s.post('/api/practice/attempts', {
+          data: { ...attempt, idempotencyKey: 'x', sessionId: 999999 },
+        })
+      ).status(),
+    ).toBe(400);
   });
 });

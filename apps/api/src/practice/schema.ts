@@ -1,4 +1,15 @@
-import { boolean, index, integer, jsonb, pgSchema, primaryKey, serial, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgSchema,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core';
 
 export const practice = pgSchema('practice');
 
@@ -28,7 +39,10 @@ export const attempt = practice.table(
     selfAssessment: text('self_assessment'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
-  (t) => [unique('attempt_user_key_uq').on(t.userId, t.idempotencyKey), index('attempt_user_idx').on(t.userId, t.createdAt)],
+  (t) => [
+    unique('attempt_user_key_uq').on(t.userId, t.idempotencyKey),
+    index('attempt_user_idx').on(t.userId, t.createdAt),
+  ],
 );
 
 // One row per reveal. next_step rows carry step_index (0-based); the unique index stops a concurrent request from skipping or repeating a step.
@@ -36,7 +50,9 @@ export const reveal = practice.table(
   'reveal',
   {
     id: serial('id').primaryKey(),
-    attemptId: integer('attempt_id').notNull().references(() => attempt.id, { onDelete: 'cascade' }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => attempt.id, { onDelete: 'cascade' }),
     level: text('level').notNull(), // hint | next_step | full
     stepIndex: integer('step_index'),
     createdAt: timestamp('created_at').notNull().defaultNow(),

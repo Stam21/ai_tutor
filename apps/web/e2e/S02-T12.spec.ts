@@ -20,7 +20,10 @@ async function newExercise(page: Page, to?: 'review') {
   });
   expect(r.ok()).toBe(true);
   const ex = await r.json();
-  if (to) expect((await page.request.post(`/api/cms/exercises/${ex.id}/transition`, { data: { to } })).ok()).toBe(true);
+  if (to)
+    expect(
+      (await page.request.post(`/api/cms/exercises/${ex.id}/transition`, { data: { to } })).ok(),
+    ).toBe(true);
   return ex.id as number;
 }
 
@@ -42,7 +45,9 @@ test('creator never sees an approve button in review', async ({ page }) => {
 
 test('another author publishes the version', async ({ page }) => {
   const id = await newExercise(page, 'review'); // created and submitted by the dev author
-  expect((await page.request.post('/api/dev/sign-in', { data: { user: 'reviewer' } })).ok()).toBe(true);
+  expect((await page.request.post('/api/dev/sign-in', { data: { user: 'reviewer' } })).ok()).toBe(
+    true,
+  );
   await page.goto(`/cms/${id}`);
   await expect(page.getByText(el.cms.creatorCannotApprove)).toHaveCount(0);
   await expect(approve(page)).toBeEnabled();
@@ -61,7 +66,9 @@ test('comments appear without a page reload', async ({ page }) => {
   await expect(page.getByRole('button', { name: el.cms.commentPost })).toBeDisabled();
   await box.fill('Πρώτο σχόλιο');
   await page.getByRole('button', { name: el.cms.commentPost }).click();
-  await expect(page.getByRole('list', { name: el.cms.tabReview }).getByText('Πρώτο σχόλιο')).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: el.cms.tabReview }).getByText('Πρώτο σχόλιο'),
+  ).toBeVisible();
   await expect(page.getByText(el.cms.commentPosted)).toBeVisible();
   await expect(box).toHaveValue('');
   await expect(box).toBeFocused();
@@ -93,11 +100,16 @@ test('screenshots and no horizontal scroll', async ({ page }) => {
   await expect(page.getByText(el.cms.commentPosted)).toBeVisible();
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    for (const [name, size] of [['360', { width: 360, height: 740 }], ['desktop', { width: 1280, height: 800 }]] as const) {
+    for (const [name, size] of [
+      ['360', { width: 360, height: 740 }],
+      ['desktop', { width: 1280, height: 800 }],
+    ] as const) {
       await page.setViewportSize(size);
       if (name === '360') await page.getByRole('tab', { name: el.cms.tabReview }).click();
       await expect(page.getByText('Σχόλιο για έλεγχο')).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
       await page.screenshot({ path: shot(`${scheme}-${name}`), fullPage: true });
     }
   }

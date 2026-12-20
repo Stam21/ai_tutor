@@ -21,14 +21,24 @@ export function Rich({ src }: { src: string }) {
             throwOnError: true,
           });
           return display ? (
-            <span key={i} className="math-display" tabIndex={0} dangerouslySetInnerHTML={{ __html: html }} />
+            <span
+              key={i}
+              className="math-display"
+              tabIndex={0}
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
           ) : (
             <span key={i} dangerouslySetInnerHTML={{ __html: html }} />
           );
         } catch {
           return (
             <span key={i}>
-              <code className={`math-fallback${display ? ' block' : ''}`} title={el.render.formulaError}>{p}</code>
+              <code
+                className={`math-fallback${display ? ' block' : ''}`}
+                title={el.render.formulaError}
+              >
+                {p}
+              </code>
               <span className="visually-hidden">{el.render.formulaError}</span>
             </span>
           );
@@ -68,7 +78,10 @@ export function ExerciseRenderer({
             return (
               <figure key={i} className="media" role="img" aria-label={alt ?? el.render.graphNoAlt}>
                 <div className="graph-box">{el.render.graphStatic}</div>
-                <figcaption>{alt ?? el.render.graphNoAlt}{caption && ` ${caption}`}</figcaption>
+                <figcaption>
+                  {alt ?? el.render.graphNoAlt}
+                  {caption && ` ${caption}`}
+                </figcaption>
               </figure>
             );
           }

@@ -7,7 +7,11 @@ import { ClickhouseRelay, CONSUMER } from './clickhouse-relay';
 import { emit, readBatch, type DomainEvent } from './events';
 import { outbox } from './schema';
 
-const ev = { type: 'hint_used', version: 1, payload: { user_id: 'u', objective_ids: [1], duration_ms: 5, correct: null, client: 'web' } } as DomainEvent;
+const ev = {
+  type: 'hint_used',
+  version: 1,
+  payload: { user_id: 'u', objective_ids: [1], duration_ms: 5, correct: null, client: 'web' },
+} as DomainEvent;
 
 describe('clickhouse relay', () => {
   let db: Db;
@@ -31,7 +35,10 @@ describe('clickhouse relay', () => {
     relay.url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
     relay.intervalMs = 100;
   });
-  afterAll(() => { relay.onModuleDestroy(); srv.close(); });
+  afterAll(() => {
+    relay.onModuleDestroy();
+    srv.close();
+  });
   // First un-relayed event id, null when the cursor has caught up.
   const pending = async () => (await readBatch(db, CONSUMER, 1))[0]?.id ?? null;
 
@@ -59,7 +66,11 @@ describe('clickhouse relay', () => {
 
   it('relays 2500 events in 3 batches and acks the last id', async () => {
     batches.length = 0;
-    await db.insert(outbox).values(Array.from({ length: 2500 }, () => ({ type: ev.type, version: 1, payload: ev.payload })));
+    await db
+      .insert(outbox)
+      .values(
+        Array.from({ length: 2500 }, () => ({ type: ev.type, version: 1, payload: ev.payload })),
+      );
     await relay.tick();
     expect(batches.map((b) => b.length)).toEqual([1000, 1000, 500]);
     const last = JSON.parse(batches[2][499]).id;

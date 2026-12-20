@@ -47,9 +47,13 @@ function docxXml(buf: Buffer): string | null {
 }
 
 const unxml = (s: string) =>
-  s.replace(/&(lt|gt|quot|apos|amp);/g, (_, e: string) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' })[e]!);
+  s.replace(
+    /&(lt|gt|quot|apos|amp);/g,
+    (_, e: string) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' })[e]!,
+  );
 
-const TOKEN = /<m:oMathPara>[\s\S]*?<\/m:oMathPara>|<m:oMath>[\s\S]*?<\/m:oMath>|<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:(?:tab|br)\s*\/>/g;
+const TOKEN =
+  /<m:oMathPara>[\s\S]*?<\/m:oMathPara>|<m:oMath>[\s\S]*?<\/m:oMath>|<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:(?:tab|br)\s*\/>/g;
 
 // shortcut: no tables/images/lists from Word, only text and equations, upgrade when authors need them imported.
 export function docxParas(xml: string): Para[] {
@@ -73,7 +77,10 @@ export function texParas(src: string): Para[] {
   const doc = /\\begin\{document\}([\s\S]*)\\end\{document\}/.exec(src)?.[1] ?? src;
   const clean = doc
     .replace(/(^|[^\\])%.*$/gm, '$1')
-    .replace(/\\begin\{(equation|align|gather)\*?\}([\s\S]*?)\\end\{\1\*?\}/g, (_, _e, m: string) => `$$${m.trim()}$$`)
+    .replace(
+      /\\begin\{(equation|align|gather)\*?\}([\s\S]*?)\\end\{\1\*?\}/g,
+      (_, _e, m: string) => `$$${m.trim()}$$`,
+    )
     .replace(/\\\[([\s\S]*?)\\\]/g, (_, m: string) => `$$${m.trim()}$$`)
     .replace(/\\\(([\s\S]*?)\\\)/g, (_, m: string) => `$${m.trim()}$`);
   const out: Para[] = [];
@@ -103,14 +110,25 @@ export function splitExercises(paras: Para[]): { title: string | null; text: str
   return ex;
 }
 
-export async function importDrafts(db: Db, rawQuery: unknown, buf: Buffer, userId: string): Promise<Result<unknown>> {
+export async function importDrafts(
+  db: Db,
+  rawQuery: unknown,
+  buf: Buffer,
+  userId: string,
+): Promise<Result<unknown>> {
   const q = importQuery.safeParse(rawQuery);
   if (!q.success) return { ok: false, status: 400, error: z.flattenError(q.error) };
-  if (!buf.length || buf.length > MAX_UPLOAD) return { ok: false, status: 400, error: 'file empty or too large' };
+  if (!buf.length || buf.length > MAX_UPLOAD)
+    return { ok: false, status: 400, error: 'file empty or too large' };
   let paras: Para[];
   if (q.data.format === 'docx') {
     const xml = docxXml(buf);
-    if (!xml) return { ok: false, status: 400, error: 'not a valid .docx (or too large when decompressed)' };
+    if (!xml)
+      return {
+        ok: false,
+        status: 400,
+        error: 'not a valid .docx (or too large when decompressed)',
+      };
     paras = docxParas(xml);
   } else {
     if (buf.includes(0)) return { ok: false, status: 400, error: 'not a text .tex file' };
@@ -118,12 +136,14 @@ export async function importDrafts(db: Db, rawQuery: unknown, buf: Buffer, userI
   }
   const exs = splitExercises(paras);
   if (!exs.length) return { ok: false, status: 400, error: 'no exercises found' };
-  if (exs.length > MAX_EXERCISES) return { ok: false, status: 400, error: `too many exercises (max ${MAX_EXERCISES})` };
+  if (exs.length > MAX_EXERCISES)
+    return { ok: false, status: 400, error: `too many exercises (max ${MAX_EXERCISES})` };
   const batch = randomBytes(4).toString('hex');
   const drafts: unknown[] = [];
   for (const [i, e] of exs.entries()) {
     const title = (e.title ?? `Άσκηση ${i + 1}`).slice(0, 200);
-    const r = await createExercise( // normal draft path: status draft, createdBy = importing author
+    const r = await createExercise(
+      // normal draft path: status draft, createdBy = importing author
       db,
       {
         slug: `import-${batch}-${i + 1}`,
