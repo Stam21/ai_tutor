@@ -25,7 +25,10 @@ async function gradeMath(expected: string, given: string): Promise<boolean> {
       `${process.env.MATH_GRADER_URL ?? 'http://127.0.0.1:8099'}/equivalent`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          ...(process.env.MATH_GRADER_TOKEN && { 'x-grader-token': process.env.MATH_GRADER_TOKEN }),
+        },
         body: JSON.stringify({ expected, given }),
         signal: AbortSignal.timeout(timeoutMs()),
       },

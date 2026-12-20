@@ -1,0 +1,37 @@
+# Render blueprint. Values are set in the dashboard (sync: false); never commit them.
+services:
+  - type: web
+    name: ai-tutor-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: DATABASE_URL, sync: false }
+      - { key: BETTER_AUTH_SECRET, sync: false }
+      - { key: LEADERBOARD_SECRET, sync: false }
+      - { key: WEB_URL, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: EMAIL_FROM, sync: false }
+      - { key: MATH_GRADER_URL, sync: false }
+      - { key: MATH_GRADER_TOKEN, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
+      - { key: GOOGLE_CLIENT_SECRET, sync: false }
+      - { key: APPLE_CLIENT_ID, sync: false }
+      - { key: APPLE_CLIENT_SECRET, sync: false }
+      - { key: STRIPE_SECRET_KEY, sync: false }
+      - { key: STRIPE_WEBHOOK_SECRET, sync: false }
+      - { key: STRIPE_PRICE_ID, sync: false }
+      - { key: SENTRY_DSN, sync: false }
+      - { key: S3_BUCKET, sync: false }
+      - { key: AWS_REGION, sync: false }
+      - { key: AWS_ACCESS_KEY_ID, sync: false }
+      - { key: AWS_SECRET_ACCESS_KEY, sync: false }
+  - type: web
+    name: ai-tutor-math-grader
+    runtime: docker
+    dockerfilePath: ./apps/math-grader/Dockerfile
+    dockerContext: ./apps/math-grader
+    envVars:
+      - { key: MATH_GRADER_TOKEN, sync: false }

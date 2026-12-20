@@ -1,10 +1,12 @@
 """FastAPI wrapper: each check runs in a forked worker with CPU/memory limits and a wall-clock timeout."""
 import hashlib
+import hmac
 import multiprocessing as mp
+import os
 import resource
 import threading
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from grader import equivalent
@@ -63,6 +65,9 @@ app = FastAPI()
 
 
 @app.post("/equivalent")
-def post_equivalent(req: Req):
+def post_equivalent(req: Req, x_grader_token: str | None = Header(default=None)):
+    token = os.environ.get("MATH_GRADER_TOKEN")  # read per request; unset = open (local dev)
+    if token and not hmac.compare_digest((x_grader_token or "").encode(), token.encode()):
+        raise HTTPException(status_code=401)
     r = check(req.expected, req.given)
     return {"status": "timeout"} if r is None else {"equivalent": r}
