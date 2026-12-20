@@ -21,4 +21,31 @@ describe('scrubEvent', () => {
     expect(e.breadcrumbs[0].data.url).toBe('/consent');
     expect(e.user).toEqual({ id: 'u1' });
   });
+
+  it('scrubs a transaction fixture recursively', () => {
+    const e: any = scrubEvent({
+      type: 'transaction',
+      transaction: '/link?token=SECRET',
+      request: { url: 'https://x.gr/a?token=SECRET', headers: { referer: 'https://x.gr/b?token=SECRET#h' } },
+      contexts: { trace: { data: { 'url.full': 'https://x.gr/a?token=SECRET', 'http.query': '?token=SECRET', 'url.query': 'token=SECRET' } } },
+      spans: [{ description: 'GET https://x.gr/a?token=SECRET', data: { 'http.url': 'https://x.gr/a?token=SECRET', 'url.query': 'token=SECRET' } }],
+      logentry: { message: 'hi %s', params: ['kid@example.com'] },
+      extra: { a: { b: ['mom@example.com'] } },
+      tags: { who: 'kid@example.com' },
+      breadcrumbs: [{ data: { body: { email: 'kid@example.com' } } }],
+      exception: { values: [{ value: 'failed at https://x.gr/c?token=SECRET for kid@example.com' }] },
+    });
+    const json = JSON.stringify(e);
+    expect(json).not.toMatch(/SECRET|example\.com/);
+    expect(e.request.headers.referer).toBe('https://x.gr/b');
+    expect(e.spans[0].description).toBe('GET https://x.gr/a');
+    expect(e.contexts.trace.data['http.query']).toBeUndefined();
+  });
+
+  it('never throws on malformed input', () => {
+    expect(() => scrubEvent({ message: { formatted: 'x' } })).not.toThrow();
+    expect(() => scrubEvent({ breadcrumbs: [null] })).not.toThrow();
+    const e: any = scrubEvent({ breadcrumbs: [null], user: { id: 'u' }, request: { url: 'x' } });
+    expect(e.user).toEqual({ id: 'u' });
+  });
 });
