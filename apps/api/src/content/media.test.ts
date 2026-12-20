@@ -40,4 +40,37 @@ describe('media', () => {
     expect(r.value.upload.url).toMatch(/^https:\/\/b\.s3\..*X-Amz-Signature=[0-9a-f]{64}$/);
     expect(presignPut('k').host).toContain('s3');
   });
+
+  it('presigns path-style on S3_ENDPOINT with a fixed SigV4 vector, public url from S3_PUBLIC_URL', async () => {
+    Object.assign(process.env, {
+      S3_BUCKET: 'ex',
+      S3_ENDPOINT: 'https://p.supabase.co/storage/v1/s3',
+      S3_PUBLIC_URL: 'https://p.supabase.co/storage/v1/object/public/ex',
+      S3_REGION: 'eu-west-1',
+      AWS_ACCESS_KEY_ID: 'AKID',
+      AWS_SECRET_ACCESS_KEY: 'SECRET',
+    });
+    try {
+      const p = presignPut('a.png', new Date('2026-01-02T03:04:05Z'));
+      expect(p.url.startsWith('https://p.supabase.co/storage/v1/s3/ex/a.png?')).toBe(true);
+      expect(p.url).toContain('X-Amz-Credential=AKID%2F20260102%2Feu-west-1%2Fs3%2Faws4_request');
+      expect(p.url).toContain(
+        'X-Amz-Signature=d03f62e9a7e2e1889b068f60fdf78965dfc057e6edd5e957f8d84e9465f97918',
+      );
+      const r = await createMedia(db, ok);
+      if (!r.ok) throw new Error('x');
+      expect(r.value.url.startsWith(process.env.S3_PUBLIC_URL!)).toBe(true);
+      expect(r.value.upload.url).toContain('/storage/v1/s3/ex/');
+    } finally {
+      for (const k of [
+        'S3_BUCKET',
+        'S3_ENDPOINT',
+        'S3_PUBLIC_URL',
+        'S3_REGION',
+        'AWS_ACCESS_KEY_ID',
+        'AWS_SECRET_ACCESS_KEY',
+      ])
+        delete process.env[k];
+    }
+  });
 });

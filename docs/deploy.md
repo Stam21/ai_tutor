@@ -22,7 +22,7 @@ Note: the code does not read any Upstash or Resend variable yet (no Redis or ema
 - Fill every `sync: false` variable in the dashboard (see `apps/api/.env.example`).
 - `MATH_GRADER_TOKEN`: same random value on both services. `MATH_GRADER_URL`: the grader's public `https://...onrender.com` URL (free tier has no private network).
 - A free instance sleeps when idle, which pauses the in-process outbox workers and the weekly digest timer: fine for staging, use a paid instance for production.
-- Media: set `S3_BUCKET` and AWS keys; otherwise files go to the instance's ephemeral disk.
+- Media: set `S3_BUCKET` and AWS keys (for Supabase Storage also `S3_ENDPOINT`, `S3_PUBLIC_URL`, `S3_REGION`; keys are the Supabase S3 access keys); otherwise files go to the instance's ephemeral disk.
 
 ## Vercel
 
