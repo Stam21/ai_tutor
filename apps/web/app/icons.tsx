@@ -42,3 +42,20 @@ export const AlertCircleIcon = () => (
     <path d="M12 8v5M12 16.5v.01" />
   </svg>
 );
+export const TrophyIcon = () => (
+  <svg {...p}>
+    <path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 20h8" />
+  </svg>
+);
+export const AwardIcon = () => (
+  <svg {...p} fill="currentColor">
+    <circle cx="12" cy="9" r="6" />
+    <path d="M8.5 14L7 21l5-3 5 3-1.5-7" />
+  </svg>
+);
+export const LockIcon = () => (
+  <svg {...p}>
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 018 0v3" />
+  </svg>
+);

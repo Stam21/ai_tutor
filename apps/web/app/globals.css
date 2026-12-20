@@ -526,3 +526,21 @@ html { scroll-padding-bottom: var(--mk-pad, 0px); }
   .pd-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .heat { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
+
+/* /katataxi */
+.rank-wrap { max-width: 44rem; }
+.rank-list, .badge-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.rank-row { display: grid; grid-template-columns: 40px 1fr auto; gap: var(--s3); align-items: center; min-height: 48px; padding: 0 var(--s4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.rank-row > :first-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-row > :nth-child(2) { overflow-wrap: anywhere; }
+.rank-row > :last-child { color: var(--muted); }
+.rank-row.me { background: var(--accent-soft); border: 2px solid var(--accent); }
+.rank-gap { text-align: center; color: var(--muted); min-height: 24px; }
+.badge-grid { grid-template-columns: 1fr; }
+@media (min-width: 768px) { .badge-grid { grid-template-columns: repeat(3, 1fr); } }
+.badge-card { display: grid; gap: var(--s1); }
+.badge-card.earned { border: 2px solid var(--accent); }
+.badge-card.earned > svg { color: var(--accent); }
+.badge-card.earned .state { color: var(--ok); font-weight: 600; }
+.badge-card.locked { border: 1px dashed var(--border); color: var(--muted); }
+.badge-card.locked > svg { color: var(--muted); }

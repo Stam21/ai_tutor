@@ -5,12 +5,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
-import { BookIcon, DashIcon, HomeIcon, MenuIcon } from './icons';
+import { BookIcon, DashIcon, HomeIcon, MenuIcon, TrophyIcon } from './icons';
 
 const ITEMS = [
   { href: '/', label: el.nav.home, Icon: HomeIcon },
   { href: '/lysari', label: el.nav.lysari, Icon: BookIcon },
   { href: '/pinakas', label: el.nav.dashboard, Icon: DashIcon },
+  { href: '/katataxi', label: el.nav.leaderboard, Icon: TrophyIcon },
 ];
 
 // One <nav>: fixed bottom tab bar below 768px, inline header nav above (CSS only).
