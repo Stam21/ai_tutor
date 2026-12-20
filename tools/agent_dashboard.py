@@ -350,6 +350,80 @@ def inbox_read(ctrl):
     return out[-50:]
 
 
+BL_KINDS, BL_AREAS, BL_PRIOS = ("bug", "feature", "change"), ("web", "api", "content", "infra", "tooling"), ("high", "normal", "low")
+BL_LOCK = threading.Lock()  # shortcut: serialises this process only (the PM edits the file by hand), upgrade to flock if two dashboards ever run
+
+
+def backlog_path(repo):
+    return os.path.join(repo, "sprints", "backlog.jsonl")
+
+
+def _bl_lines(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return [ln for ln in f.read().split("\n") if ln.strip()]
+    except FileNotFoundError:
+        return []
+
+
+def _bl_save(path, lines):  # temp file + rename: a crash never truncates the backlog
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = f"{path}.{uuid.uuid4().hex[:6]}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("".join(ln + "\n" for ln in lines))
+    os.replace(tmp, path)
+
+
+def backlog_read(repo):
+    out = []
+    for ln in _bl_lines(backlog_path(repo)):
+        try:
+            d = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and isinstance(d.get("id"), str):
+            out.append(d)
+    return out
+
+
+def _bl_fields(d):
+    kind, area, prio, text = d.get("kind"), d.get("area") or None, d.get("priority") or None, d.get("text")
+    if kind not in BL_KINDS or (area and area not in BL_AREAS) or (prio and prio not in BL_PRIOS):
+        raise ValueError("invalid kind, area or priority")
+    if not isinstance(text, str) or not text.strip() or len(text) > 2000:
+        raise ValueError("text is required, at most 2000 characters")
+    f = dict(kind=kind, text=text.strip())
+    if area: f["area"] = area
+    if prio: f["priority"] = prio
+    return f
+
+
+def backlog_change(repo, op, d):
+    path = backlog_path(repo)
+    with BL_LOCK:
+        lines = _bl_lines(path)
+        if op == "add":
+            rec = dict(id=uuid.uuid4().hex[:8], createdAt=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **_bl_fields(d), status="new", cards=[], note="")
+            _bl_save(path, lines + [json.dumps(rec, ensure_ascii=False)])
+            return rec
+        for i, ln in enumerate(lines):
+            try:
+                it = json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(it, dict) and it.get("id") == d.get("id"):
+                if it.get("status") != "new":
+                    raise ValueError("only new items can be changed")
+                if op == "delete":
+                    del lines[i]
+                else:
+                    it = {k: v for k, v in it.items() if k not in ("area", "priority")}
+                    it.update(_bl_fields(d)); lines[i] = json.dumps(it, ensure_ascii=False)
+                _bl_save(path, lines)
+                return {"ok": True}
+        raise ValueError("item not found")
+
+
 def stop_agent(ctrl, aid):
     if not isinstance(aid, str) or not AGENT_RE.fullmatch(aid):
         raise ValueError("invalid agent id")
@@ -405,7 +479,7 @@ def build_state(pdir, repo, now=None):
         charts=dict(roles=sorted(({"role": k, "tokens": v} for k, v in roles.items()), key=lambda x: -x["tokens"]),
                     hourly=hourly, daily=daily,
                     models=[dict(model=k, tokens=v[0], cost=v[1]) for k, v in sorted(models.items(), key=lambda x: -x[1][1]) if v[0]]),
-        sprint=parse_sprint(repo), requests=inbox_read(ctrl))
+        sprint=parse_sprint(repo), requests=inbox_read(ctrl), backlog=backlog_read(repo))
 
 
 # ---------------------------------------------------------------- HTTP
@@ -457,13 +531,18 @@ def make_server(port, pdir, repo):
                 n = int(self.headers.get("Content-Length") or 0)
                 if n < 0:
                     raise ValueError("bad Content-Length")
-                if n > 4096:
+                if n > 16384:
                     return self._send(413, {"error": "body too large"})
                 d = json.loads(self.rfile.read(n) or b"{}")
                 if not isinstance(d, dict):
                     raise ValueError("body must be an object")
                 if self.path == "/api/assign":
                     self._send(200, inbox_append(ctrl, d.get("task"), d.get("note", "")))
+                elif self.path == "/api/backlog":
+                    op = d.get("op")
+                    if op not in ("add", "edit", "delete"):
+                        raise ValueError("invalid op")
+                    self._send(200, backlog_change(repo, op, d))
                 elif self.path == "/api/stop":
                     stop_agent(ctrl, d.get("agentId"))
                     self._send(200, {"ok": True})
@@ -538,16 +617,20 @@ td.r,th.r{text-align:right}th button{border:0;background:none;padding:0;min-heig
 .loading .kpi b,.loading .charts .card>*:not(h2),.loading #recent{visibility:hidden}
 .loading .kpi,.loading .charts .card{background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2));background-size:200% 100%;animation:sh 1.4s infinite}
 @keyframes sh{to{background-position:-200% 0}}
+a{color:var(--accent)}.tabs{display:flex;gap:4px}.tabs button[aria-selected=true]{border-color:var(--accent);font-weight:600}
+.bl-form{display:grid;gap:8px}.bl-form label{display:flex;flex-direction:column;gap:2px}.bl-form textarea{width:100%;resize:vertical}
+.bl-row{display:flex;gap:8px;flex-wrap:wrap}.bl-row label{flex:1 1 120px}
+.bl-item{padding:8px 0;border-bottom:1px solid var(--border)}.bl-text{white-space:pre-wrap;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:1100px){#kpis{grid-template-columns:repeat(3,1fr)}.charts>.card{grid-column:span 12}.two{grid-template-columns:1fr}}
 @media (max-width:640px){main{padding:16px}header{padding:0 16px}#kpis{grid-template-columns:repeat(2,1fr)}#live{grid-template-columns:1fr}
 button,select,input{min-height:40px}.tl svg{min-width:600px}
-#recent thead{display:none}#recent tr,#recent td{display:block}#recent tbody tr{height:auto;padding:8px 0;border-bottom:1px solid var(--border)}
+header{flex-wrap:wrap;height:auto;min-height:56px;gap:8px;padding-top:8px;padding-bottom:8px}#recent thead{display:none}#recent tr,#recent td{display:block}#recent tbody tr{height:auto;padding:8px 0;border-bottom:1px solid var(--border)}
 #recent td{border:0;padding:2px 0;text-align:left}#recent td::before{content:attr(data-l) ": ";color:var(--muted);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}}
 </style></head><body class="loading">
-<header><h1>Agent dashboard</h1><div><span class="meta" id="upd">Loading…</span><span id="dot" title="refresh status"></span>
+<header><h1>Agent dashboard</h1><div class="tabs" role="tablist"><button role="tab" id="tab-dash" aria-selected="true">Dashboard</button><button role="tab" id="tab-bl" aria-selected="false">Backlog</button></div><div><span class="meta" id="upd">Loading…</span><span id="dot" title="refresh status"></span>
 <button id="theme" aria-pressed="false">Dark theme</button></div></header>
-<main>
+<main id="dash">
 <section id="bannerwrap"><div id="banner" role="alert" hidden><span id="bmsg"></span><button id="retry">Retry now</button></div></section>
 <section aria-label="Key figures"><div id="kpis">
 <div class="card kpi"><span class="meta">Running now</span><b id="k-run"></b><span class="meta" id="s-run"></span></div>
@@ -573,6 +656,10 @@ button,select,input{min-height:40px}.tl svg{min-width:600px}
 <span id="f-chips"></span></div>
 <table id="recent"><thead><tr id="rhead"></tr></thead><tbody id="rbody"></tbody></table>
 <p><button id="more" hidden>Show more</button></p></section>
+</main>
+<main id="blmain" hidden>
+<section class="card"><h2>Add to backlog</h2><form id="bl-add" class="bl-form"></form></section>
+<section><p class="meta" id="bl-hint">Picked up the next time the PM runs.</p><div id="bl-list"></div></section>
 </main>
 <div id="tip" role="tooltip"></div><div class="sr-only" aria-live="polite" id="live-ann"></div>
 <script>
@@ -691,6 +778,36 @@ function steps(r){const o=['queued','picked','done'],i=o.indexOf(r.status);if(r.
 function makeReq(r){return h('div',{class:'req'},h('div',{},h('b',{class:'mono t'}),' ',h('span',{class:'meta n'})),h('div',{class:'st'}))}
 function updReq(el,r){T(el.querySelector('.t'),r.task);T(el.querySelector('.n'),r.note);const sig=r.status+r.reason;if(el._s!==sig){if(el._s&&r.status!=='queued')ann(`Request for ${r.task} ${r.status}`);el._s=sig;const st=el.querySelector('.st');st.textContent='';st.append(steps(r))}}
 
+/* backlog */
+const BL={kinds:['bug','feature','change'],areas:['web','api','content','infra','tooling'],prios:['high','normal','low'],stat:['new','planning','planned','rejected']};
+const ui2={editing:null,sig:''};
+function blSel(label,opts,blank,val){const s=h('select',{'aria-label':label},blank?h('option',{value:''},'(none)'):null,opts.map(o=>h('option',{value:o},o)));s.value=val||(blank?'':opts[0]);return h('label',{},h('span',{class:'meta'},label),s)}
+function blForm(it,done){const k=blSel('Kind',BL.kinds,false,it&&it.kind),a=blSel('Area',BL.areas,true,it&&it.area),p=blSel('Priority',BL.prios,true,it&&it.priority),
+ ta=h('textarea',{rows:4,maxlength:2000,required:true,'aria-label':'Text'}),err=h('div',{class:'err',role:'alert'}),go=h('button',{type:'submit'},it?'Save':'Add');ta.value=it?it.text:'';
+ const f=h('form',{class:'bl-form'},h('div',{class:'bl-row'},k,a,p),h('label',{},h('span',{class:'meta'},'Text'),ta),h('div',{class:'actions'},err,go));
+ f.onsubmit=async e=>{e.preventDefault();go.disabled=true;T(err,'');try{await post('/api/backlog',{op:it?'edit':'add',id:it&&it.id,kind:k.querySelector('select').value,area:a.querySelector('select').value,priority:p.querySelector('select').value,text:ta.value});done(f)}catch(x){T(err,'Save failed: '+x.message)}finally{go.disabled=false}};
+ return f}
+function blItem(it){const ed=ui2.editing===it.id;
+ const head=h('div',{class:'row'},h('span',{class:'badge'},it.kind),it.area?h('span',{class:'badge'},it.area):null,it.priority?h('span',{class:'badge'},it.priority):null,h('span',{class:'meta mono'},it.id+' · '+String(it.createdAt||'').slice(0,10)));
+ const el=h('div',{class:'bl-item'},head);
+ if(ed){const f=blForm(it,()=>{ui2.editing=null;ui2.sig='';poll()}),c=h('button',{type:'button'},'Cancel');c.onclick=()=>{ui2.editing=null;ui2.sig='';render()};f.querySelector('.actions').append(c);el.append(f);return el}
+ el.append(h('div',{class:'bl-text'},it.text));
+ if(it.note)el.append(h('div',{class:'meta'},'PM: '+it.note));
+ const cs=(Array.isArray(it.cards)?it.cards:[]).map(c=>/^[A-Za-z0-9]{6,12}$/.test(c)?h('a',{href:'https://trello.com/c/'+c,target:'_blank',rel:'noopener'},c):h('span',{},String(c)));
+ if(cs.length)el.append(h('div',{class:'meta'},'Cards: ',cs.flatMap((c,i)=>i?[', ',c]:[c])));
+ if(it.status==='new'){const e=h('button',{},'Edit'),d=h('button',{},'Delete'),m=h('span',{class:'err',role:'alert'});
+  e.onclick=()=>{ui2.editing=it.id;ui2.sig='';render()};
+  d.onclick=async()=>{if(!confirm('Delete this item?'))return;try{await post('/api/backlog',{op:'delete',id:it.id});poll()}catch(x){T(m,'Delete failed: '+x.message)}};
+  el.append(h('div',{class:'actions'},m,e,d))}
+ return el}
+function renderBacklog(){const l=S.backlog||[],sig=JSON.stringify(l)+ui2.editing;if(ui2.sig===sig)return;ui2.sig=sig;
+ const box=$('#bl-list');box.textContent='';
+ for(const st of BL.stat){const g=l.filter(i=>i.status===st).reverse();if(!g.length)continue;box.append(h('section',{class:'card',style:'margin-bottom:16px'},h('h2',{},st+' ('+g.length+')'),g.map(blItem)))}
+ if(!l.length)box.append(h('div',{class:'empty'},'No backlog items yet'))}
+{const f=blForm(null,()=>{f.querySelector('textarea').value='';ann('Backlog item added');poll()});f.id='bl-add';$('#bl-add').replaceWith(f)}
+function tab(b){const on=b==='bl';$('#dash').hidden=on;$('#blmain').hidden=!on;$('#tab-dash').setAttribute('aria-selected',!on);$('#tab-bl').setAttribute('aria-selected',on);try{localStorage.tab=b}catch(e){}}
+$('#tab-dash').onclick=()=>tab('dash');$('#tab-bl').onclick=()=>tab('bl');try{if(localStorage.tab==='bl')tab('bl')}catch(e){}
+
 /* recent table */
 const COLS=[['role','Role'],['task','Task'],['model','Model'],['start','Started'],['dur','Duration','r'],['tool','Last action'],['tokens','Tokens','r'],['status','Status']];
 const dur=a=>a.start&&a.last?a.last-a.start:null,tokOf=a=>a.tok.reduce((x,y)=>x+y,0);
@@ -719,6 +836,7 @@ function render(){if(!S)return;document.body.classList.remove('loading');const k
  const sp=S.sprint;$('#sprintempty').hidden=!!sp;$('#sprint').hidden=!sp;T($('#sprintname'),sp?sp.file:'');
  sync($('#sprint'),sp?sp.tasks:[],t=>t.id,makeSprint,updSprint);
  sync($('#reqs'),S.requests.slice().reverse(),r=>r.id,makeReq,updReq);$('#reqempty').hidden=S.requests.length>0;
+ renderBacklog();
  /* recent */
  const rs=$('#f-role'),roles=[...new Set(ag.map(a=>a.role))].sort();if(rs._o!==roles.join()){rs._o=roles.join();const v=rs.value;rs.length=1;roles.forEach(r=>rs.append(h('option',{value:r},r)));rs.value=v}
  const tf=$('#f-task').value.trim().toLowerCase();let rows=ag.filter(a=>(!rs.value||a.role===rs.value)&&(!tf||(a.task||'').toLowerCase().includes(tf))&&(!ui.status.size||ui.status.has(a.status==='stopping'?'running':a.status)));
@@ -861,6 +979,25 @@ def self_test():
         st, b = req("GET", "/api/state"); j = json.loads(b)
         assert st == 200 and {"kpis", "agents", "charts", "sprint", "requests"} <= set(j)
         st, b = req("GET", "/"); assert st == 200 and srv.token.encode() in b
+        # backlog: add/edit/delete, read-only after status change, raw text stored, concurrent adds
+        bd = os.path.join(d, "bl"); bp = backlog_path(bd)
+        it = backlog_change(bd, "add", {"kind": "bug", "text": "<script>alert(1)</script>", "area": "web", "priority": "high"})
+        assert len(open(bp).read().splitlines()) == 1 and json.loads(open(bp).readline())["text"] == "<script>alert(1)</script>" and it["status"] == "new"
+        backlog_change(bd, "edit", {"id": it["id"], "kind": "feature", "text": "x", "area": "", "priority": ""})
+        e = backlog_read(bd)[0]; assert e["kind"] == "feature" and "area" not in e and e["status"] == "new"
+        for bad in ({"kind": "x", "text": "t"}, {"kind": "bug", "text": "  "}, {"kind": "bug", "text": "t", "area": "zz"}):
+            try: backlog_change(bd, "add", bad); raise SystemExit("should reject")
+            except ValueError: pass
+        ts = [threading.Thread(target=backlog_change, args=(bd, "add", {"kind": "change", "text": str(i)})) for i in range(20)]
+        [t.start() for t in ts]; [t.join() for t in ts]
+        assert len(backlog_read(bd)) == 21 and not [f for f in os.listdir(os.path.dirname(bp)) if f.endswith(".tmp")]
+        lines = _bl_lines(bp); rec = json.loads(lines[0]); rec["status"] = "planned"; lines[0] = json.dumps(rec); _bl_save(bp, lines)
+        for op in ("edit", "delete"):
+            try: backlog_change(bd, op, {"id": it["id"], "kind": "bug", "text": "t"}); raise SystemExit("should reject")
+            except ValueError: pass
+        backlog_change(bd, "delete", {"id": backlog_read(bd)[1]["id"]}); assert len(backlog_read(bd)) == 20
+        assert req("POST", "/api/backlog", {"op": "add", "kind": "bug", "text": "t"})[0] == 403
+        assert req("POST", "/api/backlog", {"op": "add", "kind": "bug", "text": "http t"}, tk)[0] == 200 and req("POST", "/api/backlog", {"op": "zap"}, tk)[0] == 400
         srv.shutdown()
     print("self-test OK")
 
