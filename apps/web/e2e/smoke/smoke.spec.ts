@@ -1,6 +1,6 @@
 // Real API + real DB, no mocks. See README.md.
 import path from 'node:path';
-import { expect, test, request as pwRequest, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, request as pwRequest, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
 const FIX = path.resolve(__dirname, '../../../api/src/content/fixtures');

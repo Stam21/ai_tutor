@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
@@ -23,7 +22,6 @@ function isUnder15(birthDate: string) {
 }
 
 export default function SignUp() {
-  const router = useRouter();
   const [schoolType, setSchoolType] = useState('GEL');
   const [schoolClass, setSchoolClass] = useState('C');
   const [birthDate, setBirthDate] = useState('');

@@ -6,6 +6,7 @@ import { BillingController } from './billing.controller';
 import { handleWebhook } from './billing';
 
 const ev = (id: string, type: string, object: unknown) => JSON.stringify({ id, type, data: { object } });
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- typed args for mock.calls
 const stub = (status = 200) => vi.fn(async (..._a: unknown[]) => new Response('{}', { status }));
 const ctl = (db: Db, uid?: string) => new BillingController(db, { api: { getSession: async () => (uid ? { user: { id: uid } } : null) } } as never);
 const ctlWith = (db: Db, uid: string | undefined, f: ReturnType<typeof stub>) => {

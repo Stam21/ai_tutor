@@ -89,7 +89,6 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
       setForm(f); setBlocks(b); setAnswers(v.body.answers); setSteps(st); setStatus(ex.status); setLoading(false);
       setBase(JSON.stringify([f, b.map((x) => x.v), v.body.answers, st.map((x) => x.v)]));
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {

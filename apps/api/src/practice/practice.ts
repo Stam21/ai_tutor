@@ -51,6 +51,7 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
     if (!s) return null;
   }
   const { correct, freeText } = await gradeAttempt(db, input, answer);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omitted from the insert, replaced below
   const { answer: _a, correct: _c, ...rest } = input;
   const objective_ids = await objectiveIdsForVersion(db, input.exerciseVersionId);
   const exercise_id = await exerciseIdForVersion(db, input.exerciseVersionId);

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- page.evaluate on untyped window/axe globals */
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';

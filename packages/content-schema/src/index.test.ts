@@ -21,12 +21,12 @@ describe("exerciseBody", () => {
     expect(exerciseBody.safeParse(sample()).success).toBe(true);
   });
   it("rejects image without alt", () => {
-    const s = sample() as any;
+    const s = sample() as any; // eslint-disable-line @typescript-eslint/no-explicit-any
     delete s.blocks[1].alt;
     expect(exerciseBody.safeParse(s).success).toBe(false);
   });
   it("rejects a part whose answerRef is missing from answers", () => {
-    const s = sample() as any;
+    const s = sample() as any; // eslint-disable-line @typescript-eslint/no-explicit-any
     delete s.answers.b;
     const r = exerciseBody.safeParse(s);
     expect(r.success).toBe(false);

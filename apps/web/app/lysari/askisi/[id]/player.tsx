@@ -145,7 +145,9 @@ export function Player({ exerciseId, exerciseVersionId, parts, inputs }: { exerc
         void (async () => {
           try {
             await postAttempt({ idempotencyKey: key, exerciseVersionId, answer: answers[rep.ref], correct, ...(await extras()) });
-          } catch {} // queued by postAttempt
+          } catch {
+            // queued by postAttempt
+          }
         })();
       }
     } catch (x) {

@@ -6,6 +6,7 @@ import { createDb, type Db } from '../db';
 import { importDrafts } from './import';
 
 const fx = (n: string) => readFileSync(path.join(__dirname, 'fixtures', n));
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = { ok: true; value: { drafts: { status: string; title: string; versions: { createdBy: string; body: any }[] }[] } };
 
 describe('import', () => {

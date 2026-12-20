@@ -67,7 +67,7 @@ const setObjectives = async (db: Db, id: number, ids: number[]) => {
 export async function createExercise(db: Db, raw: unknown, userId: string): Promise<Result<unknown>> {
   const p = createInput.safeParse(raw);
   if (!p.success) return bad(p.error);
-  const { objectiveIds, body: _b, solution: _s, ...cols } = p.data;
+  const { objectiveIds, ...cols } = p.data;
   if (await db.query.exercise.findFirst({ where: eq(exercise.slug, cols.slug) }))
     return { ok: false, status: 409, error: 'slug exists' };
   const [ex] = await db.insert(exercise).values(cols).returning();
@@ -88,14 +88,13 @@ export async function updateExercise(db: Db, id: number, raw: unknown, userId: s
     .where(eq(exerciseVersion.exerciseId, id))
     .orderBy(desc(exerciseVersion.version))
     .limit(1);
-  let versionId = latest.id;
   if (body || sol) {
     const next = {
       body: body ?? (latest.body as typeof body)!,
       solution: sol ?? (latest.solution as typeof sol)!,
     } as z.infer<typeof createInput>;
     if (latest.publishedAt) {
-      [{ id: versionId }] = await insertVersion(db, id, latest.version + 1, next, userId); // published rows never change
+      await insertVersion(db, id, latest.version + 1, next, userId); // published rows never change
     } else {
       await db
         .update(exerciseVersion)

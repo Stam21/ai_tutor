@@ -1,3 +1,4 @@
+/* global process, console, fetch */
 // Smoke: browse -> answer -> check -> reveal for one exercise of each answer type.
 // Usage: node scripts/smoke-practice.mjs [baseUrl=http://localhost:4000]
 // Auth: SMOKE_COOKIE (a session cookie) or, outside production, POST /api/dev/sign-in.

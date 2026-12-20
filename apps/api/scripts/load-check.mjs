@@ -1,3 +1,4 @@
+/* global process, console, fetch, performance */
 // Usage: node scripts/load-check.mjs <baseUrl> <exerciseId> <answerRef> <latex> <cookie>
 // Run against a live API with a live grader; the first request warms the grader cache. Prints p95 of 100 requests.
 const [base, id, ref, latex, cookie] = process.argv.slice(2);

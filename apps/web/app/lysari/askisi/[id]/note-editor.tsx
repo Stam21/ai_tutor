@@ -35,7 +35,10 @@ export function NoteEditor({ exerciseId }: { exerciseId: number }) {
   async function save() {
     setState('saving');
     const r = await fetch(`/api/practice/notes/${exerciseId}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body: text }) }).catch(() => null);
-    if (r?.ok) (setSaved(text), setState('ok'));
+    if (r?.ok) {
+      setSaved(text);
+      setState('ok');
+    }
     else setState('error');
   }
   return (

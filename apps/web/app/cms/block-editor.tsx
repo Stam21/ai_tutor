@@ -141,7 +141,7 @@ export function BlockEditor({ blocks, setBlocks, urls, onUrl, error, onMoved }: 
             {b.type === 'image' && (
               <>
                 <ImageBlock b={b} onChange={(nb) => set(i, nb)} onUrl={onUrl} err={incomplete(b) ? error : undefined} />
-                {b.mediaId && urls[b.mediaId] && /* eslint-disable-next-line @next/next/no-img-element */ <img className="cms-thumb" src={urls[b.mediaId]} alt={b.alt} />}
+                {b.mediaId && urls[b.mediaId] && <img className="cms-thumb" src={urls[b.mediaId]} alt={b.alt} />}
               </>
             )}
             {b.type === 'table' && (

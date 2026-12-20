@@ -1,3 +1,4 @@
+/* global process, console */
 // Runs the Playwright configs, passing CLI args through. With args, a config runs only if `--list` finds a match,
 // because Playwright exits 1 on "No tests found" and starts a config's webServers even when nothing matches.
 import { spawnSync } from 'node:child_process';
