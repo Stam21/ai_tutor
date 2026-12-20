@@ -35,7 +35,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(page.getByTestId('limit-upgrade')).toHaveAttribute('href', '/syndromi');
         await expect(page.getByTestId('check-error')).toHaveCount(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-        await page.screenshot({ path: `e2e/screenshots/S04-T22-dialog-${scheme}-${w}.png` });
+        await page.screenshot({ path: `.e2e/screenshots/S04-T22-dialog-${scheme}-${w}.png` });
         await page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0);
         await expect(input).toHaveValue('4');

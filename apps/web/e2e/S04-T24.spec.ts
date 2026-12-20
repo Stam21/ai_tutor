@@ -61,7 +61,7 @@ for (const scheme of ['light', 'dark'] as const) {
       if (await ok.count()) await ok.click();
       await expect(page.locator('.ex-row').first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: `e2e/screenshots/S04-T24-${name}-${scheme}.png`, fullPage: true });
+      await page.screenshot({ path: `.e2e/screenshots/S04-T24-${name}-${scheme}.png`, fullPage: true });
     });
   }
 }

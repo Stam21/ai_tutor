@@ -1,6 +1,9 @@
 // One suite per answer type, each with a correct and an incorrect case (S03-T25). Real API and dev seeds.
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
+import { GRADER_URL } from '../playwright.config';
+
+const GRADER_PORT = process.env.E2E_GRADER_PORT ?? '8099';
 
 async function open(page: Page, baseURL: string, slug: string) {
   await page.goto('/');
@@ -8,6 +11,8 @@ async function open(page: Page, baseURL: string, slug: string) {
   const { items } = await (await page.request.get('/api/exercises')).json();
   await page.goto(`/lysari/askisi/${items.find((i: { slug: string }) => i.slug === slug).id}`);
   await expect(page.getByTestId('check-btn')).toBeVisible();
+  // Wait for hydration: keyboard presses before React attaches its handlers are lost (flaky matching test).
+  await page.waitForFunction(() => Object.keys(document.querySelector('[data-testid="check-btn"]')!).some((k) => k.startsWith('__reactProps')));
   const ok = page.getByRole('button', { name: el.legal.cookieOk });
   if (await ok.count()) await ok.click();
 }
@@ -60,6 +65,10 @@ test.describe('numeric', () => {
 });
 
 test.describe('math', () => {
+  test.beforeAll(async () => {
+    const up = await fetch(`${GRADER_URL}/openapi.json`).then((r) => r.ok, () => false);
+    test.skip(!up, `Math grader is not running. Start it: cd apps/math-grader && pip install -r requirements.txt && python3 -m uvicorn service:app --port ${GRADER_PORT}`);
+  });
   const type = async (page: Page, text: string) => {
     const f = page.getByTestId('math-input-a');
     await expect(f).toHaveAttribute('data-mode', 'mathlive');
@@ -89,6 +98,8 @@ test.describe('matching', () => {
       await page.keyboard.press('Enter');
       await page.getByTestId(`match-right-a-${j}`).focus();
       await page.keyboard.press('Enter');
+      await expect(page.getByTestId(`match-pair-a-${i}`)).toBeVisible();
+      await expect(page.getByTestId(`match-left-a-${i}`)).toBeFocused(); // the component's deferred refocus must land before the next pair
     }
     await check(page);
   };

@@ -47,7 +47,7 @@ for (const scheme of ['light', 'dark'] as const) {
         const r = await page.evaluate(() => (window as any).axe.run());
         const bad = r.violations.filter((v: any) => ['serious', 'critical'].includes(v.impact));
         expect(bad.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target).join(' | ')}`)).toEqual([]);
-        await page.screenshot({ path: `e2e/screenshots/S04-T20-${scheme}-${w}.png`, fullPage: true });
+        await page.screenshot({ path: `.e2e/screenshots/S04-T20-${scheme}-${w}.png`, fullPage: true });
       });
     });
   }

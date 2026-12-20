@@ -21,7 +21,7 @@ async function typeExpr(page: Page, touch: boolean, text: string) {
   if (!touch) return page.keyboard.type(text);
   for (const ch of text) await page.locator(`.MLK__keycap[aria-label="${ch}"]`).filter({ visible: true }).first().click();
 }
-const shot = (page: Page, scheme: string, w: string) => page.screenshot({ path: `e2e/screenshots/S03-T17-math-${scheme}-${w}.png`, fullPage: true });
+const shot = (page: Page, scheme: string, w: string) => page.screenshot({ path: `.e2e/screenshots/S03-T17-math-${scheme}-${w}.png`, fullPage: true });
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [w, size] of Object.entries(SIZES)) {
@@ -70,7 +70,7 @@ test.describe('360px with the virtual keyboard', () => {
       expect(b.y, id).toBeGreaterThanOrEqual(0);
     }
     expect(await noHScroll(page)).toBe(true);
-    await page.screenshot({ path: 'e2e/screenshots/S03-T17-keyboard-light-360.png' });
+    await page.screenshot({ path: '.e2e/screenshots/S03-T17-keyboard-light-360.png' });
     await page.getByTestId('math-keyboard-toggle-a').click(); // dismissible; value kept
     await expect.poll(kb).toBeNull();
     expect(await f.evaluate((e: any) => e.value)).toContain('2');

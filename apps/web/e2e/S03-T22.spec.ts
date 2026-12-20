@@ -27,7 +27,7 @@ test('offline attempt is saved, then sent once with its original key on reconnec
   const queued = await page.evaluate(() => JSON.parse(localStorage.getItem('attempt-queue') ?? '[]'));
   expect(queued).toHaveLength(1);
   expect(posts).toHaveLength(0);
-  await page.screenshot({ path: `e2e/screenshots/S03-T22-offline.png`, fullPage: true });
+  await page.screenshot({ path: `.e2e/screenshots/S03-T22-offline.png`, fullPage: true });
 
   await context.setOffline(false);
   await expect.poll(() => posts.length).toBe(1);
@@ -50,6 +50,6 @@ for (const scheme of ['light', 'dark'] as const)
       await page.getByTestId('numeric-a').fill('1');
       await page.getByTestId('check-btn').click();
       await expect(page.getByTestId('offline-saved')).toBeVisible();
-      await page.screenshot({ path: `e2e/screenshots/S03-T22-${scheme}-${name}.png`, fullPage: true });
+      await page.screenshot({ path: `.e2e/screenshots/S03-T22-${scheme}-${name}.png`, fullPage: true });
       await context.setOffline(false);
     });

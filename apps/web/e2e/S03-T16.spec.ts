@@ -18,7 +18,7 @@ async function open(page: Page, slug: string) {
   if (await ok.count()) await ok.click();
 }
 const fb = (page: Page) => page.getByTestId('feedback-a');
-const shot = (page: Page, name: string, scheme: string, w: string) => page.screenshot({ path: `e2e/screenshots/S03-T16-${name}-${scheme}-${w}.png`, fullPage: true });
+const shot = (page: Page, name: string, scheme: string, w: string) => page.screenshot({ path: `.e2e/screenshots/S03-T16-${name}-${scheme}-${w}.png`, fullPage: true });
 
 test('Σωστό/Λάθος labels equal the values the API accepts', () => {
   expect([el.answer.true, el.answer.false]).toEqual(['Σωστό', 'Λάθος']);

@@ -60,7 +60,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await open(page, 'weak', baseURL!);
       await expect(page.getByTestId('gia-mena-reason')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: `e2e/screenshots/S04-T19-${name}-${scheme}.png`, fullPage: true });
+      await page.screenshot({ path: `.e2e/screenshots/S04-T19-${name}-${scheme}.png`, fullPage: true });
     });
   }
 }
