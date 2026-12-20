@@ -30,7 +30,10 @@ export const resendEmail: SendEmail = async (to, subject, text) => {
 
 /** Boot check: production must not fall back to the throwing console sender. */
 export function assertEmailConfig() {
-  if (process.env.NODE_ENV === 'production' && (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM))
+  if (
+    process.env.NODE_ENV === 'production' &&
+    (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
+  )
     throw new Error('RESEND_API_KEY and EMAIL_FROM are required in production');
 }
 

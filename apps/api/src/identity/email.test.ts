@@ -1,11 +1,10 @@
-import { eq } from 'drizzle-orm';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createDb, type Db } from '../db';
 import { resendConsent, sendConsentRequest } from './consent';
 import { assertEmailConfig, defaultEmail } from './email';
 import { requestParentLink } from './parent';
 import { validateProfile } from './profile';
-import { consentToken, user } from './schema';
+import { user } from './schema';
 
 describe('resend email', () => {
   let db: Db;
@@ -22,7 +21,9 @@ describe('resend email', () => {
       schoolClass: 'A',
     });
     if (!r.ok) throw new Error(r.error);
-    await db.insert(user).values({ id: 'kid', name: 'kid', email: 'kid@example.com', role: 'student', ...r.profile });
+    await db
+      .insert(user)
+      .values({ id: 'kid', name: 'kid', email: 'kid@example.com', role: 'student', ...r.profile });
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -42,22 +43,32 @@ describe('resend email', () => {
 
   it('logs a 5xx without address or body, and a resend then works', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('bad', { status: 503 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('bad', { status: 503 })),
+    );
     const first = await requestParentLink(db, defaultEmail, 'kid', PE);
     expect(first.ok).toBe(false);
     const logged = JSON.stringify(err.mock.calls);
     expect(logged).toContain('503');
     expect(logged).not.toContain(PE);
     expect(logged).not.toContain('token=');
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 200 })),
+    );
     expect((await requestParentLink(db, defaultEmail, 'kid', PE)).ok).toBe(true);
   });
 
   it('consent resend: 503 is not ok and clears the cooldown, then resend works; cooldown and ineligible users are refused', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await db.insert(user).values({
-      id: 'young', name: 'Young', email: 'young@example.com', role: 'student',
-      parentEmail: PE, consentStatus: 'pending',
+      id: 'young',
+      name: 'Young',
+      email: 'young@example.com',
+      role: 'student',
+      parentEmail: PE,
+      consentStatus: 'pending',
     });
     const f1 = vi.fn(async () => new Response('bad', { status: 503 }));
     vi.stubGlobal('fetch', f1);
@@ -76,7 +87,12 @@ describe('resend email', () => {
 
   it('rethrows network errors logging only the name; prod boot needs config', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError(`fail ${PE}`); }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError(`fail ${PE}`);
+      }),
+    );
     await expect(defaultEmail(PE, 's', 't')).rejects.toThrow();
     expect(JSON.stringify(err.mock.calls)).toContain('TypeError');
     expect(JSON.stringify(err.mock.calls)).not.toContain(PE);

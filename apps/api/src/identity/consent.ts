@@ -67,8 +67,15 @@ export async function resendConsent(db: Db, sendEmail: SendEmail, userId: string
         gt(consentToken.expiresAt, new Date(Date.now() + TTL_MS - COOLDOWN_MS)),
       ),
     );
-  if (recent.length) return { ok: false as const, error: 'Περίμενε λίγα λεπτά πριν ζητήσεις νέο email.' };
+  if (recent.length)
+    return { ok: false as const, error: 'Περίμενε λίγα λεπτά πριν ζητήσεις νέο email.' };
   await db.delete(consentToken).where(eq(consentToken.userId, userId));
-  const sent = await sendConsentRequest(db, sendEmail, { id: s.id, name: s.name, parentEmail: s.parentEmail });
-  return sent ? { ok: true as const } : { ok: false as const, error: 'Δεν στάλθηκε το email. Δοκίμασε ξανά.' };
+  const sent = await sendConsentRequest(db, sendEmail, {
+    id: s.id,
+    name: s.name,
+    parentEmail: s.parentEmail,
+  });
+  return sent
+    ? { ok: true as const }
+    : { ok: false as const, error: 'Δεν στάλθηκε το email. Δοκίμασε ξανά.' };
 }
