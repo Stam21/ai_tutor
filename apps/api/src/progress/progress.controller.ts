@@ -6,6 +6,7 @@ import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
 import { dashboard, dashboardQuery } from './dashboard';
 import { weeklyLeaderboard } from './leaderboard';
+import { progressSummary } from './xp-worker';
 
 @Controller('progress')
 export class ProgressController {
@@ -13,6 +14,13 @@ export class ProgressController {
     @Inject(DB) private readonly db: Db,
     @Inject(AUTH) private readonly auth: Auth,
   ) {}
+
+  @Get('me')
+  async me(@HeadersParam() headers: Record<string, string>) {
+    const session = await this.auth.api.getSession({ headers: new Headers(headers) });
+    if (!session) throw new UnauthorizedException();
+    return progressSummary(this.db, session.user.id);
+  }
 
   @Get('dashboard')
   async dashboard(@Query() raw: unknown, @HeadersParam() headers: Record<string, string>) {
