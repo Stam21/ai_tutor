@@ -13,8 +13,12 @@ const PAGE = 20;
 // shortcut: N+1 fetch of GET /exercises/:id per row (browser-cached), replace with a batch read when a user has more than 20 saved items.
 async function load(kind: Kind): Promise<Item[]> {
   const [ids, subjects] = await Promise.all([
-    fetch(`/api/practice/${kind}`).then((r) => (r.ok ? (r.json() as Promise<{ exerciseIds: number[] }>) : Promise.reject(new Error()))),
-    fetch('/api/subjects').then((r) => (r.ok ? (r.json() as Promise<{ slug: string; name: string }[]>) : [])).catch(() => []),
+    fetch(`/api/practice/${kind}`).then((r) =>
+      r.ok ? (r.json() as Promise<{ exerciseIds: number[] }>) : Promise.reject(new Error()),
+    ),
+    fetch('/api/subjects')
+      .then((r) => (r.ok ? (r.json() as Promise<{ slug: string; name: string }[]>) : []))
+      .catch(() => []),
   ]);
   const name = new Map(subjects.map((s) => [s.slug, s.name]));
   return Promise.all(
@@ -53,7 +57,9 @@ export function LibraryList({ kind }: { kind: Kind }) {
   async function remove(it: Item, index: number) {
     setBusy((b) => [...b, it.id]);
     setRowErr((e) => e.filter((x) => x !== it.id));
-    const r = await fetch(`/api/practice/bookmarks/${it.id}`, { method: 'DELETE' }).catch(() => null);
+    const r = await fetch(`/api/practice/bookmarks/${it.id}`, { method: 'DELETE' }).catch(
+      () => null,
+    );
     setBusy((b) => b.filter((x) => x !== it.id));
     if (!r?.ok) return setRowErr((e) => [...e, it.id]);
     setItems((l) => l && l.filter((x) => x.id !== it.id));
@@ -71,20 +77,26 @@ export function LibraryList({ kind }: { kind: Kind }) {
       return (
         <div role="alert" className="notice lib-empty" data-testid="library-error">
           <p>{el.library.loadError}</p>
-          <button type="button" className="btn" onClick={run}>{el.library.retry}</button>
+          <button type="button" className="btn" onClick={run}>
+            {el.library.retry}
+          </button>
         </div>
       );
     if (!items)
       return (
         <div aria-busy="true">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton-row" style={{ marginBottom: 'var(--s2)' }} />)}
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton-row" style={{ marginBottom: 'var(--s2)' }} />
+          ))}
         </div>
       );
     if (items.length === 0)
       return (
         <div className="notice lib-empty" data-testid="library-empty">
           <p>{kind === 'bookmarks' ? el.library.bookmarksEmpty : el.library.mistakesEmpty}</p>
-          <Link href="/lysari" className="btn">{el.library.browse}</Link>
+          <Link href="/lysari" className="btn">
+            {el.library.browse}
+          </Link>
         </div>
       );
     return (
@@ -93,28 +105,55 @@ export function LibraryList({ kind }: { kind: Kind }) {
           {items.slice(0, shown).map((it, i) => (
             <li key={it.id} className="lib-row" data-testid={`library-row-${it.id}`}>
               <div className="ex-main">
-                {it.title === null ? <span>{el.library.unavailable}</span> : <Link href={`/lysari/askisi/${it.id}`}><strong>{it.title}</strong></Link>}
+                {it.title === null ? (
+                  <span>{el.library.unavailable}</span>
+                ) : (
+                  <Link href={`/lysari/askisi/${it.id}`}>
+                    <strong>{it.title}</strong>
+                  </Link>
+                )}
                 {it.title !== null && <small>{it.subject}</small>}
               </div>
               {kind === 'bookmarks' && (
-                <button type="button" className="btn secondary" data-testid={`library-remove-${it.id}`} aria-label={el.library.removeLabel(it.title ?? el.library.unavailable)} disabled={busy.includes(it.id)} onClick={() => remove(it, i)}>
+                <button
+                  type="button"
+                  className="btn secondary"
+                  data-testid={`library-remove-${it.id}`}
+                  aria-label={el.library.removeLabel(it.title ?? el.library.unavailable)}
+                  disabled={busy.includes(it.id)}
+                  onClick={() => remove(it, i)}
+                >
                   <StarIcon filled />
                 </button>
               )}
-              {rowErr.includes(it.id) && <p role="alert" className="err">{el.library.rowError}</p>}
+              {rowErr.includes(it.id) && (
+                <p role="alert" className="err">
+                  {el.library.rowError}
+                </p>
+              )}
             </li>
           ))}
         </ul>
-        {items.length > shown && <button type="button" className="btn secondary" onClick={() => setShown((n) => n + PAGE)}>{el.library.more}</button>}
+        {items.length > shown && (
+          <button type="button" className="btn secondary" onClick={() => setShown((n) => n + PAGE)}>
+            {el.library.more}
+          </button>
+        )}
       </>
     );
   };
 
   return (
     <div className="lib" data-testid={`library-${kind}`}>
-      <h1 ref={h1} tabIndex={-1}>{t}</h1>
-      <p className="hint">{kind === 'bookmarks' ? el.library.bookmarksIntro : el.library.mistakesIntro}</p>
-      <div role="status" className="sr" data-testid="library-status">{status}</div>
+      <h1 ref={h1} tabIndex={-1}>
+        {t}
+      </h1>
+      <p className="hint">
+        {kind === 'bookmarks' ? el.library.bookmarksIntro : el.library.mistakesIntro}
+      </p>
+      <div role="status" className="sr" data-testid="library-status">
+        {status}
+      </div>
       {body()}
     </div>
   );

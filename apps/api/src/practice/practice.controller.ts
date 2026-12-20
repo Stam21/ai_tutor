@@ -1,4 +1,21 @@
-import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, Body, Controller, Delete, Get, HttpCode, Param, Put, Headers as HeadersParam, Inject, Post, UnauthorizedException, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Put,
+  Headers as HeadersParam,
+  Inject,
+  Post,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { EntitlementGuard, sessionOf } from '../marketplace/entitlement.guard';
 import { z } from 'zod';
 import { DB } from '../db.module';
@@ -7,7 +24,17 @@ import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
 import { getPublished, getPublishedAnswers } from '../content/public';
 import { checkAnswers, checkInput } from './check';
-import { addBookmark, bookmarkInput, exerciseIdParam, getNote, listBookmarks, mistakes, noteInput, putNote, removeBookmark } from './library';
+import {
+  addBookmark,
+  bookmarkInput,
+  exerciseIdParam,
+  getNote,
+  listBookmarks,
+  mistakes,
+  noteInput,
+  putNote,
+  removeBookmark,
+} from './library';
 import { dueReviews } from './reviews';
 import { attemptInput, recordAttempt, revealFor, revealInput, startSession } from './practice';
 
@@ -33,7 +60,11 @@ export class PracticeController {
   async attempt(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     const userId = await this.userId(headers);
     const p = attemptInput.safeParse(raw);
-    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    if (!p.success)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: z.flattenError(p.error),
+      });
     const id = await recordAttempt(this.db, userId, p.data);
     if (id === null) throw new BadRequestException('Unknown session');
     return { id };
@@ -45,7 +76,11 @@ export class PracticeController {
   async check(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     await this.userId(headers);
     const p = checkInput.safeParse(raw);
-    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    if (!p.success)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: z.flattenError(p.error),
+      });
     const specs = await getPublishedAnswers(this.db, p.data.exerciseId);
     if (!specs) throw new NotFoundException();
     const results = await checkAnswers(specs, p.data.answers);
@@ -59,17 +94,36 @@ export class PracticeController {
   async reveal(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     const userId = await this.userId(headers);
     // Any extra key (e.g. a step index) is an attempt to choose a step: refuse.
-    if (raw && typeof raw === 'object' && Object.keys(raw).some((k) => k !== 'attemptId' && k !== 'level')) throw new ConflictException('Steps are revealed in order only');
+    if (
+      raw &&
+      typeof raw === 'object' &&
+      Object.keys(raw).some((k) => k !== 'attemptId' && k !== 'level')
+    )
+      throw new ConflictException('Steps are revealed in order only');
     const p = revealInput.safeParse(raw);
-    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    if (!p.success)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: z.flattenError(p.error),
+      });
     const r = await revealFor(this.db, userId, p.data);
     if (r.status === 200) return r.body;
-    throw new (r.status === 403 ? ForbiddenException : r.status === 404 ? NotFoundException : ConflictException)(r.message);
+    throw new (
+      r.status === 403
+        ? ForbiddenException
+        : r.status === 404
+          ? NotFoundException
+          : ConflictException
+    )(r.message);
   }
 
   private parse<T>(schema: z.ZodType<T>, raw: unknown) {
     const p = schema.safeParse(raw);
-    if (!p.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(p.error) });
+    if (!p.success)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: z.flattenError(p.error),
+      });
     return p.data;
   }
 
@@ -83,12 +137,19 @@ export class PracticeController {
   @HttpCode(204)
   async addBookmark(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     const userId = await this.userId(headers);
-    await addBookmark(this.db, userId, await this.published(this.parse(bookmarkInput, raw).exerciseId));
+    await addBookmark(
+      this.db,
+      userId,
+      await this.published(this.parse(bookmarkInput, raw).exerciseId),
+    );
   }
 
   @Delete('bookmarks/:exerciseId')
   @HttpCode(204)
-  async removeBookmark(@Param('exerciseId') id: string, @HeadersParam() headers: Record<string, string>) {
+  async removeBookmark(
+    @Param('exerciseId') id: string,
+    @HeadersParam() headers: Record<string, string>,
+  ) {
     const userId = await this.userId(headers);
     await removeBookmark(this.db, userId, this.parse(exerciseIdParam, id));
   }
@@ -108,7 +169,11 @@ export class PracticeController {
   }
 
   @Put('notes/:exerciseId')
-  async putNote(@Param('exerciseId') id: string, @Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+  async putNote(
+    @Param('exerciseId') id: string,
+    @Body() raw: unknown,
+    @HeadersParam() headers: Record<string, string>,
+  ) {
     const userId = await this.userId(headers);
     const { body } = this.parse(noteInput, raw);
     await putNote(this.db, userId, await this.published(id), body);

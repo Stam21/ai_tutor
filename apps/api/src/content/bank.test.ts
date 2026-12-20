@@ -2,7 +2,14 @@ import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { exerciseBody, solution } from '@ai-tutor/content-schema';
 import { createDb, type Db } from '../db';
-import { chapter, learningObjective, objectivePrerequisite, section, subject, book } from '../curriculum/schema';
+import {
+  chapter,
+  learningObjective,
+  objectivePrerequisite,
+  section,
+  subject,
+  book,
+} from '../curriculum/schema';
 import { subjectTree } from '../curriculum/curriculum';
 import { seedCurriculum } from '../curriculum/seed';
 import { importBank } from './bank';
@@ -19,13 +26,43 @@ describe('math roadmap seed', () => {
     const [m] = await db.select().from(subject).where(eq(subject.slug, 'math'));
     const tree = await subjectTree(db, m.id);
     const chapters = tree!.books[0].chapters;
-    expect(chapters.map((c) => c.title)).toEqual(['Κεφάλαιο 1: Όριο – Συνέχεια', 'Κεφάλαιο 2: Διαφορικός Λογισμός', 'Κεφάλαιο 3: Ολοκληρωτικός Λογισμός']);
-    expect(chapters[0].sections.map((s) => s.title.slice(0, 3))).toEqual(['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8']);
-    expect(chapters[1].sections.map((s) => s.title.slice(0, 4).trim())).toEqual(['2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7', '2.8', '2.9', '2.10']);
-    expect(chapters[2].sections.map((s) => s.title.slice(0, 3))).toEqual(['3.1', '3.2', '3.4', '3.5', '3.7']);
+    expect(chapters.map((c) => c.title)).toEqual([
+      'Κεφάλαιο 1: Όριο – Συνέχεια',
+      'Κεφάλαιο 2: Διαφορικός Λογισμός',
+      'Κεφάλαιο 3: Ολοκληρωτικός Λογισμός',
+    ]);
+    expect(chapters[0].sections.map((s) => s.title.slice(0, 3))).toEqual([
+      '1.1',
+      '1.2',
+      '1.3',
+      '1.4',
+      '1.5',
+      '1.6',
+      '1.7',
+      '1.8',
+    ]);
+    expect(chapters[1].sections.map((s) => s.title.slice(0, 4).trim())).toEqual([
+      '2.1',
+      '2.2',
+      '2.3',
+      '2.4',
+      '2.5',
+      '2.6',
+      '2.7',
+      '2.8',
+      '2.9',
+      '2.10',
+    ]);
+    expect(chapters[2].sections.map((s) => s.title.slice(0, 3))).toEqual([
+      '3.1',
+      '3.2',
+      '3.4',
+      '3.5',
+      '3.7',
+    ]);
     expect((await db.select().from(learningObjective)).length).toBeGreaterThan(40);
     expect((await db.select().from(objectivePrerequisite)).length).toBeGreaterThan(40);
-    expect((await db.select().from(book).where(eq(book.subjectId, m.id)))).toHaveLength(1);
+    expect(await db.select().from(book).where(eq(book.subjectId, m.id))).toHaveLength(1);
     expect((await db.select().from(chapter)).length).toBeGreaterThan(0);
     expect((await db.select().from(section)).length).toBeGreaterThan(0);
   });
@@ -43,7 +80,11 @@ describe('importBank', () => {
     expect(first.imported).toBeGreaterThanOrEqual(80);
     const rows = await db.select().from(exercise).where(eq(exercise.subject, 'math'));
     expect(rows).toHaveLength(first.imported);
-    expect(rows.every((r) => r.status === 'review' && r.currentVersionId === null && r.license === 'original')).toBe(true);
+    expect(
+      rows.every(
+        (r) => r.status === 'review' && r.currentVersionId === null && r.license === 'original',
+      ),
+    ).toBe(true);
     const versions = await db.select().from(exerciseVersion);
     expect(versions.every((v) => v.publishedAt === null)).toBe(true);
     for (const v of versions) {

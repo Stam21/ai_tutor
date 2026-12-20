@@ -36,13 +36,21 @@ export async function requestParentLink(
     const recent = await tx
       .select()
       .from(parentLinkToken)
-      .where(and(eq(parentLinkToken.studentId, studentId), gt(parentLinkToken.expiresAt, new Date(Date.now() + TTL_MS - COOLDOWN_MS))));
+      .where(
+        and(
+          eq(parentLinkToken.studentId, studentId),
+          gt(parentLinkToken.expiresAt, new Date(Date.now() + TTL_MS - COOLDOWN_MS)),
+        ),
+      );
     if (recent.length) return false;
     await tx.delete(parentLinkToken).where(eq(parentLinkToken.studentId, studentId));
-    await tx.insert(parentLinkToken).values({ tokenHash: hash(token), studentId, expiresAt: new Date(Date.now() + TTL_MS) });
+    await tx
+      .insert(parentLinkToken)
+      .values({ tokenHash: hash(token), studentId, expiresAt: new Date(Date.now() + TTL_MS) });
     return true;
   });
-  if (!allowed) return { ok: false as const, error: 'Περίμενε λίγα λεπτά πριν ζητήσεις νέο σύνδεσμο.' };
+  if (!allowed)
+    return { ok: false as const, error: 'Περίμενε λίγα λεπτά πριν ζητήσεις νέο σύνδεσμο.' };
   try {
     await sendEmail(
       parentEmail,

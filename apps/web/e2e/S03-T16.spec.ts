@@ -1,13 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
-const SIZES = { '360': { width: 360, height: 740 }, desktop: { width: 1280, height: 800 } } as const;
-const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+const SIZES = {
+  '360': { width: 360, height: 740 },
+  desktop: { width: 1280, height: 800 },
+} as const;
+const noHScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 const SOLUTION = 'πολυώνυμο'; // free-text model answer text, must not leak before submit
 
 async function signIn(page: Page, baseURL: string) {
   await page.goto('/');
-  await page.request.post('/api/auth/sign-in/email', { data: { email: 'test@example.com', password: 'test' }, headers: { origin: baseURL } });
+  await page.request.post('/api/auth/sign-in/email', {
+    data: { email: 'test@example.com', password: 'test' },
+    headers: { origin: baseURL },
+  });
 }
 // Real published seeds, found by slug through the public list.
 async function open(page: Page, slug: string) {
@@ -18,7 +25,8 @@ async function open(page: Page, slug: string) {
   if (await ok.count()) await ok.click();
 }
 const fb = (page: Page) => page.getByTestId('feedback-a');
-const shot = (page: Page, name: string, scheme: string, w: string) => page.screenshot({ path: `.e2e/screenshots/S03-T16-${name}-${scheme}-${w}.png`, fullPage: true });
+const shot = (page: Page, name: string, scheme: string, w: string) =>
+  page.screenshot({ path: `.e2e/screenshots/S03-T16-${name}-${scheme}-${w}.png`, fullPage: true });
 
 test('Σωστό/Λάθος labels equal the values the API accepts', () => {
   expect([el.answer.true, el.answer.false]).toEqual(['Σωστό', 'Λάθος']);
@@ -90,7 +98,9 @@ for (const scheme of ['light', 'dark'] as const) {
         await shot(page, 'fillblank', scheme, w);
       });
 
-      test('free text: model answer and criteria hidden until submit; self-assessment saved on the attempt', async ({ page }) => {
+      test('free text: model answer and criteria hidden until submit; self-assessment saved on the attempt', async ({
+        page,
+      }) => {
         const bodies: string[] = [];
         let reveals = 0;
         page.on('response', async (r) => {
@@ -108,7 +118,11 @@ for (const scheme of ['light', 'dark'] as const) {
 
         const attempts: { body: string; resp: Promise<string> }[] = [];
         page.on('request', (rq) => {
-          if (rq.url().endsWith('/practice/attempts')) attempts.push({ body: rq.postData() ?? '', resp: rq.response().then((r) => r!.text()) });
+          if (rq.url().endsWith('/practice/attempts'))
+            attempts.push({
+              body: rq.postData() ?? '',
+              resp: rq.response().then((r) => r!.text()),
+            });
         });
         await page.getByTestId('check-btn').click();
         await expect(fb(page)).toHaveAttribute('data-state', 'pending');
@@ -137,6 +151,8 @@ test('anonymous check shows the login link and keeps the typed answer', async ({
   await open(page, 'dev-numeric');
   await page.getByTestId('numeric-a').fill('4');
   await page.getByTestId('check-btn').click();
-  await expect(page.getByTestId('check-error').getByRole('link', { name: el.player.loginToCheck })).toHaveAttribute('href', '/syndesi');
+  await expect(
+    page.getByTestId('check-error').getByRole('link', { name: el.player.loginToCheck }),
+  ).toHaveAttribute('href', '/syndesi');
   await expect(page.getByTestId('numeric-a')).toHaveValue('4');
 });

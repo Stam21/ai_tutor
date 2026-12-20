@@ -47,9 +47,16 @@ export function presignPut(key: string, now = new Date()) {
     .map(([k, v]) => `${enc(k)}=${enc(v)}`)
     .join('&');
   const canonical = ['PUT', `/${key}`, q, `host:${host}\n`, 'host', 'UNSIGNED-PAYLOAD'].join('\n');
-  const toSign = ['AWS4-HMAC-SHA256', amz, scope, createHash('sha256').update(canonical).digest('hex')].join('\n');
+  const toSign = [
+    'AWS4-HMAC-SHA256',
+    amz,
+    scope,
+    createHash('sha256').update(canonical).digest('hex'),
+  ].join('\n');
   const h = (k: Buffer | string, d: string) => createHmac('sha256', k).update(d).digest();
-  const sig = createHmac('sha256', h(h(h(h('AWS4' + sk, day), region), 's3'), 'aws4_request')).update(toSign).digest('hex');
+  const sig = createHmac('sha256', h(h(h(h('AWS4' + sk, day), region), 's3'), 'aws4_request'))
+    .update(toSign)
+    .digest('hex');
   return { host, url: `https://${host}/${key}?${q}&X-Amz-Signature=${sig}` };
 }
 
@@ -60,8 +67,12 @@ export async function createMedia(db: Db, raw: unknown) {
   const id = randomUUID();
   const file = `${id}.${EXT[d.mimeType]}`;
   const s3 = !!process.env.S3_BUCKET;
-  const url = s3 ? `https://${process.env.S3_BUCKET}.s3.${process.env.AWS_REGION ?? 'eu-central-1'}.amazonaws.com/${file}` : `/api/media/${file}`;
-  await db.insert(media).values({ id, url, mimeType: d.mimeType, alt: d.alt, width: d.width, height: d.height });
+  const url = s3
+    ? `https://${process.env.S3_BUCKET}.s3.${process.env.AWS_REGION ?? 'eu-central-1'}.amazonaws.com/${file}`
+    : `/api/media/${file}`;
+  await db
+    .insert(media)
+    .values({ id, url, mimeType: d.mimeType, alt: d.alt, width: d.width, height: d.height });
   const upload = s3
     ? { method: 'PUT', url: presignPut(file).url, headers: {} }
     : { method: 'PUT', url: `/api/cms/media/${id}/file`, headers: { 'Content-Type': d.mimeType } };
@@ -71,11 +82,18 @@ export async function createMedia(db: Db, raw: unknown) {
 export type StoreResult = { ok: true } | { ok: false; status: 404 | 400; error: string };
 
 // Mime and size are checked against the registered record before anything touches disk.
-export async function storeLocal(db: Db, id: string, contentType: string | undefined, data: Buffer): Promise<StoreResult> {
+export async function storeLocal(
+  db: Db,
+  id: string,
+  contentType: string | undefined,
+  data: Buffer,
+): Promise<StoreResult> {
   const [row] = await db.select().from(media).where(eq(media.id, id));
   if (!row) return { ok: false, status: 404, error: 'unknown media' };
-  if (contentType?.split(';')[0] !== row.mimeType) return { ok: false, status: 400, error: 'mime mismatch' };
-  if (data.length === 0 || data.length > MAX_BYTES) return { ok: false, status: 400, error: 'bad size' };
+  if (contentType?.split(';')[0] !== row.mimeType)
+    return { ok: false, status: 400, error: 'mime mismatch' };
+  if (data.length === 0 || data.length > MAX_BYTES)
+    return { ok: false, status: 400, error: 'bad size' };
   await mkdir(localDir(), { recursive: true });
   await writeFile(path.join(localDir(), `${id}.${EXT[row.mimeType]}`), data);
   return { ok: true };

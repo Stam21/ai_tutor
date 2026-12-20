@@ -1,9 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- page.evaluate on untyped window/axe globals */
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const SIZES = { '360': { width: 360, height: 740 }, desktop: { width: 1280, height: 800 } } as const;
+const SIZES = {
+  '360': { width: 360, height: 740 },
+  desktop: { width: 1280, height: 800 },
+} as const;
 
 async function exerciseId(page: Page, slug: string) {
   const { items } = await (await page.request.get('/api/exercises')).json();
@@ -40,27 +44,48 @@ for (const scheme of ['light', 'dark'] as const) {
         await dismissCookies(page);
         await expect(page.locator('main h1').first()).toBeVisible();
         await page.evaluate(() => (document.activeElement as HTMLElement)?.blur()); // start from the page top
-        await page.evaluate((h) => { (window as any).__href = h; }, `/lysari/askisi/${id}`);
-        await tabTo(page, () => (document.activeElement as HTMLAnchorElement).getAttribute('href')?.split('?')[0] === (window as any).__href);
+        await page.evaluate((h) => {
+          (window as any).__href = h;
+        }, `/lysari/askisi/${id}`);
+        await tabTo(
+          page,
+          () =>
+            (document.activeElement as HTMLAnchorElement).getAttribute('href')?.split('?')[0] ===
+            (window as any).__href,
+        );
         await page.keyboard.press('Enter');
         await expect(page.getByTestId('check-btn')).toBeVisible();
 
         await tabTo(page, () => document.activeElement?.id === 'freetext-a');
         await page.keyboard.type('Είναι πολυώνυμο, άρα παραγωγίσιμη.');
-        await tabTo(page, () => document.activeElement?.getAttribute('data-testid') === 'check-btn');
+        await tabTo(
+          page,
+          () => document.activeElement?.getAttribute('data-testid') === 'check-btn',
+        );
         await page.keyboard.press('Enter');
         await expect(page.getByTestId('fbwrap-a').getByTestId('feedback-a')).toBeVisible();
         await expect(page.getByTestId('reveal-a')).toBeVisible();
 
-        await tabTo(page, () => document.activeElement?.getAttribute('data-testid') === 'reveal-hint-btn');
+        await tabTo(
+          page,
+          () => document.activeElement?.getAttribute('data-testid') === 'reveal-hint-btn',
+        );
         await page.keyboard.press('Space');
-        await expect(page.getByTestId('reveal-hint').or(page.getByTestId('reveal-nohint'))).toBeVisible();
-        await page.screenshot({ path: `.e2e/screenshots/S03-T24-keyboard-${scheme}-${w}.png`, fullPage: true });
+        await expect(
+          page.getByTestId('reveal-hint').or(page.getByTestId('reveal-nohint')),
+        ).toBeVisible();
+        await page.screenshot({
+          path: `.e2e/screenshots/S03-T24-keyboard-${scheme}-${w}.png`,
+          fullPage: true,
+        });
       });
 
       test('feedback renders inside role=status', async ({ page, baseURL }) => {
         await page.goto('/');
-        await page.request.post('/api/auth/sign-in/email', { data: { email: 'test@example.com', password: 'test' }, headers: { origin: baseURL! } });
+        await page.request.post('/api/auth/sign-in/email', {
+          data: { email: 'test@example.com', password: 'test' },
+          headers: { origin: baseURL! },
+        });
         await page.goto(`/lysari/askisi/${await exerciseId(page, 'dev-true-false')}`);
         await dismissCookies(page);
         await page.getByTestId('tf-a-true').check();
@@ -70,15 +95,23 @@ for (const scheme of ['light', 'dark'] as const) {
 
       test('axe: no serious/critical on browse and player', async ({ page }) => {
         expect((await page.request.post('/api/dev/sign-in')).ok()).toBe(true);
-        for (const [name, path] of [['browse', '/lysari'], ['player', `/lysari/askisi/${await exerciseId(page, 'dev-free-text')}`]]) {
+        for (const [name, path] of [
+          ['browse', '/lysari'],
+          ['player', `/lysari/askisi/${await exerciseId(page, 'dev-free-text')}`],
+        ]) {
           await page.goto(path);
           await dismissCookies(page);
           await expect(page.locator('main h1').first()).toBeVisible();
           await page.evaluate(AXE);
           const r = await page.evaluate(() => (window as any).axe.run());
           const bad = r.violations.filter((v: any) => ['serious', 'critical'].includes(v.impact));
-          expect(bad.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target).join(' | ')}`)).toEqual([]);
-          await page.screenshot({ path: `.e2e/screenshots/S03-T24-${name}-${scheme}-${w}.png`, fullPage: true });
+          expect(
+            bad.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target).join(' | ')}`),
+          ).toEqual([]);
+          await page.screenshot({
+            path: `.e2e/screenshots/S03-T24-${name}-${scheme}-${w}.png`,
+            fullPage: true,
+          });
         }
       });
     });

@@ -10,8 +10,14 @@ export const GRADER_URL = GRADER;
 export const API_LOG = '.e2e/api.log';
 // Call in a math spec's beforeAll: skips (naming the start command) when the python grader is not up.
 export async function skipUnlessGrader(skip: (cond: boolean, msg: string) => void) {
-  const up = await fetch(`${GRADER}/openapi.json`).then((r) => r.ok, () => false);
-  skip(!up, `Math grader is not running. Start it: cd apps/math-grader && pip install -r requirements.txt && python3 -m uvicorn service:app --port ${GRADER_PORT}`);
+  const up = await fetch(`${GRADER}/openapi.json`).then(
+    (r) => r.ok,
+    () => false,
+  );
+  skip(
+    !up,
+    `Math grader is not running. Start it: cd apps/math-grader && pip install -r requirements.txt && python3 -m uvicorn service:app --port ${GRADER_PORT}`,
+  );
 }
 
 export default defineConfig({

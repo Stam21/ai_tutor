@@ -15,8 +15,24 @@ async function asStudent(page: Page) {
   await page.route('**/api/auth/get-session*', (r) =>
     r.fulfill({
       json: {
-        session: { id: 's', userId: 'u', token: 't', expiresAt: new Date(Date.now() + 36e5).toISOString(), createdAt: now, updatedAt: now },
-        user: { id: 'u', name: 'Student', email: 's@example.com', emailVerified: true, createdAt: now, updatedAt: now, role: 'student', consentStatus: 'granted' },
+        session: {
+          id: 's',
+          userId: 'u',
+          token: 't',
+          expiresAt: new Date(Date.now() + 36e5).toISOString(),
+          createdAt: now,
+          updatedAt: now,
+        },
+        user: {
+          id: 'u',
+          name: 'Student',
+          email: 's@example.com',
+          emailVerified: true,
+          createdAt: now,
+          updatedAt: now,
+          role: 'student',
+          consentStatus: 'granted',
+        },
       },
     }),
   );
@@ -34,7 +50,9 @@ test('anonymous users go to sign-in', async ({ page }) => {
   await expect(page).toHaveURL(/\/syndesi/);
 });
 
-test('author builds a 3-part exercise with formula and image, saves a draft; server errors show at fields', async ({ page }) => {
+test('author builds a 3-part exercise with formula and image, saves a draft; server errors show at fields', async ({
+  page,
+}) => {
   await asAuthor(page);
   await page.goto('/cms/neo');
   const subject = page.getByLabel(el.cms.subject);
@@ -50,7 +68,14 @@ test('author builds a 3-part exercise with formula and image, saves a draft; ser
   await expect(page.locator('.cms-preview .katex').first()).toBeVisible();
   await add(el.cms.blockImage);
   await page.getByLabel(el.cms.alt).fill('Γράφημα');
-  await page.getByLabel(el.cms.imageFile).setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
+  await page.getByLabel(el.cms.imageFile).setInputFiles({
+    name: 'a.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
   await expect(page.locator('.cms-thumb')).toBeVisible(); // real upload finished
   for (let i = 0; i < 3; i++) await add(el.cms.blockPart);
   const prompts = page.getByLabel(el.cms.partPrompt);
@@ -94,11 +119,16 @@ test('screenshots', async ({ page }) => {
   await asAuthor(page);
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    for (const [name, size] of [['360', { width: 360, height: 740 }], ['desktop', { width: 1280, height: 800 }]] as const) {
+    for (const [name, size] of [
+      ['360', { width: 360, height: 740 }],
+      ['desktop', { width: 1280, height: 800 }],
+    ] as const) {
       await page.setViewportSize(size);
       await page.goto('/cms');
       await expect(page.getByRole('link', { name: 'Παράγωγος' }).first()).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
       await page.screenshot({ path: shot(`list-${scheme}-${name}`), fullPage: true });
       await page.goto('/cms/neo');
       await page.screenshot({ path: shot(`meta-${scheme}-${name}`), fullPage: true });
@@ -106,7 +136,9 @@ test('screenshots', async ({ page }) => {
       await page.getByRole('button', { name: el.cms.blockFormula, exact: true }).click();
       await page.getByLabel(el.cms.formulaTex).fill('x^2');
       await page.waitForTimeout(350); // preview debounce is 250ms
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
       await page.screenshot({ path: shot(`editor-${scheme}-${name}`), fullPage: true });
     }
   }

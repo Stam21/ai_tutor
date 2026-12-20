@@ -14,11 +14,22 @@ export default async function Page() {
       <Breadcrumb items={[{ label: el.lysari.title }]} />
       <h1>{el.lysari.title}</h1>
       <p className="hint">{el.lysari.intro}</p>
-      <Link href="/lysari/anazitisi" className="btn secondary">{el.search.link}</Link>
+      <Link href="/lysari/anazitisi" className="btn secondary">
+        {el.search.link}
+      </Link>
       <div className="lib-chips">
-        <Link href="/lysari/gia-mena" className="chip"><StarIcon />{el.adaptive.title}</Link>
-        <Link href="/lysari/apothikevmena" className="chip"><StarIcon />{el.library.bookmarksTitle}</Link>
-        <Link href="/lysari/lathi" className="chip"><AlertCircleIcon />{el.library.mistakesTitle}</Link>
+        <Link href="/lysari/gia-mena" className="chip">
+          <StarIcon />
+          {el.adaptive.title}
+        </Link>
+        <Link href="/lysari/apothikevmena" className="chip">
+          <StarIcon />
+          {el.library.bookmarksTitle}
+        </Link>
+        <Link href="/lysari/lathi" className="chip">
+          <AlertCircleIcon />
+          {el.library.mistakesTitle}
+        </Link>
       </div>
       {list.length === 0 ? (
         <p className="notice">{el.lysari.noSubjects}</p>
@@ -26,7 +37,9 @@ export default async function Page() {
         <div className="grid">
           {list.map((s) => (
             <Link key={s.id} href={`/lysari/${s.slug}`} className="card card-link subject">
-              <span className="tile" aria-hidden="true">{s.name.charAt(0)}</span>
+              <span className="tile" aria-hidden="true">
+                {s.name.charAt(0)}
+              </span>
               <h3>{s.name}</h3>
               <ChevronIcon />
             </Link>

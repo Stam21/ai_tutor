@@ -1,13 +1,11 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { SocialButtons } from '../social-buttons';
 import { authClient } from '@/lib/auth-client';
 
 export default function SignIn() {
-  const router = useRouter();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 

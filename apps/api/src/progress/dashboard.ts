@@ -14,7 +14,9 @@ const dayStr = (d: Date) => d.toISOString().slice(0, 10);
 export function streakOf(days: string[], now: Date): number {
   const set = new Set(days);
   // daily_activity days are Europe/Athens dates
-  const d = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(now) + 'T00:00:00Z');
+  const d = new Date(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(now) + 'T00:00:00Z',
+  );
   if (!set.has(dayStr(d))) d.setUTCDate(d.getUTCDate() - 1);
   let n = 0;
   while (set.has(dayStr(d))) {
@@ -45,7 +47,12 @@ export async function dashboard(db: Db, userId: string, subjectId: number, now =
             all.push({ id: o.id, description: o.description, section: s.title });
           }
       const attempts = ids.reduce((a, id) => a + (byObj.get(id)?.attempts ?? 0), 0);
-      chapters.push({ id: ch.id, title: ch.title, attempts, mastery: attempts < MIN_ATTEMPTS ? null : mean(ids.map(pOf)) });
+      chapters.push({
+        id: ch.id,
+        title: ch.title,
+        attempts,
+        mastery: attempts < MIN_ATTEMPTS ? null : mean(ids.map(pOf)),
+      });
     }
 
   const weakest = all
@@ -54,7 +61,13 @@ export async function dashboard(db: Db, userId: string, subjectId: number, now =
     .slice(0, 5)
     .map((o) => {
       const m = byObj.get(o.id)!;
-      return { objectiveId: o.id, description: o.description, pKnown: m.pKnown, explanation: `${m.correct}/${m.attempts} σωστές`, section: o.section };
+      return {
+        objectiveId: o.id,
+        description: o.description,
+        pKnown: m.pKnown,
+        explanation: `${m.correct}/${m.attempts} σωστές`,
+        section: o.section,
+      };
     });
 
   const activity = await db.select().from(dailyActivity).where(eq(dailyActivity.userId, userId));
@@ -63,8 +76,14 @@ export async function dashboard(db: Db, userId: string, subjectId: number, now =
     chapters,
     weakest,
     timeStudiedMs: activity.reduce((a, r) => a + r.ms, 0),
-    streakDays: streakOf(activity.filter((r) => r.ms > 0 || r.attempts > 0).map((r) => r.day), now),
+    streakDays: streakOf(
+      activity.filter((r) => r.ms > 0 || r.attempts > 0).map((r) => r.day),
+      now,
+    ),
     // shortcut: readiness = mean p_known over all subject objectives (unseen = prior), not exam-weighted; upgrade with syllabus weights.
-    readiness: { score: Math.round(mean(all.map((o) => pOf(o.id))) * 100), estimate: true as const },
+    readiness: {
+      score: Math.round(mean(all.map((o) => pOf(o.id))) * 100),
+      estimate: true as const,
+    },
   };
 }

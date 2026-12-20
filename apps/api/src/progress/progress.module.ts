@@ -11,7 +11,14 @@ import { devLeaderboardSeed } from './dev-leaderboard-seed';
 
 @Module({
   imports: [IdentityModule],
-  controllers: [ProgressController, ParentSummaryController, NextController, ...devProgressControllers(), ...devLeaderboardSeed(), ...practiceFixtureControllers()],
+  controllers: [
+    ProgressController,
+    ParentSummaryController,
+    NextController,
+    ...devProgressControllers(),
+    ...devLeaderboardSeed(),
+    ...practiceFixtureControllers(),
+  ],
   providers: [MasteryWorker, XpRunner],
 })
 export class ProgressModule {}

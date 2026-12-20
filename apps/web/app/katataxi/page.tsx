@@ -21,7 +21,12 @@ async function get<R>(url: string): Promise<R> {
 
 function Row({ e }: { e: Entry }) {
   return (
-    <li className={e.me ? 'rank-row me' : 'rank-row'} data-testid="rank-row" data-own={e.me ? 'true' : undefined} aria-current={e.me ? 'true' : undefined}>
+    <li
+      className={e.me ? 'rank-row me' : 'rank-row'}
+      data-testid="rank-row"
+      data-own={e.me ? 'true' : undefined}
+      aria-current={e.me ? 'true' : undefined}
+    >
       <span>#{e.rank}</span>
       <span>
         {e.label} {e.me && <span className="badge badge-published">{T.you}</span>}
@@ -43,7 +48,10 @@ export default function Katataxi() {
   }, []);
   const loadBadges = useCallback(() => {
     setBadges(null);
-    get<{ badges: string[] }>('/api/progress/me').then((m) => setBadges(m.badges), () => setBadges('error'));
+    get<{ badges: string[] }>('/api/progress/me').then(
+      (m) => setBadges(m.badges),
+      () => setBadges('error'),
+    );
   }, []);
 
   useEffect(() => {
@@ -69,17 +77,28 @@ export default function Katataxi() {
       <section aria-busy={board === null}>
         {board === 'error' && (
           <>
-            <p role="alert" className="error">{T.error}</p>
-            <button type="button" className="btn secondary" onClick={loadBoard}>{T.retry}</button>
+            <p role="alert" className="error">
+              {T.error}
+            </p>
+            <button type="button" className="btn secondary" onClick={loadBoard}>
+              {T.retry}
+            </button>
           </>
         )}
-        {board === null && [0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton-card" style={{ minHeight: 48, marginBottom: 8 }} />)}
+        {board === null &&
+          [0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="skeleton-card" style={{ minHeight: 48, marginBottom: 8 }} />
+          ))}
         {ok && (
           <>
             {ownRank !== null ? (
               <div className="card">
                 <strong>{T.yourRank(ownRank)}</strong> · {T.xp(ok.me.xp)}
-                {outside && <p><small>{T.outside}</small></p>}
+                {outside && (
+                  <p>
+                    <small>{T.outside}</small>
+                  </p>
+                )}
               </div>
             ) : (
               ok.top.length > 0 && <p className="notice">{T.noXp}</p>
@@ -87,16 +106,22 @@ export default function Katataxi() {
             {ok.top.length === 0 && ownRank === null ? (
               <>
                 <p className="notice">{T.empty}</p>
-                <Link href="/lysari" className="btn">{T.goExercises}</Link>
+                <Link href="/lysari" className="btn">
+                  {T.goExercises}
+                </Link>
               </>
             ) : (
               <>
                 <h2>{T.topTitle}</h2>
                 <ol className="rank-list">
-                  {ok.top.map((e) => <Row key={e.rank} e={e} />)}
+                  {ok.top.map((e) => (
+                    <Row key={e.rank} e={e} />
+                  ))}
                   {outside && (
                     <>
-                      <li className="rank-gap" aria-hidden="true">⋯</li>
+                      <li className="rank-gap" aria-hidden="true">
+                        ⋯
+                      </li>
                       <Row e={ok.me} />
                     </>
                   )}
@@ -111,17 +136,29 @@ export default function Katataxi() {
         <h2>{T.badgesTitle}</h2>
         {badges === 'error' && (
           <>
-            <p role="alert" className="error">{T.badgesError}</p>
-            <button type="button" className="btn secondary" onClick={loadBadges}>{T.retry}</button>
+            <p role="alert" className="error">
+              {T.badgesError}
+            </p>
+            <button type="button" className="btn secondary" onClick={loadBadges}>
+              {T.retry}
+            </button>
           </>
         )}
-        {badges === null && [0, 1, 2].map((i) => <div key={i} className="skeleton-card" style={{ minHeight: 48, marginBottom: 8 }} />)}
+        {badges === null &&
+          [0, 1, 2].map((i) => (
+            <div key={i} className="skeleton-card" style={{ minHeight: 48, marginBottom: 8 }} />
+          ))}
         {Array.isArray(badges) && (
           <ul className="badge-grid">
             {BADGES.map((b) => {
               const earned = badges.includes(b);
               return (
-                <li key={b} className={`card badge-card ${earned ? 'earned' : 'locked'}`} data-testid="badge" data-earned={earned}>
+                <li
+                  key={b}
+                  className={`card badge-card ${earned ? 'earned' : 'locked'}`}
+                  data-testid="badge"
+                  data-earned={earned}
+                >
                   {earned ? <AwardIcon /> : <LockIcon />}
                   <strong>{T.badge[b].name}</strong>
                   <small>{T.badge[b].desc}</small>

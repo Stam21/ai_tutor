@@ -1,4 +1,13 @@
-import { BadRequestException, Controller, Get, Headers as HeadersParam, Inject, NotFoundException, Query, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Headers as HeadersParam,
+  Inject,
+  NotFoundException,
+  Query,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { z } from 'zod';
 import { DB } from '../db.module';
 import type { Db } from '../db';
@@ -7,7 +16,10 @@ import { AUTH } from '../identity/auth.token';
 import { subjectSlugById } from '../curriculum/curriculum';
 import { nextExercise } from './next';
 
-const query = z.object({ subject: z.coerce.number().int().positive(), exclude: z.coerce.number().int().positive().optional() }); // curriculum subject id, as in /progress/dashboard
+const query = z.object({
+  subject: z.coerce.number().int().positive(),
+  exclude: z.coerce.number().int().positive().optional(),
+}); // curriculum subject id, as in /progress/dashboard
 
 @Controller('progress')
 export class NextController {
@@ -20,7 +32,11 @@ export class NextController {
   @Get('next')
   async next(@Query() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     const q = query.safeParse(raw);
-    if (!q.success) throw new BadRequestException({ message: 'Validation failed', errors: z.flattenError(q.error) });
+    if (!q.success)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: z.flattenError(q.error),
+      });
     const session = await this.auth.api.getSession({ headers: new Headers(headers) });
     if (!session) throw new UnauthorizedException();
     const slug = await subjectSlugById(this.db, q.data.subject);

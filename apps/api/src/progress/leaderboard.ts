@@ -9,7 +9,16 @@ const TOP = 50;
 
 function athensWall(t: Date) {
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: TZ,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    })
       .formatToParts(t)
       .map((x) => [x.type, +x.value]),
   );
@@ -29,7 +38,8 @@ export function weekStartAthens(now: Date): Date {
 function secret() {
   const s = process.env.LEADERBOARD_SECRET;
   if (s) return s;
-  if (process.env.NODE_ENV === 'production') throw new Error('LEADERBOARD_SECRET is required in production');
+  if (process.env.NODE_ENV === 'production')
+    throw new Error('LEADERBOARD_SECRET is required in production');
   return 'dev-leaderboard-secret';
 }
 
@@ -43,20 +53,37 @@ export type LeaderboardEntry = { rank: number | null; label: string; xp: number;
 // shortcut: Postgres query, move to Redis sorted sets when Redis state exists
 export async function weeklyLeaderboard(db: Db, userId: string, now = new Date()) {
   const mine = (await schoolClassOf(db, [userId])).get(userId);
-  if (!mine) return { top: [] as LeaderboardEntry[], me: { rank: null, label: pseudonym(userId), xp: 0, me: true } as LeaderboardEntry };
+  if (!mine)
+    return {
+      top: [] as LeaderboardEntry[],
+      me: { rank: null, label: pseudonym(userId), xp: 0, me: true } as LeaderboardEntry,
+    };
   const ranked = await db
     .select({ userId: xpLedger.userId, xp: sql<number>`sum(${xpLedger.xp})::int` })
     .from(xpLedger)
-    .where(and(gte(xpLedger.createdAt, weekStartAthens(now)), inArray(xpLedger.userId, usersInClass(db, mine))))
+    .where(
+      and(
+        gte(xpLedger.createdAt, weekStartAthens(now)),
+        inArray(xpLedger.userId, usersInClass(db, mine)),
+      ),
+    )
     .groupBy(xpLedger.userId)
     .having(gt(sql`sum(${xpLedger.xp})`, 0))
     .orderBy(sql`sum(${xpLedger.xp}) desc`, xpLedger.userId);
   // competition ranking: ties share a rank, the next rank skips (1, 2, 2, 4)
   const rank = (i: number) => ranked.findIndex((x) => x.xp === ranked[i].xp) + 1;
-  const entry = (r: (typeof ranked)[number], i: number): LeaderboardEntry => ({ rank: rank(i), label: pseudonym(r.userId), xp: r.xp, me: r.userId === userId });
+  const entry = (r: (typeof ranked)[number], i: number): LeaderboardEntry => ({
+    rank: rank(i),
+    label: pseudonym(r.userId),
+    xp: r.xp,
+    me: r.userId === userId,
+  });
   const idx = ranked.findIndex((r) => r.userId === userId);
   return {
     top: ranked.slice(0, TOP).map(entry),
-    me: idx >= 0 ? entry(ranked[idx], idx) : { rank: null, label: pseudonym(userId), xp: 0, me: true },
+    me:
+      idx >= 0
+        ? entry(ranked[idx], idx)
+        : { rank: null, label: pseudonym(userId), xp: 0, me: true },
   };
 }

@@ -7,12 +7,20 @@ import { NoteEditor } from './note-editor';
 import { Player } from './player';
 import type { Input } from './answer-inputs';
 
-export type Detail = Card & { blocks: ExerciseBody['blocks']; exerciseVersionId: number; inputs: Record<string, Input> };
+export type Detail = Card & {
+  blocks: ExerciseBody['blocks'];
+  exerciseVersionId: number;
+  inputs: Record<string, Input>;
+};
 export const loadExercise = (id: string | number) => api<Detail>(`/exercises/${id}`);
 
 /** Title row, meta, statement, player and note. `h2` demotes the title when the host page owns the h1. */
 export function ExerciseView({ ex, h2 }: { ex: Detail; h2?: boolean }) {
-  const meta = [el.lysari.difficultyOf(ex.difficulty), ex.source && `${el.lysari.source}: ${ex.source}`, ex.tags.length && `${el.lysari.tags}: ${ex.tags.join(', ')}`].filter(Boolean);
+  const meta = [
+    el.lysari.difficultyOf(ex.difficulty),
+    ex.source && `${el.lysari.source}: ${ex.source}`,
+    ex.tags.length && `${el.lysari.tags}: ${ex.tags.join(', ')}`,
+  ].filter(Boolean);
   const Title = h2 ? 'h2' : 'h1';
   return (
     <>
@@ -26,7 +34,15 @@ export function ExerciseView({ ex, h2 }: { ex: Detail; h2?: boolean }) {
           <h2 id="stmt">{el.player.statement}</h2>
           <ExerciseRenderer body={{ blocks: ex.blocks }} />
         </section>
-        <Player key={ex.id} exerciseId={ex.id} exerciseVersionId={ex.exerciseVersionId} inputs={ex.inputs} parts={ex.blocks.flatMap((b) => (b.type === 'part' ? [{ ref: b.answerRef, label: b.label }] : []))} />
+        <Player
+          key={ex.id}
+          exerciseId={ex.id}
+          exerciseVersionId={ex.exerciseVersionId}
+          inputs={ex.inputs}
+          parts={ex.blocks.flatMap((b) =>
+            b.type === 'part' ? [{ ref: b.answerRef, label: b.label }] : [],
+          )}
+        />
         <NoteEditor exerciseId={ex.id} />
       </div>
     </>

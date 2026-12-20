@@ -3,7 +3,10 @@ import { drain, enqueue, load } from './attempt-queue';
 
 beforeEach(() => {
   const m = new Map<string, string>();
-  (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) } as Storage;
+  (globalThis as unknown as { localStorage: Storage }).localStorage = {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+  } as Storage;
 });
 
 test('enqueue keeps one entry per key', () => {
@@ -26,7 +29,9 @@ test('drain removes only sent items; failed ones stay and a second drain does no
 
 test('network failure stops the drain and keeps the queue', async () => {
   enqueue({ idempotencyKey: 'a' });
-  await drain(async () => { throw new Error('offline'); });
+  await drain(async () => {
+    throw new Error('offline');
+  });
   expect(load()).toHaveLength(1);
 });
 

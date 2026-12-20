@@ -1,4 +1,10 @@
-import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { DB } from '../db.module';
@@ -31,19 +37,36 @@ export async function processMasteryBatch(db: Db, size = 100): Promise<number> {
       const p = parsed.data;
       if (p.correct === null) continue;
       for (const objectiveId of p.objective_ids) {
-        const [m] = await tx.select().from(mastery).where(and(eq(mastery.userId, p.user_id), eq(mastery.objectiveId, objectiveId)));
+        const [m] = await tx
+          .select()
+          .from(mastery)
+          .where(and(eq(mastery.userId, p.user_id), eq(mastery.objectiveId, objectiveId)));
         const pKnown = bktUpdate(m?.pKnown ?? P_KNOWN_INIT, p.correct);
         await tx
           .insert(mastery)
-          .values({ userId: p.user_id, objectiveId, pKnown, attempts: 1, correct: p.correct ? 1 : 0 })
+          .values({
+            userId: p.user_id,
+            objectiveId,
+            pKnown,
+            attempts: 1,
+            correct: p.correct ? 1 : 0,
+          })
           .onConflictDoUpdate({
             target: [mastery.userId, mastery.objectiveId],
-            set: { pKnown, attempts: (m?.attempts ?? 0) + 1, correct: (m?.correct ?? 0) + (p.correct ? 1 : 0), updatedAt: new Date() },
+            set: {
+              pKnown,
+              attempts: (m?.attempts ?? 0) + 1,
+              correct: (m?.correct ?? 0) + (p.correct ? 1 : 0),
+              updatedAt: new Date(),
+            },
           });
       }
       // exercise_id is not in the v1 event schema yet; item_rating is updated once the attempt event carries it
       if (typeof p.exercise_id === 'number') {
-        const [r] = await tx.select().from(itemRating).where(eq(itemRating.exerciseId, p.exercise_id));
+        const [r] = await tx
+          .select()
+          .from(itemRating)
+          .where(eq(itemRating.exerciseId, p.exercise_id));
         const elo = eloUpdate(STUDENT_RATING, r?.elo ?? 1500, p.correct).item;
         await tx
           .insert(itemRating)

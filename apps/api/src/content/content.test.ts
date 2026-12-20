@@ -4,7 +4,15 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../db';
 import { AuthorGuard } from '../identity/author.guard';
 import { ExercisesController } from './exercises.controller';
-import { addComment, createExercise, listComments, transitionExercise, getExercise, listExercises, updateExercise } from './exercises';
+import {
+  addComment,
+  createExercise,
+  listComments,
+  transitionExercise,
+  getExercise,
+  listExercises,
+  updateExercise,
+} from './exercises';
 import { exerciseVersion } from './schema';
 
 const body = (md = 'x') => ({
@@ -38,7 +46,11 @@ describe('exercises', () => {
   });
 
   it('rejects invalid body and answer spec with field errors', async () => {
-    const r = await createExercise(db, input({ body: { blocks: [], answers: { a: { kind: 'mcq' } } } }), 'u1');
+    const r = await createExercise(
+      db,
+      input({ body: { blocks: [], answers: { a: { kind: 'mcq' } } } }),
+      'u1',
+    );
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.status).toBe(400);
@@ -75,11 +87,20 @@ describe('exercises', () => {
   it('review workflow: creator cannot approve, invalid transitions rejected', async () => {
     const c = await createExercise(db, input({ slug: 'wf' }), 'u1');
     const id = (c as { value: { id: number } }).value.id;
-    expect(await transitionExercise(db, id, { to: 'published' }, 'u2')).toMatchObject({ ok: false, status: 409 });
+    expect(await transitionExercise(db, id, { to: 'published' }, 'u2')).toMatchObject({
+      ok: false,
+      status: 409,
+    });
     await transitionExercise(db, id, { to: 'review' }, 'u1');
-    expect(await transitionExercise(db, id, { to: 'published' }, 'u1')).toMatchObject({ ok: false, status: 403 });
+    expect(await transitionExercise(db, id, { to: 'published' }, 'u1')).toMatchObject({
+      ok: false,
+      status: 403,
+    });
     expect(await transitionExercise(db, id, { to: 'published' }, 'u2')).toMatchObject({ ok: true });
-    expect(await transitionExercise(db, id, { to: 'draft' }, 'u2')).toMatchObject({ ok: false, status: 409 });
+    expect(await transitionExercise(db, id, { to: 'draft' }, 'u2')).toMatchObject({
+      ok: false,
+      status: 409,
+    });
     expect(await transitionExercise(db, id, { to: 'archived' }, 'u2')).toMatchObject({ ok: true });
   });
 
@@ -88,7 +109,10 @@ describe('exercises', () => {
     const id = (c as { value: { id: number } }).value.id;
     await updateExercise(db, id, { body: body('by u2') }, 'u2');
     await transitionExercise(db, id, { to: 'review' }, 'u2');
-    expect(await transitionExercise(db, id, { to: 'published' }, 'u2')).toMatchObject({ ok: false, status: 403 });
+    expect(await transitionExercise(db, id, { to: 'published' }, 'u2')).toMatchObject({
+      ok: false,
+      status: 403,
+    });
     expect(await transitionExercise(db, id, { to: 'published' }, 'u1')).toMatchObject({ ok: true });
   });
 
@@ -99,7 +123,10 @@ describe('exercises', () => {
     await addComment(db, ex.id, v, { text: 'first' }, 'u1');
     await addComment(db, ex.id, v, { text: 'second' }, 'u2');
     const r = await listComments(db, ex.id, v);
-    expect((r as { value: { text: string }[] }).value.map((x) => x.text)).toEqual(['first', 'second']);
+    expect((r as { value: { text: string }[] }).value.map((x) => x.text)).toEqual([
+      'first',
+      'second',
+    ]);
     expect(await addComment(db, ex.id, v, { text: ' ' }, 'u1')).toMatchObject({ status: 400 });
   });
 

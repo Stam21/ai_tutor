@@ -7,7 +7,9 @@ import { Breadcrumb } from '../../breadcrumb';
 import { ChevronIcon } from '../../../icons';
 import { SectionDetails } from './tree';
 
-type Tree = { books: { chapters: { id: number; title: string; sections: { id: number; title: string }[] }[] }[] };
+type Tree = {
+  books: { chapters: { id: number; title: string; sections: { id: number; title: string }[] }[] }[];
+};
 
 async function find(slug: string) {
   const s = (await subjects()).find((x) => x.slug === slug);
@@ -15,12 +17,22 @@ async function find(slug: string) {
   return s;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ subject: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ subject: string }>;
+}): Promise<Metadata> {
   const s = await find((await params).subject);
   return { title: `${el.tree.title} | ${s.name}` };
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ subject: string }>; searchParams: Promise<{ open?: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ subject: string }>;
+  searchParams: Promise<{ open?: string }>;
+}) {
   const { subject: slug } = await params;
   const { open } = await searchParams;
   const s = await find(slug);
@@ -31,11 +43,19 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <>
-      <Breadcrumb items={[{ label: el.lysari.title, href: '/lysari' }, { label: s.name, href: `/lysari/${slug}` }, { label: el.tree.title }]} />
+      <Breadcrumb
+        items={[
+          { label: el.lysari.title, href: '/lysari' },
+          { label: s.name, href: `/lysari/${slug}` },
+          { label: el.tree.title },
+        ]}
+      />
       <h1>{s.name}</h1>
       <p className="hint">{el.tree.intro}</p>
       <div className="tree-wrap">
-        <Link href={`/lysari/${slug}`} className="btn secondary">{el.tree.back}</Link>
+        <Link href={`/lysari/${slug}`} className="btn secondary">
+          {el.tree.back}
+        </Link>
         {chapters.length === 0 ? (
           <p className="notice">{el.tree.empty}</p>
         ) : (
@@ -58,7 +78,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                       <ul className="tree-sections">
                         {c.sections.map((x) => (
                           <li key={x.id}>
-                            <SectionDetails id={x.id} title={x.title} from={from} defaultOpen={x.id === openId} />
+                            <SectionDetails
+                              id={x.id}
+                              title={x.title}
+                              from={from}
+                              defaultOpen={x.id === openId}
+                            />
                           </li>
                         ))}
                       </ul>

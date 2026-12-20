@@ -12,7 +12,10 @@ export function CookieNotice() {
   const ref = useRef<HTMLDivElement>(null);
   // Publish the banner height so the sticky CMS save bar sits above it.
   useEffect(() => {
-    document.documentElement.style.setProperty('--cookie-h', `${show ? ref.current?.offsetHeight ?? 0 : 0}px`);
+    document.documentElement.style.setProperty(
+      '--cookie-h',
+      `${show ? (ref.current?.offsetHeight ?? 0) : 0}px`,
+    );
   }, [show]);
   if (!show) return null;
   return (

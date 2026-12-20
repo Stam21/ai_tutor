@@ -6,8 +6,10 @@ import { parentsWithChildren } from '../identity/parent';
 import type { SendEmail } from '../identity/email';
 import { dailyActivity, mastery } from './schema';
 
-const athensDay = (t: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(t);
-const dayBefore = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
+const athensDay = (t: Date) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(t);
+const dayBefore = (d: string, n: number) =>
+  new Date(Date.parse(`${d}T12:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
 
 /** Last 7 Athens days (today included) for one student. Caller must have checked isParentOf. */
 export async function weeklySummary(db: Db, studentId: string, now = new Date()) {
@@ -21,7 +23,8 @@ export async function weeklySummary(db: Db, studentId: string, now = new Date())
   const from = dayBefore(today, 6);
   const week = rows.filter((r) => r.day >= from && r.day <= today);
   let streak = 0;
-  for (let d = active.has(today) ? today : dayBefore(today, 1); active.has(d); d = dayBefore(d, 1)) streak++;
+  for (let d = active.has(today) ? today : dayBefore(today, 1); active.has(d); d = dayBefore(d, 1))
+    streak++;
   const m = await db.select().from(mastery).where(eq(mastery.userId, studentId));
   const att = m.reduce((s, r) => s + r.attempts, 0);
   const weak = await db
@@ -30,7 +33,10 @@ export async function weeklySummary(db: Db, studentId: string, now = new Date())
     .where(and(eq(mastery.userId, studentId), gt(mastery.attempts, 0)))
     .orderBy(mastery.pKnown)
     .limit(3);
-  const descs = await objectiveDescriptions(db, weak.map((w) => w.objectiveId));
+  const descs = await objectiveDescriptions(
+    db,
+    weak.map((w) => w.objectiveId),
+  );
   return {
     minutesStudied: Math.round(week.reduce((s, r) => s + r.ms, 0) / 60000),
     attempts: week.reduce((s, r) => s + r.attempts, 0),
@@ -56,17 +62,28 @@ export async function sendWeeklyDigest(db: Db, sendEmail: SendEmail, now = new D
       parts.push(
         `${names.get(id) ?? 'Μαθητής'}: ${s.minutesStudied} λεπτά μελέτης, ${s.attempts} προσπάθειες, ` +
           `ακρίβεια ${s.accuracy ?? '-'}%, σερί ${s.streak} ημέρες.` +
-          (s.weakObjectives.length ? `\n  Να δουλέψει: ${s.weakObjectives.map((w) => w.description).join(' | ')}` : ''),
+          (s.weakObjectives.length
+            ? `\n  Να δουλέψει: ${s.weakObjectives.map((w) => w.description).join(' | ')}`
+            : ''),
       );
     }
-    await sendEmail(p.email, 'Εβδομαδιαία σύνοψη προόδου', `Η εβδομάδα του παιδιού σας:\n\n${parts.join('\n\n')}`);
+    await sendEmail(
+      p.email,
+      'Εβδομαδιαία σύνοψη προόδου',
+      `Η εβδομάδα του παιδιού σας:\n\n${parts.join('\n\n')}`,
+    );
   }
   return parents.length;
 }
 
 const athensParts = (t: Date) =>
   Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hourCycle: 'h23', weekday: 'short', hour: 'numeric' })
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Athens',
+      hourCycle: 'h23',
+      weekday: 'short',
+      hour: 'numeric',
+    })
       .formatToParts(t)
       .map((x) => [x.type, x.value]),
   );

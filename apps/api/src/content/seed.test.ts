@@ -22,12 +22,15 @@ it('seeding twice leaves eight published exercises with a title', async () => {
 });
 
 it('new seeds pass content-schema validation and expose safe inputs', async () => {
-  for (const v of await db.select().from(exerciseVersion)) expect(exerciseBody.safeParse(v.body).success).toBe(true);
+  for (const v of await db.select().from(exerciseVersion))
+    expect(exerciseBody.safeParse(v.body).success).toBe(true);
   const ft = (await db.select().from(exercise)).find((r) => r.slug === 'dev-fill-blank')!;
   const pub = await getPublished(db, ft.id);
   expect(pub?.inputs).toEqual({ a: { kind: 'fill_blank', blanks: 2 } });
   expect(typeof pub?.exerciseVersionId).toBe('number');
-  const all = JSON.stringify(await Promise.all((await db.select().from(exercise)).map((r) => getPublished(db, r.id))));
+  const all = JSON.stringify(
+    await Promise.all((await db.select().from(exercise)).map((r) => getPublished(db, r.id))),
+  );
   expect(all).not.toMatch(/correct|tolerance|modelAnswer|rubric|"value"|2x|αρτια/);
 });
 
@@ -40,7 +43,13 @@ it('dev-expression exposes an expression input without the expected answer', asy
 it('dev-matching exposes left/right texts but no pairs', async () => {
   const ex = (await db.select().from(exercise)).find((r) => r.slug === 'dev-matching')!;
   const pub = await getPublished(db, ex.id);
-  expect(pub?.inputs).toEqual({ a: { kind: 'matching', left: ['$x^3$', '$e^x$', '$\\sin x$'], right: ['$\\cos x$', '$3x^2$', '$e^x$'] } });
+  expect(pub?.inputs).toEqual({
+    a: {
+      kind: 'matching',
+      left: ['$x^3$', '$e^x$', '$\\sin x$'],
+      right: ['$\\cos x$', '$3x^2$', '$e^x$'],
+    },
+  });
   expect(JSON.stringify(pub)).not.toContain('pairs');
 });
 

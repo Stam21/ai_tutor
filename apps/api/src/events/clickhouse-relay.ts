@@ -1,4 +1,10 @@
-import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from '@nestjs/common';
 import { DB } from '../db.module';
 import type { Db } from '../db';
 import { ack, readBatch } from './events';
@@ -40,7 +46,13 @@ export class ClickhouseRelay implements OnModuleInit, OnModuleDestroy {
         const rows = await readBatch(this.db, CONSUMER, BATCH);
         if (!rows.length) return;
         const lines = rows.map((r) =>
-          JSON.stringify({ id: r.id, type: r.type, version: r.version, created_at: r.createdAt.toISOString(), ...(r.payload as object) }),
+          JSON.stringify({
+            id: r.id,
+            type: r.type,
+            version: r.version,
+            created_at: r.createdAt.toISOString(),
+            ...(r.payload as object),
+          }),
         );
         await this.insert(lines.join('\n'));
         await ack(this.db, CONSUMER, rows[rows.length - 1].id);
@@ -63,11 +75,21 @@ export class ClickhouseRelay implements OnModuleInit, OnModuleDestroy {
   private async insert(body: string) {
     const u = new URL(this.url!);
     const headers: Record<string, string> = {};
-    if (u.username) headers.authorization = 'Basic ' + Buffer.from(`${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString('base64');
+    if (u.username)
+      headers.authorization =
+        'Basic ' +
+        Buffer.from(`${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString(
+          'base64',
+        );
     u.username = u.password = '';
     u.searchParams.set('query', 'INSERT INTO events_raw FORMAT JSONEachRow');
     u.searchParams.set('date_time_input_format', 'best_effort');
-    const res = await fetch(u, { method: 'POST', body, headers, signal: AbortSignal.timeout(30_000) });
+    const res = await fetch(u, {
+      method: 'POST',
+      body,
+      headers,
+      signal: AbortSignal.timeout(30_000),
+    });
     if (!res.ok) throw new Error(`ClickHouse HTTP ${res.status}`);
   }
 }

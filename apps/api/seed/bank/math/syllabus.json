@@ -1,9 +1,24 @@
 {
   "1": [
-    { "pattern": "παράγωγ|παραγωγ(?!ο[νντ])|[fgh]'\\s*\\(|[fgh]\\^\\{\\\\prime", "why": "derivatives belong to chapter 2" },
-    { "pattern": "ολοκλήρωμ|ολοκληρωτ|\\\\int|αρχική συνάρτηση", "why": "integrals belong to chapter 3" },
-    { "pattern": "Rolle|Fermat|ΘΜΤ|μέσης τιμής|κυρτ|σημεί[οα] καμπής", "why": "chapter 2 theorems" },
-    { "pattern": "L'Hospital|L’Hospital|Λοπιτάλ|Taylor|σειρά|\\\\epsilon|\\\\varepsilon|ε-δ|ε–δ", "why": "outside the ύλη" },
-    { "pattern": "\\\\limsup|\\\\liminf|ακολουθί", "why": "sequences and lim sup are not in the ύλη" }
+    {
+      "pattern": "παράγωγ|παραγωγ(?!ο[νντ])|[fgh]'\\s*\\(|[fgh]\\^\\{\\\\prime",
+      "why": "derivatives belong to chapter 2"
+    },
+    {
+      "pattern": "ολοκλήρωμ|ολοκληρωτ|\\\\int|αρχική συνάρτηση",
+      "why": "integrals belong to chapter 3"
+    },
+    {
+      "pattern": "Rolle|Fermat|ΘΜΤ|μέσης τιμής|κυρτ|σημεί[οα] καμπής",
+      "why": "chapter 2 theorems"
+    },
+    {
+      "pattern": "L'Hospital|L’Hospital|Λοπιτάλ|Taylor|σειρά|\\\\epsilon|\\\\varepsilon|ε-δ|ε–δ",
+      "why": "outside the ύλη"
+    },
+    {
+      "pattern": "\\\\limsup|\\\\liminf|ακολουθί",
+      "why": "sequences and lim sup are not in the ύλη"
+    }
   ]
 }

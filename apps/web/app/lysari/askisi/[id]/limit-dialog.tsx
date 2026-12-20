@@ -20,7 +20,15 @@ export function LimitReachedDialog({ kind, onClose }: { kind: LimitKind; onClose
   }, []);
   const b = el.billing;
   return (
-    <dialog ref={ref} className="limit-dialog" data-testid="limit-dialog" aria-labelledby="limit-title" aria-describedby="limit-body" onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()}>
+    <dialog
+      ref={ref}
+      className="limit-dialog"
+      data-testid="limit-dialog"
+      aria-labelledby="limit-title"
+      aria-describedby="limit-body"
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && ref.current.close()}
+    >
       <h2 id="limit-title">{kind === 'checks' ? b.limitChecksTitle : b.limitSolutionsTitle}</h2>
       <p id="limit-body">{kind === 'checks' ? b.limitChecksBody : b.limitSolutionsBody}</p>
       <p className="hint">{b.limitReset}</p>
@@ -28,7 +36,12 @@ export function LimitReachedDialog({ kind, onClose }: { kind: LimitKind; onClose
         <Link className="btn" href="/syndromi" data-testid="limit-upgrade" autoFocus>
           {b.limitUpgrade}
         </Link>
-        <button type="button" className="btn secondary" data-testid="limit-close" onClick={() => ref.current?.close()}>
+        <button
+          type="button"
+          className="btn secondary"
+          data-testid="limit-close"
+          onClick={() => ref.current?.close()}
+        >
           {b.limitClose}
         </button>
       </div>

@@ -18,24 +18,106 @@ const body = {
   answers: { a: { kind: 'mcq', options: ['ναι', 'όχι'], correct: 0 } },
 };
 
-const part = (answerRef: string, prompt: string) => ({ type: 'part', label: 'α', prompt, answerRef });
+const part = (answerRef: string, prompt: string) => ({
+  type: 'part',
+  label: 'α',
+  prompt,
+  answerRef,
+});
 const more = [
-  { slug: 'dev-true-false', title: 'Σωστό ή Λάθος', answers: { a: { kind: 'true_false', correct: true } }, prompt: 'Η $x^2$ είναι άρτια συνάρτηση.' },
-  { slug: 'dev-multi-select', title: 'Πολλαπλή επιλογή', answers: { a: { kind: 'multi_select', options: ['$x^2$', '$x^3$', '$x^4$'], correct: [0, 2] } }, prompt: 'Ποιες από τις παρακάτω συναρτήσεις είναι άρτιες;' },
-  { slug: 'dev-numeric', title: 'Αριθμητική απάντηση', answers: { a: { kind: 'numeric', value: 4, tolerance: 0.01, unit: 'm' } }, prompt: 'Υπολόγισε το $2^2$.' },
-  { slug: 'dev-fill-blank', title: 'Συμπλήρωση κενών', answers: { a: { kind: 'fill_blank', blanks: [['2x'], ['άρτια', 'αρτια']] } }, prompt: 'Η παράγωγος του $x^2$ είναι ___ και η $x^2$ είναι ___.' },
-  { slug: 'dev-free-text', title: 'Ελεύθερο κείμενο', answers: { a: { kind: 'free_text', modelAnswer: 'Η $f$ είναι πολυώνυμο, άρα παραγωγίσιμη στο $\\mathbb{R}$.', rubric: ['Αναφέρει ότι είναι πολυώνυμο', 'Συμπεραίνει παραγωγισιμότητα'] } }, prompt: 'Εξήγησε γιατί η $f(x)=x^2$ είναι παραγωγίσιμη.' },
-  { slug: 'dev-matching', title: 'Αντιστοίχιση', answers: { a: { kind: 'matching', left: ['$x^3$', '$e^x$', '$\\sin x$'], right: ['$\\cos x$', '$3x^2$', '$e^x$'], pairs: [[0, 1], [1, 2], [2, 0]] } }, prompt: 'Αντιστοίχισε κάθε συνάρτηση με την παράγωγό της.' },
-  { slug: 'dev-expression', title: 'Έκφραση', answers: { a: { kind: 'expression', expected: '2x+2' } }, prompt: 'Γράψε το $2(x+1)$ σε απλή μορφή.' },
+  {
+    slug: 'dev-true-false',
+    title: 'Σωστό ή Λάθος',
+    answers: { a: { kind: 'true_false', correct: true } },
+    prompt: 'Η $x^2$ είναι άρτια συνάρτηση.',
+  },
+  {
+    slug: 'dev-multi-select',
+    title: 'Πολλαπλή επιλογή',
+    answers: { a: { kind: 'multi_select', options: ['$x^2$', '$x^3$', '$x^4$'], correct: [0, 2] } },
+    prompt: 'Ποιες από τις παρακάτω συναρτήσεις είναι άρτιες;',
+  },
+  {
+    slug: 'dev-numeric',
+    title: 'Αριθμητική απάντηση',
+    answers: { a: { kind: 'numeric', value: 4, tolerance: 0.01, unit: 'm' } },
+    prompt: 'Υπολόγισε το $2^2$.',
+  },
+  {
+    slug: 'dev-fill-blank',
+    title: 'Συμπλήρωση κενών',
+    answers: { a: { kind: 'fill_blank', blanks: [['2x'], ['άρτια', 'αρτια']] } },
+    prompt: 'Η παράγωγος του $x^2$ είναι ___ και η $x^2$ είναι ___.',
+  },
+  {
+    slug: 'dev-free-text',
+    title: 'Ελεύθερο κείμενο',
+    answers: {
+      a: {
+        kind: 'free_text',
+        modelAnswer: 'Η $f$ είναι πολυώνυμο, άρα παραγωγίσιμη στο $\\mathbb{R}$.',
+        rubric: ['Αναφέρει ότι είναι πολυώνυμο', 'Συμπεραίνει παραγωγισιμότητα'],
+      },
+    },
+    prompt: 'Εξήγησε γιατί η $f(x)=x^2$ είναι παραγωγίσιμη.',
+  },
+  {
+    slug: 'dev-matching',
+    title: 'Αντιστοίχιση',
+    answers: {
+      a: {
+        kind: 'matching',
+        left: ['$x^3$', '$e^x$', '$\\sin x$'],
+        right: ['$\\cos x$', '$3x^2$', '$e^x$'],
+        pairs: [
+          [0, 1],
+          [1, 2],
+          [2, 0],
+        ],
+      },
+    },
+    prompt: 'Αντιστοίχισε κάθε συνάρτηση με την παράγωγό της.',
+  },
+  {
+    slug: 'dev-expression',
+    title: 'Έκφραση',
+    answers: { a: { kind: 'expression', expected: '2x+2' } },
+    prompt: 'Γράψε το $2(x+1)$ σε απλή μορφή.',
+  },
 ];
 
-async function seedOne(db: Db, slug: string, title: string, b: typeof body, steps: { markdown: string }[]) {
+async function seedOne(
+  db: Db,
+  slug: string,
+  title: string,
+  b: typeof body,
+  steps: { markdown: string }[],
+) {
   const [existing] = await db.select().from(exercise).where(eq(exercise.slug, slug));
   if (existing) return;
-  const [ex] = await db.insert(exercise).values({ slug, title, subject: 'math', difficulty: 2, tags: ['dev'], status: 'published', searchText: searchTextOf(title, b) }).returning();
+  const [ex] = await db
+    .insert(exercise)
+    .values({
+      slug,
+      title,
+      subject: 'math',
+      difficulty: 2,
+      tags: ['dev'],
+      status: 'published',
+      searchText: searchTextOf(title, b),
+    })
+    .returning();
   const [v] = await db
     .insert(exerciseVersion)
-    .values({ exerciseId: ex.id, version: 1, body: b, solution: { steps }, answerSpec: b.answers, publishedAt: new Date(), createdBy: DEV_AUTHOR_ID })
+    .values({
+      exerciseId: ex.id,
+      version: 1,
+      body: b,
+      solution: { steps },
+      answerSpec: b.answers,
+      publishedAt: new Date(),
+      createdBy: DEV_AUTHOR_ID,
+    })
     .returning();
   await db.update(exercise).set({ currentVersionId: v.id }).where(eq(exercise.id, ex.id));
 }
@@ -44,14 +126,37 @@ async function seedOne(db: Db, slug: string, title: string, b: typeof body, step
 export async function seedDevContent(db: Db) {
   await db
     .insert(user)
-    .values({ id: DEV_AUTHOR_ID, name: 'Dev Author', email: 'dev-author@example.com', emailVerified: true, role: 'author' })
+    .values({
+      id: DEV_AUTHOR_ID,
+      name: 'Dev Author',
+      email: 'dev-author@example.com',
+      emailVerified: true,
+      role: 'author',
+    })
     .onConflictDoNothing();
   await db
     .insert(user)
-    .values({ id: DEV_REVIEWER_ID, name: 'Dev Reviewer', email: 'reviewer@example.com', emailVerified: true, role: 'author' })
+    .values({
+      id: DEV_REVIEWER_ID,
+      name: 'Dev Reviewer',
+      email: 'reviewer@example.com',
+      emailVerified: true,
+      role: 'author',
+    })
     .onConflictDoNothing();
-  await seedOne(db, DEV_EXERCISE_SLUG, 'Παράγωγος', body, [{ markdown: 'Η $f$ είναι πολυώνυμο, άρα παραγωγίσιμη.' }]);
+  await seedOne(db, DEV_EXERCISE_SLUG, 'Παράγωγος', body, [
+    { markdown: 'Η $f$ είναι πολυώνυμο, άρα παραγωγίσιμη.' },
+  ]);
   for (const m of more) {
-    await seedOne(db, m.slug, m.title, { blocks: [{ type: 'text', markdown: 'Δίνεται $f(x)=x^2$.' }, part('a', m.prompt)], answers: m.answers } as never, [{ markdown: 'Λύση βήμα προς βήμα.' }]);
+    await seedOne(
+      db,
+      m.slug,
+      m.title,
+      {
+        blocks: [{ type: 'text', markdown: 'Δίνεται $f(x)=x^2$.' }, part('a', m.prompt)],
+        answers: m.answers,
+      } as never,
+      [{ markdown: 'Λύση βήμα προς βήμα.' }],
+    );
   }
 }

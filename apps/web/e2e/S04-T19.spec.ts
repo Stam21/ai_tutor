@@ -5,7 +5,10 @@ const OBJECTIVE = 'E2E: Παράγωγος πολυωνύμου'; // seeded by t
 
 async function open(page: Page, kind: 'weak' | 'review', baseURL: string) {
   await page.goto('/');
-  const r = await page.request.post('/api/dev/practice-fixture', { data: { kind }, headers: { origin: baseURL } });
+  const r = await page.request.post('/api/dev/practice-fixture', {
+    data: { kind },
+    headers: { origin: baseURL },
+  });
   expect(r.ok()).toBe(true);
   await page.goto('/lysari/gia-mena?subject=math');
   const ok = page.getByRole('button', { name: el.legal.cookieOk });
@@ -25,9 +28,14 @@ test('anonymous users see the sign-in prompt', async ({ page }) => {
   await expect(page.getByTestId('library-signin')).toContainText(el.adaptive.signIn);
 });
 
-test('weak objective: exercise opens and the reason names the objective', async ({ page, baseURL }) => {
+test('weak objective: exercise opens and the reason names the objective', async ({
+  page,
+  baseURL,
+}) => {
   await open(page, 'weak', baseURL!);
-  await expect(page.getByTestId('gia-mena-reason')).toContainText(`${el.adaptive.why} ${el.adaptive.reasonWeak(OBJECTIVE)}`);
+  await expect(page.getByTestId('gia-mena-reason')).toContainText(
+    `${el.adaptive.why} ${el.adaptive.reasonWeak(OBJECTIVE)}`,
+  );
   await expect(page.getByTestId('check-btn')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(el.adaptive.title);
 });
@@ -38,7 +46,10 @@ test('due review shows the review reason', async ({ page, baseURL }) => {
   await expect(page.getByRole('heading', { level: 2, name: 'Αριθμητική απάντηση' })).toBeVisible();
 });
 
-test('Επόμενη loads a different exercise after a correct check; picker and /lysari link work', async ({ page, baseURL }) => {
+test('Επόμενη loads a different exercise after a correct check; picker and /lysari link work', async ({
+  page,
+  baseURL,
+}) => {
   await open(page, 'weak', baseURL!);
   const first = await page.locator('.title-row h2').textContent();
   await answerCorrectly(page);
@@ -53,14 +64,22 @@ test('Επόμενη loads a different exercise after a correct check; picker an
 });
 
 for (const scheme of ['light', 'dark'] as const) {
-  for (const [name, size] of [['360', { width: 360, height: 740 }], ['desktop', { width: 1280, height: 800 }]] as const) {
+  for (const [name, size] of [
+    ['360', { width: 360, height: 740 }],
+    ['desktop', { width: 1280, height: 800 }],
+  ] as const) {
     test(`screenshot ${scheme} ${name}`, async ({ page, baseURL }) => {
       await page.setViewportSize(size);
       await page.emulateMedia({ colorScheme: scheme });
       await open(page, 'weak', baseURL!);
       await expect(page.getByTestId('gia-mena-reason')).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: `.e2e/screenshots/S04-T19-${name}-${scheme}.png`, fullPage: true });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      await page.screenshot({
+        path: `.e2e/screenshots/S04-T19-${name}-${scheme}.png`,
+        fullPage: true,
+      });
     });
   }
 }

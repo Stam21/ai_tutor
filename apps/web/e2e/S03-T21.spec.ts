@@ -4,7 +4,10 @@ import { el } from '@ai-tutor/i18n';
 const L = el.library;
 async function signIn(page: Page, baseURL: string) {
   await page.goto('/');
-  await page.request.post('/api/auth/sign-in/email', { data: { email: 'test@example.com', password: 'test' }, headers: { origin: baseURL } });
+  await page.request.post('/api/auth/sign-in/email', {
+    data: { email: 'test@example.com', password: 'test' },
+    headers: { origin: baseURL },
+  });
   const ok = page.getByRole('button', { name: el.legal.cookieOk });
   if (await ok.count()) await ok.click();
 }
@@ -39,7 +42,10 @@ test('bookmark adds to Αποθηκευμένες, removing takes it out', async
   await expect(page.getByTestId('library-empty')).toBeVisible();
 });
 
-test('a note saved on one visit is shown on the next; over 2000 disables Save', async ({ page, baseURL }) => {
+test('a note saved on one visit is shown on the next; over 2000 disables Save', async ({
+  page,
+  baseURL,
+}) => {
   await signIn(page, baseURL!);
   const id = await exerciseId(page, 'dev-numeric');
   const text = `σημείωση ${Date.now()}`;
@@ -77,7 +83,10 @@ test('wrong answer lists in Λάθη μου, correct answer removes it', async (
 
 test('signed-out makes no library/notes/mistakes request', async ({ page }) => {
   const hits: string[] = [];
-  page.on('request', (r) => /\/api\/practice\/(bookmarks|notes|mistakes)/.test(r.url()) && hits.push(r.url()));
+  page.on(
+    'request',
+    (r) => /\/api\/practice\/(bookmarks|notes|mistakes)/.test(r.url()) && hits.push(r.url()),
+  );
   await page.goto('/lysari/apothikevmena');
   await expect(page.getByTestId('library-signin')).toBeVisible();
   const id = await exerciseId(page, 'dev-numeric');
@@ -88,18 +97,29 @@ test('signed-out makes no library/notes/mistakes request', async ({ page }) => {
 });
 
 for (const scheme of ['light', 'dark'] as const)
-  for (const [name, size] of [['360', { width: 360, height: 740 }], ['desktop', { width: 1280, height: 800 }]] as const)
+  for (const [name, size] of [
+    ['360', { width: 360, height: 740 }],
+    ['desktop', { width: 1280, height: 800 }],
+  ] as const)
     test(`screenshots ${scheme} ${name}`, async ({ page, baseURL }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize(size);
       await signIn(page, baseURL!);
       const id = await exerciseId(page, 'dev-numeric');
-      await page.request.post('/api/practice/bookmarks', { data: { exerciseId: id }, headers: { origin: baseURL! } });
+      await page.request.post('/api/practice/bookmarks', {
+        data: { exerciseId: id },
+        headers: { origin: baseURL! },
+      });
       const shot = async (path: string, tag: string, ready: string) => {
         await page.goto(path);
         await page.getByTestId(ready).first().waitFor();
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        await page.screenshot({ path: `.e2e/screenshots/S03-T21-${tag}-${scheme}-${name}.png`, fullPage: true });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+          true,
+        );
+        await page.screenshot({
+          path: `.e2e/screenshots/S03-T21-${tag}-${scheme}-${name}.png`,
+          fullPage: true,
+        });
       };
       await shot('/lysari/apothikevmena', 'bookmarks', `library-row-${id}`);
       await shot(`/lysari/askisi/${id}`, 'exercise', 'note-editor');

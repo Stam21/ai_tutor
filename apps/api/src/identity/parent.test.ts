@@ -1,4 +1,3 @@
-import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../db';
 import {
@@ -87,7 +86,10 @@ describe('parent link', () => {
   it('two concurrent requests send exactly one email', async () => {
     await db.delete(parentLinkToken);
     const before = sent.length;
-    const r = await Promise.all([requestParentLink(db, send, 'kid', PE), requestParentLink(db, send, 'kid', PE)]);
+    const r = await Promise.all([
+      requestParentLink(db, send, 'kid', PE),
+      requestParentLink(db, send, 'kid', PE),
+    ]);
     expect(r.filter((x) => x.ok)).toHaveLength(1);
     expect(sent.length - before).toBe(1);
   });
@@ -120,14 +122,12 @@ describe('parent link', () => {
   it('invite strips links and caps the parent name', async () => {
     const mails: string[] = [];
     const mail = async (_t: string, _s: string, text: string) => void mails.push(text);
-    await db
-      .insert(user)
-      .values({
-        id: 'p4',
-        name: 'Evil http://phish.gr www.bad.com ' + 'x'.repeat(100),
-        email: 'p4@example.com',
-        role: 'parent',
-      });
+    await db.insert(user).values({
+      id: 'p4',
+      name: 'Evil http://phish.gr www.bad.com ' + 'x'.repeat(100),
+      email: 'p4@example.com',
+      role: 'parent',
+    });
     await inviteStudent(db, mail, 'p4', 'kid@example.com');
     expect(mails[0]).not.toMatch(/phish|www\./);
     expect(mails[0].split(' (')[0].length).toBeLessThanOrEqual(60);

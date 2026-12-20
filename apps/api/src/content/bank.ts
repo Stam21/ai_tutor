@@ -19,11 +19,17 @@ const walk = (d: string): string[] =>
 
 /** Loads the bank files of a subject (seed/bank/<subjectSlug>) as `review` items; never publishes. Idempotent by slug.
  * Objective keys resolve through the roadmap text, so the curriculum must be seeded first. */
-export async function importBank(db: Db, subjectSlug = 'math', bankDir = path.join(seedDir, 'bank', subjectSlug)) {
+export async function importBank(
+  db: Db,
+  subjectSlug = 'math',
+  bankDir = path.join(seedDir, 'bank', subjectSlug),
+) {
   const trees = JSON.parse(readFileSync(path.join(seedDir, 'curriculum/trees.json'), 'utf8'));
   const text = new Map<string, string>(); // objective key -> description
   for (const c of trees[subjectSlug].chapters)
-    for (const s of c.sections) for (const t of s.topics) if (typeof t !== 'string') for (const o of t.objectives) text.set(o.key, o.text);
+    for (const s of c.sections)
+      for (const t of s.topics)
+        if (typeof t !== 'string') for (const o of t.objectives) text.set(o.key, o.text);
   const rows = await db
     .select({ id: learningObjective.id, d: learningObjective.description })
     .from(learningObjective)
@@ -39,7 +45,19 @@ export async function importBank(db: Db, subjectSlug = 'math', bankDir = path.jo
   let skipped = 0;
   for (const f of walk(bankDir)) {
     const file = bankFile.parse(JSON.parse(readFileSync(f, 'utf8')));
-    const existing = new Set((await db.select({ s: exercise.slug }).from(exercise).where(inArray(exercise.slug, file.exercises.map((e) => e.slug)))).map((r) => r.s));
+    const existing = new Set(
+      (
+        await db
+          .select({ s: exercise.slug })
+          .from(exercise)
+          .where(
+            inArray(
+              exercise.slug,
+              file.exercises.map((e) => e.slug),
+            ),
+          )
+      ).map((r) => r.s),
+    );
     for (const e of file.exercises) {
       if (existing.has(e.slug)) {
         skipped++;
@@ -57,7 +75,11 @@ export async function importBank(db: Db, subjectSlug = 'math', bankDir = path.jo
           title: e.title,
           subject: subjectSlug,
           difficulty: e.difficulty,
-          tags: [LEVEL_TAG[e.level], `bank-${subjectSlug}-ch${file.chapter}`, `par-${file.section}`],
+          tags: [
+            LEVEL_TAG[e.level],
+            `bank-${subjectSlug}-ch${file.chapter}`,
+            `par-${file.section}`,
+          ],
           license: 'original',
           objectiveIds,
           body: e.body,
@@ -66,7 +88,12 @@ export async function importBank(db: Db, subjectSlug = 'math', bankDir = path.jo
         BANK_AUTHOR_ID,
       );
       if (!r.ok) throw new Error(`${e.slug}: ${JSON.stringify(r.error)}`);
-      const t = await transitionExercise(db, (r.value as { id: number }).id, { to: 'review' }, BANK_AUTHOR_ID);
+      const t = await transitionExercise(
+        db,
+        (r.value as { id: number }).id,
+        { to: 'review' },
+        BANK_AUTHOR_ID,
+      );
       if (!t.ok) throw new Error(`${e.slug}: ${JSON.stringify(t.error)}`);
       imported++;
     }

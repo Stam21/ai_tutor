@@ -1,7 +1,14 @@
 import { el } from '@ai-tutor/i18n';
 
 export type Subject = { slug: string; name: string };
-export type Row = { id: number; title: string; subject: string; difficulty: number; status: string; updatedAt: string };
+export type Row = {
+  id: number;
+  title: string;
+  subject: string;
+  difficulty: number;
+  status: string;
+  updatedAt: string;
+};
 
 export const statusLabel: Record<string, string> = {
   draft: el.cms.statusDraft,

@@ -12,8 +12,16 @@ describe('parent summary', () => {
   let db: Db;
   beforeAll(async () => {
     db = await createDb({ url: '', pgliteDir: 'memory://' });
-    const mk = (id: string, role: string) => db.insert(user).values({ id, name: id, email: `${id}@example.com`, role });
-    for (const [id, role] of [['kid', 'student'], ['kid2', 'student'], ['stranger-kid', 'student'], ['mama', 'parent'], ['other', 'parent']]) await mk(id, role);
+    const mk = (id: string, role: string) =>
+      db.insert(user).values({ id, name: id, email: `${id}@example.com`, role });
+    for (const [id, role] of [
+      ['kid', 'student'],
+      ['kid2', 'student'],
+      ['stranger-kid', 'student'],
+      ['mama', 'parent'],
+      ['other', 'parent'],
+    ])
+      await mk(id, role);
     await db.insert(parentLink).values([
       { parentId: 'mama', studentId: 'kid' },
       { parentId: 'mama', studentId: 'kid2' },
@@ -40,7 +48,10 @@ describe('parent summary', () => {
   });
 
   it('linked parent gets 200, unlinked parent gets 403', async () => {
-    const as = (id: string) => new ParentSummaryController(db, { api: { getSession: async () => ({ user: { id } }) } } as unknown as Auth);
+    const as = (id: string) =>
+      new ParentSummaryController(db, {
+        api: { getSession: async () => ({ user: { id } }) },
+      } as unknown as Auth);
     expect((await as('mama').summary('kid', {})).attempts).toBeGreaterThanOrEqual(0);
     await expect(as('other').summary('kid', {})).rejects.toMatchObject({ status: 403 });
     await expect(as('mama').summary('stranger-kid', {})).rejects.toMatchObject({ status: 403 });

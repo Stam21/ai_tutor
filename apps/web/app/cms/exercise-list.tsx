@@ -23,7 +23,10 @@ export function ExerciseList() {
 
   useEffect(() => {
     load(new URLSearchParams());
-    fetch('/api/subjects').then((r) => (r.ok ? r.json() : [])).then(setSubjects).catch(() => {});
+    fetch('/api/subjects')
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setSubjects)
+      .catch(() => {});
   }, [load]);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -35,7 +38,15 @@ export function ExerciseList() {
 
   return (
     <div className="cms-list">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+      <div
+        className="row"
+        style={{
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '0.5rem',
+        }}
+      >
         <h1>{el.cms.title}</h1>
         <div className="row" style={{ gap: '0.5rem' }}>
           <button
@@ -49,7 +60,9 @@ export function ExerciseList() {
           >
             {el.cms.import}
           </button>
-          <Link className="btn" style={{ minHeight: 44 }} href="/cms/neo">{el.cms.new}</Link>
+          <Link className="btn" style={{ minHeight: 44 }} href="/cms/neo">
+            {el.cms.new}
+          </Link>
         </div>
       </div>
       {importOpen && (
@@ -68,21 +81,33 @@ export function ExerciseList() {
             {el.cms.subject}
             <select name="subject" defaultValue="">
               <option value="">{el.cms.all}</option>
-              {subjects.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
+              {subjects.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.name}
+                </option>
+              ))}
             </select>
           </label>
           <label>
             {el.cms.difficulty}
             <select name="difficulty" defaultValue="">
               <option value="">{el.cms.all}</option>
-              {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{d}</option>)}
+              {[1, 2, 3, 4, 5].map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
             </select>
           </label>
           <label>
             {el.cms.status}
             <select name="status" defaultValue="">
               <option value="">{el.cms.all}</option>
-              {Object.entries(statusLabel).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              {Object.entries(statusLabel).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
             </select>
           </label>
           <label>
@@ -90,18 +115,27 @@ export function ExerciseList() {
             <input name="tag" />
           </label>
         </div>
-        <button className="btn" type="submit">{el.cms.filter}</button>
+        <button className="btn" type="submit">
+          {el.cms.filter}
+        </button>
       </form>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {!rows && !error && <p role="status">{el.cms.loading}</p>}
       {rows?.length === 0 && <p>{el.cms.empty}</p>}
       <ul className="cms-stack grid cms-results" style={{ marginTop: '1rem' }}>
         {rows?.map((x) => (
           <li key={x.id} className="card">
-            <Link href={`/cms/${x.id}`}><strong>{x.title}</strong></Link>
+            <Link href={`/cms/${x.id}`}>
+              <strong>{x.title}</strong>
+            </Link>
             <br />
             <small>
-              {x.subject} · {el.lysari.difficultyOf(x.difficulty)} · {new Date(x.updatedAt).toLocaleDateString('el-GR')}
+              {x.subject} · {el.lysari.difficultyOf(x.difficulty)} ·{' '}
+              {new Date(x.updatedAt).toLocaleDateString('el-GR')}
             </small>{' '}
             <Badge status={x.status} />
           </li>

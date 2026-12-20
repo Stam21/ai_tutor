@@ -6,9 +6,25 @@ import { el } from '@ai-tutor/i18n';
 type Comment = { id: number; authorId: string; text: string; createdAt: string };
 
 const fmt = (d: string) =>
-  new Date(d).toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  new Date(d).toLocaleString('el-GR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
-export function ReviewPanel({ exerciseId, versionId, version, userId }: { exerciseId: number; versionId: number; version: number; userId: string }) {
+export function ReviewPanel({
+  exerciseId,
+  versionId,
+  version,
+  userId,
+}: {
+  exerciseId: number;
+  versionId: number;
+  version: number;
+  userId: string;
+}) {
   const url = `/api/cms/exercises/${exerciseId}/versions/${versionId}/comments`;
   const [items, setItems] = useState<Comment[] | null>(null);
   const [text, setText] = useState('');
@@ -19,26 +35,41 @@ export function ReviewPanel({ exerciseId, versionId, version, userId }: { exerci
 
   useEffect(() => {
     setItems(null);
-    fetch(url).then((r) => (r.ok ? r.json() : [])).then(setItems).catch(() => setItems([]));
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setItems)
+      .catch(() => setItems([]));
   }, [url]);
 
   const tooLong = text.trim().length > 4000;
 
   async function post(e: React.FormEvent) {
     e.preventDefault();
-    setPosting(true); setFailed(false); setPosted(false);
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }).catch(() => null);
+    setPosting(true);
+    setFailed(false);
+    setPosted(false);
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    }).catch(() => null);
     setPosting(false);
     if (!r?.ok) return setFailed(true);
     const c = (await r.json()) as Comment;
     setItems((l) => [...(l ?? []), c]);
-    setText(''); setPosted(true);
+    setText('');
+    setPosted(true);
     box.current?.focus();
   }
 
   return (
     <section className="card" aria-labelledby="cm-h">
-      <h2 id="cm-h">{el.cms.tabReview} <small className="hint">{el.cms.version} {version}</small></h2>
+      <h2 id="cm-h">
+        {el.cms.tabReview}{' '}
+        <small className="hint">
+          {el.cms.version} {version}
+        </small>
+      </h2>
       {items === null ? (
         <p role="status">{el.cms.loading}</p>
       ) : items.length === 0 ? (
@@ -48,14 +79,17 @@ export function ReviewPanel({ exerciseId, versionId, version, userId }: { exerci
           {items.map((c) => (
             <li key={c.id} className={c.authorId === userId ? 'own' : undefined}>
               {/* shortcut: the API returns authorId only, so other authors show generically; upgrade when it returns names. */}
-              <small className="hint">{c.authorId === userId ? el.cms.you : el.cms.otherAuthor} · {fmt(c.createdAt)}</small>
+              <small className="hint">
+                {c.authorId === userId ? el.cms.you : el.cms.otherAuthor} · {fmt(c.createdAt)}
+              </small>
               <p>{c.text}</p>
             </li>
           ))}
         </ul>
       )}
       <form onSubmit={post} className="cms-fields">
-        <label>{el.cms.commentLabel}
+        <label>
+          {el.cms.commentLabel}
           <textarea
             ref={box}
             value={text}
@@ -64,9 +98,19 @@ export function ReviewPanel({ exerciseId, versionId, version, userId }: { exerci
             aria-describedby="cm-err"
           />
         </label>
-        <span className="error" id="cm-err" role="alert">{tooLong ? el.cms.commentTooLong : failed ? el.cms.commentFailed : ''}</span>
-        <button type="submit" className="btn cms-post" disabled={posting || !text.trim() || tooLong}>{el.cms.commentPost}</button>
-        <span role="status" className="hint">{posted ? el.cms.commentPosted : ''}</span>
+        <span className="error" id="cm-err" role="alert">
+          {tooLong ? el.cms.commentTooLong : failed ? el.cms.commentFailed : ''}
+        </span>
+        <button
+          type="submit"
+          className="btn cms-post"
+          disabled={posting || !text.trim() || tooLong}
+        >
+          {el.cms.commentPost}
+        </button>
+        <span role="status" className="hint">
+          {posted ? el.cms.commentPosted : ''}
+        </span>
       </form>
     </section>
   );

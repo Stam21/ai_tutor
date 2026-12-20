@@ -11,7 +11,11 @@ import { ChevronIcon } from '../../icons';
 export const metadata: Metadata = { title: `${el.adaptive.title} | ${el.appName}` };
 
 const API = process.env.API_URL ?? 'http://localhost:4000';
-type Next = { reason: 'review' | 'weak_objective' | 'start'; objectiveId?: number; exercise: { id: number } };
+type Next = {
+  reason: 'review' | 'weak_objective' | 'start';
+  objectiveId?: number;
+  exercise: { id: number };
+};
 type Node = { objectives?: { id: number; description: string }[] } & Record<string, unknown>;
 
 // Depth-first search of the nested subject tree (books > chapters > sections > topics > objectives) for the objective's description.
@@ -29,15 +33,27 @@ const findObjective = (node: unknown, id: number): string | undefined => {
   return undefined;
 };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ subject?: string | string[] }> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ subject?: string | string[] }>;
+}) {
   const cookie = (await headers()).get('cookie') ?? '';
   const head = (
     <>
-      <Breadcrumb items={[{ label: el.lysari.title, href: '/lysari' }, { label: el.adaptive.title }]} />
+      <Breadcrumb
+        items={[{ label: el.lysari.title, href: '/lysari' }, { label: el.adaptive.title }]}
+      />
       <h1>{el.adaptive.title}</h1>
     </>
   );
-  if (!(await signedIn(cookie))) return <>{head}<SignInPrompt message={el.adaptive.signIn} /></>;
+  if (!(await signedIn(cookie)))
+    return (
+      <>
+        {head}
+        <SignInPrompt message={el.adaptive.signIn} />
+      </>
+    );
 
   const raw = (await searchParams).subject;
   const list = await subjects();
@@ -52,8 +68,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         ) : (
           <div className="grid">
             {list.map((s) => (
-              <Link key={s.id} href={`/lysari/gia-mena?subject=${s.slug}`} className="card card-link subject">
-                <span className="tile" aria-hidden="true">{s.name.charAt(0)}</span>
+              <Link
+                key={s.id}
+                href={`/lysari/gia-mena?subject=${s.slug}`}
+                className="card card-link subject"
+              >
+                <span className="tile" aria-hidden="true">
+                  {s.name.charAt(0)}
+                </span>
                 <h3>{s.name}</h3>
                 <ChevronIcon />
               </Link>
@@ -65,14 +87,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   }
 
   // shortcut: a 404 from /next means "nothing to practise" here, not a missing page, so api() (which calls notFound()) is not used.
-  const r = await fetch(`${API}/api/progress/next?subject=${subject.id}`, { cache: 'no-store', headers: { cookie } });
-  if (r.status === 401) return <>{head}<SignInPrompt message={el.adaptive.signIn} /></>;
+  const r = await fetch(`${API}/api/progress/next?subject=${subject.id}`, {
+    cache: 'no-store',
+    headers: { cookie },
+  });
+  if (r.status === 401)
+    return (
+      <>
+        {head}
+        <SignInPrompt message={el.adaptive.signIn} />
+      </>
+    );
   if (r.status === 404) {
     return (
       <>
         {head}
-        <p className="notice" data-testid="gia-mena-empty">{el.adaptive.empty}</p>
-        <Link href="/lysari/gia-mena" className="btn secondary">{el.adaptive.otherSubject}</Link>
+        <p className="notice" data-testid="gia-mena-empty">
+          {el.adaptive.empty}
+        </p>
+        <Link href="/lysari/gia-mena" className="btn secondary">
+          {el.adaptive.otherSubject}
+        </Link>
       </>
     );
   }
@@ -82,7 +117,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   let reason: string = el.adaptive.reasonStart;
   if (next.reason === 'review') reason = el.adaptive.reasonReview;
   else if (next.reason === 'weak_objective') {
-    const tree = await fetch(`${API}/api/subjects/${subject.id}/tree`, { cache: 'no-store' }).then((t) => (t.ok ? t.json() : null));
+    const tree = await fetch(`${API}/api/subjects/${subject.id}/tree`, { cache: 'no-store' }).then(
+      (t) => (t.ok ? t.json() : null),
+    );
     const name = next.objectiveId === undefined ? undefined : findObjective(tree, next.objectiveId);
     reason = name ? el.adaptive.reasonWeak(name) : el.adaptive.reasonWeakNoName;
   }
@@ -90,12 +127,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <>
       {head}
-      <p className="notice" data-testid="gia-mena-reason"><strong>{el.adaptive.why}</strong> {reason}</p>
+      <p className="notice" data-testid="gia-mena-reason">
+        <strong>{el.adaptive.why}</strong> {reason}
+      </p>
       <ExerciseView ex={ex} h2 />
       <div className="row">
         {/* `n` is ignored by the server; it only makes the link a fresh navigation */}
-        <Link href={`/lysari/gia-mena?subject=${subject.slug}&n=${ex.id}`} className="btn" data-testid="gia-mena-next">{el.adaptive.next}</Link>
-        <Link href="/lysari/gia-mena" className="btn secondary">{el.adaptive.otherSubject}</Link>
+        <Link
+          href={`/lysari/gia-mena?subject=${subject.slug}&n=${ex.id}`}
+          className="btn"
+          data-testid="gia-mena-next"
+        >
+          {el.adaptive.next}
+        </Link>
+        <Link href="/lysari/gia-mena" className="btn secondary">
+          {el.adaptive.otherSubject}
+        </Link>
       </div>
     </>
   );
