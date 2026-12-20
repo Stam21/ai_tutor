@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { ChevronIcon } from '../icons';
 
@@ -147,6 +147,15 @@ export function ProgressDashboard() {
   }, [id]);
   useEffect(loadDash, [loadDash]);
 
+  const chips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    chips.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  }, [id, subjects]);
+
   const pick = (slug: string) => router.replace(`${pathname}?subject=${slug}`, { scroll: false });
   const noAttempts =
     dash && dash.chapters.every((c) => c.attempts === 0) && dash.weakest.length === 0;
@@ -157,7 +166,13 @@ export function ProgressDashboard() {
         {p.title}
       </h2>
       {subjects && subjects.length > 1 && (
-        <div className="chips" role="group" aria-label={p.subjectSwitch}>
+        <div
+          ref={chips}
+          data-testid="subject-chips"
+          className="chips"
+          role="group"
+          aria-label={p.subjectSwitch}
+        >
           {subjects.map((s) => (
             <button
               key={s.id}
@@ -171,7 +186,7 @@ export function ProgressDashboard() {
           ))}
         </div>
       )}
-      <div aria-live="polite" className="pd">
+      <div aria-live="polite" className="pd-live">
         {error && (
           <div role="alert" className="player-error">
             <span>{p.error}</span>

@@ -4,6 +4,7 @@ import { el } from '@ai-tutor/i18n';
 import { api, subjects, type Card } from '../../../lib/lysari';
 import { SOURCES } from '../[subject]/filters';
 import { Breadcrumb } from '../breadcrumb';
+import { ChevronIcon } from '../../icons';
 
 export const metadata: Metadata = { title: `${el.search.title} | ${el.appName}` };
 
@@ -87,6 +88,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
                 {active > 0 && (
                   <span className="badge badge-review">{el.lysari.activeCount(active)}</span>
                 )}
+                <ChevronIcon />
               </summary>
               <div className="filters-body">
                 <label>

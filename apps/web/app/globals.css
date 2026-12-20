@@ -2051,3 +2051,34 @@ html {
 .badge-card.locked > svg {
   color: var(--muted);
 }
+.pd-live {
+  display: grid;
+  gap: var(--s4);
+  min-width: 0;
+}
+.row.stack-sm .btn {
+  min-height: 48px;
+}
+@media (max-width: 767px) {
+  .row.stack-sm {
+    flex-direction: column;
+  }
+  .row.stack-sm .btn {
+    flex: 1 1 100%;
+  }
+}
+@media (min-width: 768px) {
+  .browse aside {
+    max-height: calc(100vh - 80px);
+  }
+  .browse aside form,
+  .filters-body {
+    gap: var(--s2);
+  }
+  .filters-body {
+    padding: var(--s3);
+  }
+  #year-h {
+    overflow-wrap: anywhere;
+  }
+}

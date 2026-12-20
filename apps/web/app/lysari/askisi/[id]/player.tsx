@@ -131,7 +131,7 @@ export function Player({
       const r = await post('/api/practice/reveal', { attemptId, level: 'full' });
       if (r.status === 402) {
         setLimit('solutions'); // shortcut: no retry state for a limited reveal, upgrade when reveal state gets a `limited` status
-        patch(ref, { loading: false, failed: false });
+        patch(ref, { attemptId, loading: false, failed: false }); // keep the saved attempt so step reveal does not ask for a check
         return;
       }
       if (!r.ok) throw new Error();
