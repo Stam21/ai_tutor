@@ -54,4 +54,4 @@ jobs:
         working-directory: apps/math-grader
       - run: nohup python -m uvicorn service:app --port 8099 &
         working-directory: apps/math-grader
-      - run: npm run test:e2e -w web -- answer-types
+      - run: npm run test:e2e -w web -- answer-types S04-T25
