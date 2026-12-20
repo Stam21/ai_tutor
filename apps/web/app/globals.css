@@ -2080,5 +2080,64 @@ html {
   }
   #year-h {
     overflow-wrap: anywhere;
+
+
+/* S04-T23 /syndromi */
+.plan-page {
+  display: grid;
+  gap: var(--s4);
+  max-width: 40rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.plan-page h1,
+.plan-page h2 {
+  margin: 0;
+}
+.plan-page ul {
+  list-style: none;
+  padding: 0;
+  margin: var(--s2) 0 0;
+  display: grid;
+  gap: var(--s2);
+}
+.plan-compare {
+  display: grid;
+  gap: var(--s4);
+}
+.plan-current {
+  border-color: var(--accent);
+}
+.plan-badge {
+  color: var(--accent);
+  font-size: 14px;
+}
+.plan-page .btn {
+  width: 100%;
+  min-height: 48px;
+}
+.plan-confirm {
+  display: grid;
+  gap: var(--s2);
+}
+@media (min-width: 768px) {
+  .plan-page {
+    max-width: 44rem;
+  }
+  .plan-compare {
+    grid-template-columns: 1fr 1fr;
+  }
+  .plan-page .btn {
+    width: auto;
+    min-width: 200px;
+    justify-self: start;
+  }
+  .plan-confirm {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+  .plan-confirm p {
+    grid-column: 1 / -1;
+    margin: 0;
   }
 }
