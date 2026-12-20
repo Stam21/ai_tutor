@@ -4,6 +4,7 @@ import { parentLink, user } from '../identity/schema';
 import type { Auth } from '../identity/auth';
 import { ParentSummaryController } from './parent-summary.controller';
 import { sendWeeklyDigest, weeklySummary } from './parent-summary';
+import { streakOf } from './dashboard';
 import { dailyActivity, mastery } from './schema';
 
 const NOW = new Date('2026-12-20T16:30:00Z'); // Sunday 18:30 Athens

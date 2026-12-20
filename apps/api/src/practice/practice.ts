@@ -1,5 +1,7 @@
+import { BadRequestException } from '@nestjs/common';
 import { and, count, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { answerPayload } from '@ai-tutor/content-schema';
 import type { AnswerPayload } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
 import { parseAnswerPayload } from '../content/answer-payload';
@@ -21,7 +23,8 @@ export const attemptInput = z.object({
     .refine((s) => s.trim().length > 0, 'must not be blank'),
   exerciseVersionId: z.number().int().positive(),
   sessionId: z.number().int().positive().optional(),
-  answer: z.unknown(), // checked against the answer-type union by parseAnswerPayload
+  answer: z.unknown().optional(), // checked against the answer-type union by parseAnswerPayload; omitted for multi-part (see answers)
+  answers: z.record(z.string().min(1), answerPayload).optional(), // multi-part exercises: one payload per sub-question key
   correct: z.boolean().optional(), // ignored: correctness is graded server-side
   timeSpentMs: int,
   hintsUsed: int.default(0),
@@ -37,16 +40,31 @@ export async function startSession(db: Db, userId: string) {
 const selfScore = { Σωστό: true, Λάθος: false, Μερικώς: null } as const;
 
 /** Server-side correctness; null = ungraded (grader timeout/error, partial self-assessment, or not gradable). */
-// shortcut: attempts carry one answer, so only single-sub-question exercises are graded; multi-part ones stay null until attempts carry per-part answers.
+// Multi-part: correct only when every part is answered and right; a free_text part makes it ungraded (null) unless another part is already wrong.
 async function gradeAttempt(
   db: Db,
   input: z.infer<typeof attemptInput>,
-  answer: AnswerPayload,
+  answer: AnswerPayload | undefined,
 ): Promise<{ correct: boolean | null; freeText: boolean }> {
   const none = { correct: null, freeText: false };
   const specs = await getVersionSpec(db, input.exerciseVersionId);
   const keys = Object.keys(specs ?? {});
-  if (!specs || keys.length !== 1) return none;
+  if (!specs || !keys.length) return none;
+  if (keys.length > 1) {
+    if (!input.answers) return none;
+    try {
+      const res = await checkAnswers(specs, input.answers);
+      if (!res) return none; // unknown sub-question key
+      const all = keys.map((k) => res[k] ?? false); // a missing part is wrong
+      return {
+        correct: all.includes(false) ? false : Object.values(res).includes(null) ? null : true,
+        freeText: false,
+      };
+    } catch {
+      return none;
+    }
+  }
+  if (!answer) return none;
   if (specs[keys[0]].kind === 'free_text')
     return {
       correct: input.selfAssessment ? selfScore[input.selfAssessment] : null,
@@ -64,7 +82,9 @@ async function gradeAttempt(
 
 /** Throws zod/Bad Request errors via callers; returns the stored attempt id (existing one on a retry). */
 export async function recordAttempt(db: Db, userId: string, input: z.infer<typeof attemptInput>) {
-  const answer = parseAnswerPayload(input.answer);
+  if (input.answer === undefined && !input.answers)
+    throw new BadRequestException('answer or answers required');
+  const answer = input.answer === undefined ? undefined : parseAnswerPayload(input.answer);
   if (input.sessionId) {
     const [s] = await db
       .select()
@@ -73,14 +93,25 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
     if (!s) return null;
   }
   const { correct, freeText } = await gradeAttempt(db, input, answer);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omitted from the insert, replaced below
-  const { answer: _a, correct: _c, ...rest } = input;
+  const { answer: _a, answers, correct: _c, ...rest } = input;
   const objective_ids = await objectiveIdsForVersion(db, input.exerciseVersionId);
   const exercise_id = await exerciseIdForVersion(db, input.exerciseVersionId);
   const row = await db.transaction(async (tx) => {
+    // Lock any earlier row for this key so a free-text self-assessment arriving later emits exactly once.
+    const [prior] =
+      freeText && input.selfAssessment
+        ? await tx
+            .select({ sa: attempt.selfAssessment, v: attempt.exerciseVersionId })
+            .from(attempt)
+            .where(
+              and(eq(attempt.userId, userId), eq(attempt.idempotencyKey, input.idempotencyKey)),
+            )
+            .for('update')
+        : [];
+    const lateAssessment = !!prior && prior.sa === null && prior.v === input.exerciseVersionId;
     const [r] = await tx
       .insert(attempt)
-      .values({ ...rest, answer, correct, userId })
+      .values({ ...rest, answer: answer ?? answers, correct, userId })
       // Retry with the same key only updates the self-assessment, and free_text correctness derived from it (same version only; conflict target includes userId, so only the caller's own row).
       .onConflictDoUpdate({
         target: [attempt.userId, attempt.idempotencyKey],
@@ -90,9 +121,12 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
         },
         setWhere: sql`excluded.self_assessment is not null and ${attempt.exerciseVersionId} = excluded.exercise_version_id`,
       })
-      .returning({ id: attempt.id, inserted: sql<boolean>`(xmax = 0)` });
-    // A retry takes the conflict branch (xmax != 0) and emits nothing.
-    if (r?.inserted)
+      .returning({ id: attempt.id, correct: attempt.correct, inserted: sql<boolean>`(xmax = 0)` });
+    // Emit on first insert, except free text without a self-assessment (its correctness is unknown): that emits when the assessment arrives. Other retries emit nothing.
+    if (
+      r &&
+      ((r.inserted && !(freeText && !input.selfAssessment)) || (!r.inserted && lateAssessment))
+    )
       await emit(tx, {
         type: 'exercise_attempted',
         version: 1,
@@ -101,7 +135,7 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
           objective_ids,
           exercise_id,
           duration_ms: input.timeSpentMs,
-          correct,
+          correct: r.correct,
           client: 'web',
         },
       });

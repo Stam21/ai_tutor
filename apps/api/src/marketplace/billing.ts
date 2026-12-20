@@ -5,7 +5,7 @@ import type { Db } from '../db';
 import { ageOn } from '../identity/profile';
 import { birthDateOf } from '../identity/directory';
 import { isParentOf } from '../identity/parent';
-import { entitlement, stripeEvent, stripeSubscription } from './schema';
+import { deletedSubscription, entitlement, stripeEvent, stripeSubscription } from './schema';
 
 const TOLERANCE_S = 300;
 const DAY_MS = 864e5;
@@ -240,6 +240,11 @@ export async function handleWebhook(db: Db, raw: string, now = new Date()) {
     if (!fresh.length) return { handled: false };
     if (kind === 'checkout.session.completed') {
       const o = obj.data as z.infer<(typeof handled)['checkout.session.completed']>;
+      const [dead] = await tx
+        .select()
+        .from(deletedSubscription)
+        .where(eq(deletedSubscription.id, o.subscription));
+      if (dead) return { handled: false }; // subscription.deleted arrived first: grant nothing
       await tx
         .insert(stripeSubscription)
         .values({ id: o.subscription, userId: o.client_reference_id })
@@ -259,6 +264,8 @@ export async function handleWebhook(db: Db, raw: string, now = new Date()) {
       sub = o.id;
       end = o.current_period_end;
     }
+    if (kind === 'customer.subscription.deleted')
+      await tx.insert(deletedSubscription).values({ id: sub }).onConflictDoNothing();
     const [row] = await tx.select().from(stripeSubscription).where(eq(stripeSubscription.id, sub));
     // out-of-order delivery: throwing rolls back the event id so Stripe retries after checkout.session.completed
     // shortcut: invoices for subscriptions outside this app also 409 and retry ~3 days, upgrade by checking the subscription's price id / metadata
