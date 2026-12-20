@@ -26,10 +26,12 @@ export const mediaInput = z.object({
 // shortcut: local-disk driver for dev only (no CDN, not shared between instances), set S3_BUCKET in production (AWS virtual-host style, or path-style on S3_ENDPOINT for Supabase Storage).
 export const localDir = () => process.env.MEDIA_DIR ?? path.join(process.cwd(), '.media');
 
+const s3Region = () => process.env.S3_REGION ?? process.env.AWS_REGION ?? 'eu-central-1';
+
 // Minimal SigV4 query-presigned PUT so no AWS SDK dependency; credentials come from the environment only.
 export function presignPut(key: string, now = new Date()) {
   const bucket = process.env.S3_BUCKET!;
-  const region = process.env.S3_REGION ?? process.env.AWS_REGION ?? 'eu-central-1';
+  const region = s3Region();
   const ak = process.env.AWS_ACCESS_KEY_ID ?? '';
   const sk = process.env.AWS_SECRET_ACCESS_KEY ?? '';
   // S3_ENDPOINT => path-style (/<endpoint path>/<bucket>/<key>) on the endpoint host, else AWS virtual-host.
@@ -71,10 +73,12 @@ export async function createMedia(db: Db, raw: unknown) {
   const file = `${id}.${EXT[d.mimeType]}`;
   const s3 = !!process.env.S3_BUCKET;
   const publicUrl = process.env.S3_PUBLIC_URL?.replace(/\/$/, '');
+  if (s3 && process.env.S3_ENDPOINT && !publicUrl)
+    throw new Error('S3_PUBLIC_URL is required when S3_ENDPOINT is set');
   const url = s3
     ? publicUrl
       ? `${publicUrl}/${file}`
-      : `https://${process.env.S3_BUCKET}.s3.${process.env.AWS_REGION ?? 'eu-central-1'}.amazonaws.com/${file}`
+      : `https://${process.env.S3_BUCKET}.s3.${s3Region()}.amazonaws.com/${file}`
     : `/api/media/${file}`;
   await db
     .insert(media)

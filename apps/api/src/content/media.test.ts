@@ -73,4 +73,17 @@ describe('media', () => {
         delete process.env[k];
     }
   });
+
+  it('throws when S3_ENDPOINT is set without S3_PUBLIC_URL', async () => {
+    Object.assign(process.env, {
+      S3_BUCKET: 'ex',
+      S3_ENDPOINT: 'https://p.supabase.co/storage/v1/s3',
+    });
+    try {
+      await expect(createMedia(db, ok)).rejects.toThrow('S3_PUBLIC_URL is required');
+    } finally {
+      delete process.env.S3_BUCKET;
+      delete process.env.S3_ENDPOINT;
+    }
+  });
 });
