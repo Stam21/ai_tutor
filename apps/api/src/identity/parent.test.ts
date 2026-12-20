@@ -84,6 +84,14 @@ describe('parent link', () => {
     expect(await redeemParentLink(db, 'other', tokenOf())).toBe(true);
   });
 
+  it('two concurrent requests send exactly one email', async () => {
+    await db.delete(parentLinkToken);
+    const before = sent.length;
+    const r = await Promise.all([requestParentLink(db, send, 'kid', PE), requestParentLink(db, send, 'kid', PE)]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(sent.length - before).toBe(1);
+  });
+
   it('under-15 cannot request', async () => {
     expect((await requestParentLink(db, send, 'kid2', PE)).ok).toBe(false);
   });

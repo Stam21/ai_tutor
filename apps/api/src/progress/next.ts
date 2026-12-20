@@ -23,8 +23,9 @@ const studentRating = (p: number) => {
 const authorRating = (d: number) => 1500 + (d - 3) * 200;
 const card = ({ id, slug, title, difficulty }: Card): Card => ({ id, slug, title, difficulty });
 
-export async function nextExercise(db: Db, userId: string, subject: string, now = new Date()): Promise<Next> {
-  const all = await publishedForSubject(db, subject);
+export async function nextExercise(db: Db, userId: string, subject: string, now = new Date(), exclude?: number): Promise<Next> {
+  let all = await publishedForSubject(db, subject);
+  if (exclude !== undefined && all.some((e) => e.id !== exclude)) all = all.filter((e) => e.id !== exclude); // excluded only when another exists
   if (!all.length) return null;
   const byId = new Map(all.map((e) => [e.id, e]));
 
@@ -34,6 +35,10 @@ export async function nextExercise(db: Db, userId: string, subject: string, now 
   const solved = new Set((await exerciseIdsByVersion(db, await solvedVersionIds(db, userId))).values());
   const unsolved = all.filter((e) => !solved.has(e.id));
 
+  const easiest = (): Next => {
+    const e = [...unsolved].sort((a, b) => a.difficulty - b.difficulty || a.id - b.id)[0];
+    return e ? { reason: 'start', exercise: card(e) } : null;
+  };
   const objs = await subjectObjectivesInOrder(db, subject);
   const rows = objs.length ? await db.select().from(mastery).where(eq(mastery.userId, userId)) : [];
   const known = new Map(rows.map((r) => [r.objectiveId, r.pKnown]));
@@ -45,8 +50,7 @@ export async function nextExercise(db: Db, userId: string, subject: string, now 
     const pick = unsolved.filter((e) => e.objectiveIds.some((o) => first.has(o))).sort((a, b) => a.difficulty - b.difficulty || a.id - b.id)[0];
     if (pick) return { reason: 'weak_objective', objectiveId: pick.objectiveIds.find((o) => first.has(o))!, exercise: card(pick) };
     // No objective links (dev DB, new subject): easiest unsolved exercise, reason 'start'.
-    const easiest = [...unsolved].sort((a, b) => a.difficulty - b.difficulty || a.id - b.id)[0];
-    return easiest ? { reason: 'start', exercise: card(easiest) } : null;
+    return easiest();
   }
 
   const candidates: { objectiveId: number; p: number }[] = [];
@@ -67,5 +71,5 @@ export async function nextExercise(db: Db, userId: string, subject: string, now 
     const dist = Math.abs(predictCorrect(studentRating(c.p), item) - TARGET);
     if (!best || dist < best.dist - 1e-12 || (Math.abs(dist - best.dist) <= 1e-12 && e.id < best.e.id)) best = { e, objectiveId: c.objectiveId, dist };
   }
-  return best ? { reason: 'weak_objective', objectiveId: best.objectiveId, exercise: card(best.e) } : null;
+  return best ? { reason: 'weak_objective', objectiveId: best.objectiveId, exercise: card(best.e) } : easiest(); // mastery data but no linked exercises: same fallback as no data
 }

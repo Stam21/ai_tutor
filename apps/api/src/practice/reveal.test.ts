@@ -5,6 +5,10 @@ import { createExercise, transitionExercise } from '../content/exercises';
 import { getPublished } from '../content/public';
 import { exerciseObjective, exerciseVersion } from '../content/schema';
 import { outbox } from '../events/schema';
+import { EventEmitter } from 'node:events';
+import type { ExecutionContext } from '@nestjs/common';
+import { EntitlementGuard } from '../marketplace/entitlement.guard';
+import { dailyUsage } from '../marketplace/schema';
 import { PracticeController } from './practice.controller';
 import { reveal } from './schema';
 
@@ -44,6 +48,18 @@ describe('reveal', () => {
     expect(await call({ attemptId, level: 'full' })).toEqual({ steps: [{ markdown: 'S1' }, { markdown: 'S2' }, { markdown: 'S3' }] });
     expect((await db.select({ c: count() }).from(reveal).where(eq(reveal.attemptId, attemptId)))[0].c).toBe(4);
     await expect(call({ attemptId, level: 'hint' })).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('a repeated full reveal on the same attempt counts once and writes one row', async () => {
+    const attemptId = (await ctl.attempt({ idempotencyKey: 'k-rep', exerciseVersionId: versionId, answer: { type: 'numeric', value: 1 }, timeSpentMs: 1 }, {})).id;
+    const guard = new EntitlementGuard(db, { api: { getSession: async () => ({ user: { id: 'u1' } }) } } as never);
+    const ctx = { switchToHttp: () => ({ getRequest: () => ({ url: '/practice/reveal', headers: {}, body: { attemptId, level: 'full' } }), getResponse: () => new EventEmitter() }) } as unknown as ExecutionContext;
+    for (let i = 0; i < 3; i++) {
+      await guard.canActivate(ctx);
+      await call({ attemptId, level: 'full' });
+    }
+    expect((await db.select().from(dailyUsage).where(eq(dailyUsage.userId, 'u1')))[0].fullSolutions).toBe(1);
+    expect((await db.select({ c: count() }).from(reveal).where(eq(reveal.attemptId, attemptId)))[0].c).toBe(1);
   });
 
   it('other user is 403; bad body is 400', async () => {

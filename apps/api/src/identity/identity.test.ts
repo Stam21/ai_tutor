@@ -115,7 +115,7 @@ describe('sign-up and parent consent (embedded Postgres)', () => {
       .getSetCookie()
       .map((c) => c.split(';')[0])
       .join('; ');
-    for (const body of [{ parentEmail: 'me@example.com' }, { birthDate: yearsAgo(20) }]) {
+    for (const body of [{ parentEmail: 'me@example.com' }, { birthDate: yearsAgo(20) }, 'str', [1], null]) {
       const r = await auth.handler(
         new Request('http://localhost:3000/api/auth/update-user', {
           method: 'POST',

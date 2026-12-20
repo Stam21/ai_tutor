@@ -51,6 +51,7 @@ export function createAuth(db: Db, sendEmail: SendEmail = consoleEmail) {
       // Consent inputs are sign-up only (input:false would also block sign-up); a student must not edit them later.
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path !== '/update-user') return;
+        if (ctx.body !== undefined && (typeof ctx.body !== 'object' || ctx.body === null || Array.isArray(ctx.body))) throw new APIError('BAD_REQUEST', { message: 'Invalid body' });
         const body = (ctx.body ?? {}) as Record<string, unknown>;
         if ('birthDate' in body || 'parentEmail' in body) {
           throw new APIError('BAD_REQUEST', {

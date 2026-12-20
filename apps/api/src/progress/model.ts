@@ -4,7 +4,7 @@ export const P_KNOWN_INIT = 0.3;
 export const ELO_K = 24;
 
 /** Bayesian knowledge tracing update. `stepsRevealed` (hints + revealed steps) scales down the credit for a correct answer. */
-export function bktUpdate(pKnown: number, correct: boolean, stepsRevealed = 0): number {
+export function bktUpdate(pKnown: number, correct: boolean, stepsRevealed = 0, totalSteps = 3): number {
   const { learn, slip, guess } = BKT;
   const posterior = correct
     ? (pKnown * (1 - slip)) / (pKnown * (1 - slip) + (1 - pKnown) * guess)
@@ -12,7 +12,7 @@ export function bktUpdate(pKnown: number, correct: boolean, stepsRevealed = 0): 
   const next = posterior + (1 - posterior) * learn;
   if (!correct) return next;
   // each reveal removes a third of the gain, floored at no credit
-  const credit = Math.max(0, 1 - stepsRevealed / 3);
+  const credit = Math.min(1, Math.max(0, 1 - Math.min(Math.max(stepsRevealed, 0), totalSteps) / 3));
   return pKnown + (next - pKnown) * credit;
 }
 
