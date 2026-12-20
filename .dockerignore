@@ -6,6 +6,7 @@
 **/.media
 .git
 .claude
-.env*
+**/.env*
+!**/.env.example
 apps/web/e2e
 apps/web/shots

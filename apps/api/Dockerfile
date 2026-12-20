@@ -18,6 +18,8 @@ COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/packages/content-schema packages/content-schema
 COPY --from=build /app/apps/api apps/api
 WORKDIR /app/apps/api
+# /app is root-owned; the node user needs a writable media dir when S3_BUCKET is unset.
+ENV MEDIA_DIR=/tmp/media
 USER node
 # Migrations run at boot in createDb(); the server binds $PORT (default 4000).
 CMD ["node", "dist/main.js"]

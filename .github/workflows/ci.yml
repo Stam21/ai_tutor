@@ -30,15 +30,14 @@ jobs:
       - run: docker build -t math-grader apps/math-grader
       - run: pip install pyyaml && python -c "import yaml; yaml.safe_load(open('render.yaml'))"
       - run: "! git grep -nE 'sk_live|sk_test_[A-Za-z0-9]{10}|re_[A-Za-z0-9]{20}' -- ':!.github/workflows/ci.yml'"
-      # The API must boot in production mode with only the names from .env.example (dummy values) and a real Postgres.
-      - run: npm ci && npm run build -w api
-      - name: boot API in production
+      # The built image must boot in production mode with only the names from .env.example (dummy values) and a real Postgres.
+      - name: boot API image in production
         run: |
-          set -a; . apps/api/.env.example; set +a
-          export NODE_ENV=production PORT=4000 DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
-          (cd apps/api && node dist/main.js &)
+          docker run -d --name api --network host --env-file apps/api/.env.example \
+            -e NODE_ENV=production -e PORT=4000 \
+            -e DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres api
           for i in $(seq 1 30); do curl -fsS localhost:4000/api/health && exit 0; sleep 2; done
-          exit 1
+          docker logs api; exit 1
   e2e-answer-types:
     runs-on: ubuntu-latest
     steps:
