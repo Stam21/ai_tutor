@@ -24,7 +24,7 @@ export const attemptInput = z.object({
   exerciseVersionId: z.number().int().positive(),
   sessionId: z.number().int().positive().optional(),
   answer: z.unknown().optional(), // checked against the answer-type union by parseAnswerPayload; omitted for multi-part (see answers)
-  answers: z.record(z.string().min(1), answerPayload).optional(), // multi-part exercises: one payload per sub-question key
+  answers: z.record(z.string().min(1), answerPayload).refine((a) => Object.keys(a).length <= 20, 'too many answers').optional(), // multi-part exercises: one payload per sub-question key
   correct: z.boolean().optional(), // ignored: correctness is graded server-side
   timeSpentMs: int,
   hintsUsed: int.default(0),

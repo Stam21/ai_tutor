@@ -66,6 +66,7 @@ export async function sendWeeklyDigest(db: Db, sendEmail: SendEmail, now = new D
   const week = isoWeek(now);
   let sent = 0;
   for (const p of parents) {
+    // shortcut: a crash between claim and send loses that week's digest, upgrade with a claimed/sent status and a sweep of stale claims
     // claim first (insert-or-skip): a restart or a second instance finds the row and sends nothing
     const claim = await db
       .insert(digestSent)
@@ -114,7 +115,7 @@ const athensParts = (t: Date) =>
       .map((x) => [x.type, x.value]),
   );
 
-// shortcut: in-process minute timer, fires on every API instance and is lost on restart; move to a scheduled job (EventBridge) before running >1 instance
+// shortcut: in-process minute timer, is lost on restart (sends are deduplicated per parent and week, so several instances are safe); move to a scheduled job (EventBridge) before running >1 instance
 export function startDigestTimer(db: Db, sendEmail: SendEmail) {
   let last = '';
   const t = setInterval(() => {

@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../db';
 import { PracticeController } from './practice.controller';
 import { attempt } from './schema';
+import { attemptInput } from './practice';
 
 const ok = {
   idempotencyKey: 'k1',
@@ -70,5 +71,13 @@ describe('practice attempts', () => {
     user = '';
     await expect(ctl.attempt(ok, {})).rejects.toBeInstanceOf(UnauthorizedException);
     user = 'u1';
+  });
+});
+
+describe('attemptInput answers cap', () => {
+  it('rejects more than 20 keys', () => {
+    const mk = (n: number) => ({ ...ok, answer: undefined, answers: Object.fromEntries(Array.from({ length: n }, (_, i) => [`k${i}`, { type: 'numeric', value: 1 }])) });
+    expect(attemptInput.safeParse(mk(20)).success).toBe(true);
+    expect(attemptInput.safeParse(mk(21)).success).toBe(false);
   });
 });

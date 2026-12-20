@@ -5,7 +5,7 @@ import type { Auth } from '../identity/auth';
 import { ParentSummaryController } from './parent-summary.controller';
 import { sendWeeklyDigest, weeklySummary } from './parent-summary';
 import { streakOf } from './dashboard';
-import { dailyActivity, mastery } from './schema';
+import { dailyActivity, digestSent, mastery } from './schema';
 
 const NOW = new Date('2026-12-20T16:30:00Z'); // Sunday 18:30 Athens
 
@@ -68,5 +68,24 @@ describe('parent summary', () => {
     expect(sent[0].text).toContain('kid2:');
     expect(sent[0].text).not.toContain('stranger-kid');
     expect(sent[0].text).not.toContain('77');
+  });
+
+  it('digest: repeated and concurrent runs send once', async () => {
+    await db.delete(digestSent);
+    const sent: string[] = [];
+    const send = async (to: string) => void sent.push(to);
+    expect(await sendWeeklyDigest(db, send, NOW)).toBe(1);
+    expect(await sendWeeklyDigest(db, send, NOW)).toBe(0);
+    const NEXT = new Date('2026-12-27T16:30:00Z');
+    const both = await Promise.all([sendWeeklyDigest(db, send, NEXT), sendWeeklyDigest(db, send, NEXT)]);
+    expect(both.sort()).toEqual([0, 1]);
+    expect(sent).toHaveLength(2);
+  });
+
+  it('streak counts days with study time but no attempts', async () => {
+    await db.insert(dailyActivity).values({ userId: 'kid2', day: '2026-12-20', ms: 5000, attempts: 0 });
+    const days = ['2026-12-20'];
+    expect((await weeklySummary(db, 'kid2', NOW)).streak).toBe(streakOf(days, NOW));
+    expect(streakOf(days, NOW)).toBe(1);
   });
 });
