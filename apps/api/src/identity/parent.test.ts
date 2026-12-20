@@ -109,6 +109,22 @@ describe('parent link', () => {
     expect((await inviteStudent(db, mail, 'kid', 'kid@example.com')).ok).toBe(false);
   });
 
+  it('invite strips links and caps the parent name', async () => {
+    const mails: string[] = [];
+    const mail = async (_t: string, _s: string, text: string) => void mails.push(text);
+    await db
+      .insert(user)
+      .values({
+        id: 'p4',
+        name: 'Evil http://phish.gr www.bad.com ' + 'x'.repeat(100),
+        email: 'p4@example.com',
+        role: 'parent',
+      });
+    await inviteStudent(db, mail, 'p4', 'kid@example.com');
+    expect(mails[0]).not.toMatch(/phish|www\./);
+    expect(mails[0].split(' (')[0].length).toBeLessThanOrEqual(60);
+  });
+
   it('a parent cannot request a link', async () => {
     expect((await requestParentLink(db, send, 'mama', PE)).ok).toBe(false);
   });

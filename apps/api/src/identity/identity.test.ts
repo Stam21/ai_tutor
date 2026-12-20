@@ -161,10 +161,22 @@ describe('sign-up and parent consent (embedded Postgres)', () => {
         email: 'g1@example.com',
         accountType: 'parent',
         adultConfirmed: true,
+        birthDate: yearsAgo(14),
+        parentEmail: 'x@example.com',
+        schoolType: 'gel',
+        schoolClass: 'A',
+        orientationGroup: 'g1',
       } as never,
     });
     const [row] = await db.select().from(user).where(eq(user.id, res.user.id));
-    expect([row.role, row.consentStatus, row.birthDate]).toEqual(['parent', 'not_required', null]);
+    expect([row.role, row.consentStatus]).toEqual(['parent', 'not_required']);
+    expect([
+      row.birthDate,
+      row.parentEmail,
+      row.schoolType,
+      row.schoolClass,
+      row.orientationGroup,
+    ]).toEqual([null, null, null, null, null]);
     expect(sent).toHaveLength(before);
     // update-user cannot promote or demote
     const headers = {

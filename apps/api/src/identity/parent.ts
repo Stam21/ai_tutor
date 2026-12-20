@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import { and, asc, eq, gt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -112,6 +113,13 @@ export async function childrenWithNames(db: Db, parentId: string) {
 // shortcut: cooldown is per process memory, so it resets on restart and is per instance; move to Redis/DB when scaling out.
 const invited = new Map<string, number>();
 
+/** The name goes into an email to a stranger: strip links and cap length. */
+const safeName = (n: string) =>
+  n
+    .replace(/(https?:\/\/|www\.)\S*/gi, '')
+    .trim()
+    .slice(0, 60);
+
 /** Always resolves the same way (no account enumeration). Emails only a student aged 15+; the link still needs the student's own request. */
 export async function inviteStudent(
   db: Db,
@@ -128,11 +136,14 @@ export async function inviteStudent(
   invited.set(parentId, Date.now());
   const [s] = await db.select().from(user).where(eq(user.email, parsed.data.trim().toLowerCase()));
   if (s && s.role === 'student' && s.birthDate && ageOn(s.birthDate) >= CONSENT_AGE) {
-    await sendEmail(
+    // Not awaited so response time doesn't reveal whether the account exists; errors are logged without the address.
+    void sendEmail(
       s.email,
       'Αίτημα σύνδεσης γονέα',
-      `${p.name} (${p.email}) ζητά να συνδεθεί με τον λογαριασμό σου για να βλέπει την πρόοδό σου.\n` +
+      `${safeName(p.name)} (${p.email}) ζητά να συνδεθεί με τον λογαριασμό σου για να βλέπει την πρόοδό σου.\n` +
         `Για να το εγκρίνεις: ${WEB_URL()}/syndesi-gonea?email=${encodeURIComponent(p.email)}`,
+    ).catch((e) =>
+      new Logger('Parent').error(`invite email failed: ${e instanceof Error ? e.name : 'error'}`),
     );
   }
   return { ok: true as const };

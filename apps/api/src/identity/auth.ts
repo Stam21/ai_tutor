@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
@@ -69,13 +70,27 @@ export function createAuth(db: Db, sendEmail: SendEmail = consoleEmail) {
             const acct = parseAccountType(ctx?.body);
             if (!acct.ok) throw new APIError('BAD_REQUEST', { message: acct.error });
             if (acct.parent) {
-              return { data: { ...u, role: 'parent', consentStatus: 'not_required' } };
+              return {
+                data: {
+                  ...u,
+                  role: 'parent',
+                  consentStatus: 'not_required',
+                  birthDate: null,
+                  parentEmail: null,
+                  schoolType: null,
+                  schoolClass: null,
+                  orientationGroup: null,
+                },
+              };
             }
             const result = await validateProfile(db, u);
             if (!result.ok) throw new APIError('BAD_REQUEST', { message: result.error });
             return { data: { ...u, ...result.profile } };
           },
           after: async (u) => {
+            if ((u as { role?: string }).role === 'parent') {
+              new Logger('Auth').log(`parent sign-up user=${u.id} at=${new Date().toISOString()}`);
+            }
             const { consentStatus, parentEmail } = u as {
               consentStatus?: string;
               parentEmail?: string | null;
