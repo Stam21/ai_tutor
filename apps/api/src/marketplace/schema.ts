@@ -1,4 +1,4 @@
-import { date, integer, pgSchema, primaryKey, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, date, integer, pgSchema, primaryKey, serial, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const marketplace = pgSchema('marketplace');
 
@@ -14,7 +14,11 @@ export const entitlement = marketplace.table('entitlement', {
 export const stripeEvent = marketplace.table('stripe_event', { id: text('id').primaryKey(), receivedAt: timestamp('received_at').notNull().defaultNow() });
 
 // Stripe subscription -> student, written at checkout so renewals and cancellations find the entitlement.
-export const stripeSubscription = marketplace.table('stripe_subscription', { id: text('id').primaryKey(), userId: text('user_id').notNull() });
+export const stripeSubscription = marketplace.table('stripe_subscription', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
+});
 
 // shortcut: counters in Postgres, Redis later
 export const dailyUsage = marketplace.table(
