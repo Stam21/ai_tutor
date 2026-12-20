@@ -118,6 +118,23 @@ test('gia-mena: Επόμενη loads a different exercise; buttons full width at
   await expect(title).not.toHaveText(first!);
 });
 
+test('gia-mena: out-of-range exclude is ignored, no error boundary', async ({ page, baseURL }) => {
+  await page.goto('/');
+  expect(
+    (
+      await page.request.post('/api/dev/practice-fixture', {
+        data: { kind: 'weak' },
+        headers: { origin: baseURL! },
+      })
+    ).ok(),
+  ).toBe(true);
+  const res = await page.goto('/lysari/gia-mena?subject=math&exclude=99999999999999999999999');
+  expect(res!.status()).toBe(200);
+  await cookies(page);
+  await expect(page.getByTestId('gia-mena-next')).toBeVisible();
+  await expect(page.getByText('Application error')).toHaveCount(0);
+});
+
 test('gia-mena: empty state when the subject has no exercises', async ({ page }) => {
   await signIn(page);
   let found = false;

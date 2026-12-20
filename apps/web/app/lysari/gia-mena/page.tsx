@@ -58,7 +58,11 @@ export default async function Page({
   const sp = await searchParams;
   const raw = sp.subject;
   const exclude =
-    typeof sp.exclude === 'string' && /^[1-9]\d*$/.test(sp.exclude) ? sp.exclude : undefined;
+    typeof sp.exclude === 'string' &&
+    /^[1-9]\d*$/.test(sp.exclude) &&
+    Number.isSafeInteger(Number(sp.exclude))
+      ? sp.exclude
+      : undefined;
   const list = await subjects();
   const subject = list.find((s) => s.slug === (typeof raw === 'string' ? raw : undefined));
   if (!subject) {
