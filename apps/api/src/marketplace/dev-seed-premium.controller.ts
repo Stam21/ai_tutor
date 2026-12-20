@@ -1,4 +1,10 @@
-import { Controller, Headers as HeadersParam, Inject, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  Headers as HeadersParam,
+  Inject,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { DB } from '../db.module';
 import type { Db } from '../db';
@@ -10,7 +16,10 @@ import { entitlement, stripeSubscription } from './schema';
 // Idempotent: replaces the user's entitlement rows each call.
 @Controller('dev')
 export class DevSeedPremiumController {
-  constructor(@Inject(DB) private readonly db: Db, @Inject(AUTH) private readonly auth: Auth) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(AUTH) private readonly auth: Auth,
+  ) {}
 
   @Post('seed-premium')
   async seed(@HeadersParam() headers: Record<string, string>) {
@@ -21,9 +30,13 @@ export class DevSeedPremiumController {
     await this.db.delete(entitlement).where(eq(entitlement.userId, userId));
     await this.db.insert(entitlement).values({ userId, plan: 'premium', validUntil });
     const id = `sub_dev_${userId}`;
-    await this.db.insert(stripeSubscription).values({ id, userId }).onConflictDoUpdate({ target: stripeSubscription.id, set: { cancelAtPeriodEnd: false } });
+    await this.db
+      .insert(stripeSubscription)
+      .values({ id, userId })
+      .onConflictDoUpdate({ target: stripeSubscription.id, set: { cancelAtPeriodEnd: false } });
     return { validUntil: validUntil.toISOString() };
   }
 }
 
-export const devMarketplaceControllers = (env = process.env.NODE_ENV) => (env === 'production' ? [] : [DevSeedPremiumController]);
+export const devMarketplaceControllers = (env = process.env.NODE_ENV) =>
+  env === 'production' ? [] : [DevSeedPremiumController];

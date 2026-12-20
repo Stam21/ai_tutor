@@ -1,7 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
 
-const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+const json = (body: unknown) => ({
+  status: 200,
+  contentType: 'application/json',
+  body: JSON.stringify(body),
+});
 const run = Date.now();
 let n = 0;
 
@@ -19,7 +23,8 @@ async function signUp(page: Page, age: number) {
   await page.getByRole('button', { name: el.form.submitSignUp }).click();
   await expect(page).toHaveURL(/\/pinakas/);
 }
-const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+const noOverflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test('under 18 sees ask-parent and no pay button', async ({ page }) => {
   await signUp(page, 16);
@@ -30,7 +35,9 @@ test('under 18 sees ask-parent and no pay button', async ({ page }) => {
 
 test('18+ pay redirects to the checkout url', async ({ page }) => {
   await signUp(page, 19);
-  await page.route('**/api/billing/checkout', (r) => r.fulfill(json({ url: '/e2e-checkout-done' })));
+  await page.route('**/api/billing/checkout', (r) =>
+    r.fulfill(json({ url: '/e2e-checkout-done' })),
+  );
   await page.goto('/syndromi');
   await page.getByTestId('pay-btn').click();
   await expect(page).toHaveURL(/\/e2e-checkout-done$/);
@@ -45,9 +52,13 @@ for (const scheme of ['light', 'dark'] as const) {
         await signUp(page, 19);
         const seeded = await (await page.request.post('/api/dev/seed-premium')).json();
         const until: string = seeded.validUntil;
-        await page.route('**/api/billing/cancel', (r) => r.fulfill(json({ plan: 'premium', validUntil: until, cancelAtPeriodEnd: true })));
+        await page.route('**/api/billing/cancel', (r) =>
+          r.fulfill(json({ plan: 'premium', validUntil: until, cancelAtPeriodEnd: true })),
+        );
         await page.goto('/syndromi');
-        const date = new Intl.DateTimeFormat('el-GR', { dateStyle: 'long' }).format(new Date(until));
+        const date = new Intl.DateTimeFormat('el-GR', { dateStyle: 'long' }).format(
+          new Date(until),
+        );
         await expect(page.getByTestId('plan-status')).toHaveText(el.billing.statusRenews(date));
         expect(await noOverflow(page)).toBe(true);
         await page.screenshot({ path: `e2e/screenshots/S04-T23-plan-${scheme}-${w}.png` });

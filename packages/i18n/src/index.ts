@@ -474,7 +474,8 @@ export const el = {
     paying: 'Μεταφορά…',
     askParent: 'Ζήτα από τον γονέα σου να αναλάβει τη συνδρομή.',
     cancel: 'Ακύρωση συνδρομής',
-    cancelConfirmText: (date: string) => `Θα έχεις πρόσβαση μέχρι ${date}. Μετά θα γυρίσεις στο δωρεάν πλάνο.`,
+    cancelConfirmText: (date: string) =>
+      `Θα έχεις πρόσβαση μέχρι ${date}. Μετά θα γυρίσεις στο δωρεάν πλάνο.`,
     cancelConfirm: 'Ναι, ακύρωση',
     cancelBack: 'Όχι, κράτα τη',
     cancelling: 'Ακύρωση…',
