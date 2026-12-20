@@ -177,6 +177,8 @@ describe('API contract', () => {
     expect((await call('POST', '/profile/complete', { cookie: student, json: {} })).status).toBe(
       400,
     );
+    expect((await hit('POST', '/consent/resend', '/consent/resend')).status).toBe(401);
+    expect((await call('POST', '/consent/resend', { cookie: student })).status).toBe(400);
     expect(
       (await hit('POST', '/consent/confirm', '/consent/confirm', { json: { token: 'bad' } }))
         .status,

@@ -4,13 +4,13 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import type { Db } from '../db';
 import { sendConsentRequest, WEB_URL } from './consent';
-import { consoleEmail, type SendEmail } from './email';
+import { defaultEmail, type SendEmail } from './email';
 import { parseAccountType, validateProfile } from './profile';
 import * as schema from './schema';
 
 export function createAuth(
   db: Db,
-  sendEmail: SendEmail = consoleEmail,
+  sendEmail: SendEmail = defaultEmail,
   secondaryStorage?: SecondaryStorage,
 ) {
   const webUrl = WEB_URL();

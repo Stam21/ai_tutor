@@ -17,7 +17,7 @@ import type { Db } from '../db';
 import type { Auth } from './auth';
 import { user } from './schema';
 import { AUTH } from './auth.token';
-import { consoleEmail } from './email';
+import { defaultEmail } from './email';
 import { childrenWithNames, inviteStudent, redeemParentLink, requestParentLink } from './parent';
 
 const body = z.object({ token: z.string().min(20).max(100) });
@@ -53,7 +53,7 @@ export class ParentController {
     const id = await this.parentId(headers);
     const res = await inviteStudent(
       this.db,
-      consoleEmail,
+      defaultEmail,
       id,
       (raw as { studentEmail?: unknown } | null)?.studentEmail,
     );
@@ -67,7 +67,7 @@ export class ParentController {
     const parentEmail = (raw as { parentEmail?: unknown } | null)?.parentEmail;
     const res = await requestParentLink(
       this.db,
-      consoleEmail,
+      defaultEmail,
       await this.userId(headers),
       parentEmail,
     );

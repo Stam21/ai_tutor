@@ -8,8 +8,10 @@ import { toNodeHandler } from 'better-auth/node';
 import { AppModule } from './app.module';
 import type { Auth } from './identity/auth';
 import { AUTH } from './identity/auth.token';
+import { assertEmailConfig } from './identity/email';
 
 async function bootstrap() {
+  assertEmailConfig();
   // Better Auth must read the raw body, so JSON parsing is added after its handler.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
