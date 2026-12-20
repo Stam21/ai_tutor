@@ -7,18 +7,15 @@ export const TEST_EMAIL = 'test@example.com';
 export async function seedTestUser(auth: Auth) {
   const ctx = await auth.$context;
   if (await ctx.internalAdapter.findUserByEmail(TEST_EMAIL)) return;
-  const u = await ctx.internalAdapter.createUser(
-    {
-      name: 'Test',
-      email: TEST_EMAIL,
-      emailVerified: true,
-      birthDate: new Date('2008-01-01'),
-      schoolType: 'GEL',
-      schoolClass: 'A',
-      consentStatus: 'not_required',
-    } as never,
-    undefined as never,
-  ); // shortcut: casts depend on Better Auth internal createUser signature, revisit on upgrade
+  const u = await ctx.internalAdapter.createUser({
+    name: 'Test',
+    email: TEST_EMAIL,
+    emailVerified: true,
+    birthDate: new Date('2008-01-01'),
+    schoolType: 'GEL',
+    schoolClass: 'A',
+    consentStatus: 'not_required',
+  } as never, undefined as never); // shortcut: casts depend on Better Auth internal createUser signature, revisit on upgrade
   await ctx.internalAdapter.linkAccount({
     userId: u.id,
     providerId: 'credential',

@@ -15,9 +15,7 @@ export class AuthorGuard implements CanActivate {
   constructor(@Inject(AUTH) private readonly auth: Auth) {}
 
   async canActivate(ctx: ExecutionContext) {
-    const req = ctx
-      .switchToHttp()
-      .getRequest<{ headers: Record<string, string>; user?: unknown }>();
+    const req = ctx.switchToHttp().getRequest<{ headers: Record<string, string>; user?: unknown }>();
     const session = await this.auth.api.getSession({ headers: new Headers(req.headers) });
     if (!session) throw new UnauthorizedException();
     const role = (session.user as { role?: string }).role;
