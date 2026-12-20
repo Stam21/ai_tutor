@@ -2079,8 +2079,9 @@ html {
     padding: var(--s3);
   }
   #year-h {
-    overflow-wrap: anywhere;
-
+  }
+}
+overflow-wrap: anywhere;
 
 /* S04-T23 /syndromi */
 .plan-page {
