@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { el } from '@ai-tutor/i18n';
+import { LimitReachedDialog } from './limit-dialog';
 import { Rich } from '../../../exercise-renderer';
 
 type Level = 'hint' | 'next_step' | 'full';
@@ -19,6 +20,7 @@ export function StepReveal({ attemptId, anon, counts }: { attemptId: number | nu
   const [error, setError] = useState<{ code: Code; level: Level } | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [status, setStatus] = useState('');
+  const [limited, setLimited] = useState(false);
   const inflight = useRef(false);
   const hints = hint && !hint.none ? 1 : 0;
   const stepsN = full ? full.steps.length : steps.length;
@@ -53,7 +55,8 @@ export function StepReveal({ attemptId, anon, counts }: { attemptId: number | nu
           setFull({ steps: (b.steps ?? []).map((x) => x.markdown), modelAnswer: b.modelAnswer, rubric: b.rubric });
           setStatus(el.reveal.announceFull);
         }
-      } else if (level === 'hint' && r.status === 404) setHint({ none: true });
+      } else if (r.status === 402) setLimited(true);
+      else if (level === 'hint' && r.status === 404) setHint({ none: true });
       else if (r.status === 409 && level === 'next_step' && total > 0 && steps.length >= total) setAllSteps(true);
       else if (r.status === 403) {
         setForbidden(true);
@@ -135,6 +138,7 @@ export function StepReveal({ attemptId, anon, counts }: { attemptId: number | nu
         </div>
       )}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr" data-testid="reveal-status">{status}</div>
+      {limited && <LimitReachedDialog kind="solutions" onClose={() => setLimited(false)} />}
     </section>
   );
 }

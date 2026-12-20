@@ -6,6 +6,7 @@ import { AnswerSlot, RevealPanel, SelfAssessment, isAnswered, mathError, parseNu
 import { StepReveal } from './step-reveal';
 import { timeSpentMs } from '../../../../lib/attempt-time';
 import { drain, enqueue, type QueuedAttempt } from '../../../../lib/attempt-queue';
+import { LimitReachedDialog, limitKind, type LimitKind } from './limit-dialog';
 import { PartFeedback, type Verdict } from './part-feedback';
 
 export type PlayerPart = { ref: string; label: string };
@@ -24,6 +25,7 @@ export function Player({ exerciseId, exerciseVersionId, parts, inputs }: { exerc
   const [err, setErr] = useState<Err | null>(null);
   const [status, setStatus] = useState('');
   const [queued, setQueued] = useState(false);
+  const [limit, setLimit] = useState<LimitKind | null>(null);
   const started = useRef(Date.now());
   const counts = useRef({ hints: 0, steps: 0 });
   const session = useRef<Promise<number | null> | null>(null); // one practice session per page open; null for anonymous visitors
@@ -73,6 +75,11 @@ export function Player({ exerciseId, exerciseVersionId, parts, inputs }: { exerc
       if (!a.ok) throw new Error();
       const attemptId = ((await a.json()) as { id: number }).id;
       const r = await post('/api/practice/reveal', { attemptId, level: 'full' });
+      if (r.status === 402) {
+        setLimit('solutions'); // shortcut: no retry state for a limited reveal, upgrade when reveal state gets a `limited` status
+        patch(ref, { loading: false, failed: false });
+        return;
+      }
       if (!r.ok) throw new Error();
       const { modelAnswer, rubric } = (await r.json()) as { modelAnswer?: string; rubric?: string[] };
       if (typeof modelAnswer !== 'string' || !Array.isArray(rubric)) throw new Error();
@@ -114,6 +121,10 @@ export function Player({ exerciseId, exerciseVersionId, parts, inputs }: { exerc
         const rep = sendable.find((p) => inputs[p.ref]?.kind === 'free_text') ?? sendable[0];
         void postAttempt({ idempotencyKey: crypto.randomUUID(), exerciseVersionId, answer: answers[rep.ref], ...(await extras()) }).catch(() => {});
         throw 'retry';
+      }
+      if (r.status === 402) {
+        setLimit(await limitKind(r));
+        return;
       }
       if (!r.ok) throw r.status === 503 ? 'retry' : r.status === 401 ? 'login' : 'generic';
       const res = ((await r.json()) as { results?: Record<string, boolean | null> }).results;
@@ -209,6 +220,15 @@ export function Player({ exerciseId, exerciseVersionId, parts, inputs }: { exerc
           </p>
         )}
       </div>
+      {limit && (
+        <LimitReachedDialog
+          kind={limit}
+          onClose={() => {
+            setLimit(null);
+            focusSoon(() => document.querySelector<HTMLElement>('[data-testid=check-btn]'));
+          }}
+        />
+      )}
     </form>
   );
 }
