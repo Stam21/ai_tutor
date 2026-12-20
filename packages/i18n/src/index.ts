@@ -523,6 +523,10 @@ export const el = {
     retry: 'Δοκίμασε ξανά',
     error: 'Κάτι πήγε στραβά. Δοκίμασε ξανά.',
     notConfigured: 'Οι πληρωμές δεν είναι διαθέσιμες αυτή τη στιγμή.',
+    noChildren: 'Δεν έχεις συνδέσει κανένα παιδί ακόμα.',
+    linkChild: 'Σύνδεση παιδιού',
+    payFor: (name: string) => `Αναβάθμιση για ${name}`,
+    cancelFor: (name: string) => `Ακύρωση συνδρομής για ${name}`,
     stripeNote: 'Η πληρωμή γίνεται με ασφάλεια μέσω Stripe.',
   },
   progress: {
