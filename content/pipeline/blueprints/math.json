@@ -1,0 +1,41 @@
+{
+  "subject": "math",
+  "fek": "Φ.251/119188/Α5, ΦΕΚ Β' 5136/2022",
+  "verified": false,
+  "note": "shortcut: format derived from the known 4 x 25 marks layout, not read from the ΦΕΚ; verify against ΦΕΚ Β' 5136/2022 (marks, types, word limits), then set verified:true",
+  "themata": {
+    "A": {
+      "marks": 25,
+      "kinds": [
+        "true_false",
+        "mcq",
+        "multi_select",
+        "fill_blank",
+        "matching",
+        "numeric",
+        "expression",
+        "free_text"
+      ]
+    },
+    "B": {
+      "marks": 25,
+      "kinds": [
+        "numeric",
+        "expression",
+        "mcq",
+        "true_false",
+        "multi_select",
+        "free_text",
+        "fill_blank"
+      ]
+    },
+    "G": {
+      "marks": 25,
+      "kinds": ["numeric", "expression", "mcq", "true_false", "multi_select", "free_text"]
+    },
+    "D": {
+      "marks": 25,
+      "kinds": ["numeric", "expression", "mcq", "true_false", "multi_select", "free_text"]
+    }
+  }
+}

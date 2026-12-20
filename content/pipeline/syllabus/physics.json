@@ -1,0 +1,26 @@
+{
+  "subject": "physics",
+  "fek": "Υ.Α. 90176/Δ2, ΦΕΚ Β' 4210/13-07-2026",
+  "verified": false,
+  "note": "shortcut: § list derived from the curriculum tree, not read from the ΦΕΚ; verify against ΦΕΚ Β' 4210/2026 (set verified:true per § and mark excluded/starred ones), when the owner supplies the official text",
+  "sections": [
+    {
+      "id": "c1s1",
+      "title": "Γενικά",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "c2s1",
+      "title": "Γενικά",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "c3s1",
+      "title": "Γενικά",
+      "status": "included",
+      "verified": false
+    }
+  ]
+}
