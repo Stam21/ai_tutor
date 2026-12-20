@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  transpilePackages: ['@ai-tutor/i18n'],
+  transpilePackages: ['@ai-tutor/i18n', '@ai-tutor/content-schema'],
   // Same-origin proxy to the API, so auth cookies need no CORS setup.
   async rewrites() {
     return [
