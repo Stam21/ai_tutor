@@ -14,6 +14,7 @@ export default async function Page() {
       <Breadcrumb items={[{ label: el.lysari.title }]} />
       <h1>{el.lysari.title}</h1>
       <p className="hint">{el.lysari.intro}</p>
+      <Link href="/lysari/anazitisi" className="btn secondary">{el.search.link}</Link>
       <div className="lib-chips">
         <Link href="/lysari/apothikevmena" className="chip"><StarIcon />{el.library.bookmarksTitle}</Link>
         <Link href="/lysari/lathi" className="chip"><AlertCircleIcon />{el.library.mistakesTitle}</Link>

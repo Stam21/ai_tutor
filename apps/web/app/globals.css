@@ -469,3 +469,6 @@ html { scroll-padding-bottom: var(--mk-pad, 0px); }
 @media (min-width: 768px) { .note-card .btn { width: auto; } }
 @media (prefers-reduced-motion: no-preference) { .skeleton-row { animation: pulse 1.4s ease-in-out infinite; } }
 @keyframes pulse { 50% { opacity: .5; } }
+[type='search'] { width: 100%; min-height: 48px; font-size: 1rem; }
+.search-form { display: grid; gap: var(--s3); }
+.search-form select, .search-form input { min-height: 44px; width: 100%; background: var(--surface); }
