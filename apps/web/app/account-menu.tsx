@@ -7,7 +7,7 @@ import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 
 // Desktop account popover (hidden below 768px, where the tab bar sheet takes over).
-export function AccountMenu({ name, canCms }: { name: string; canCms: boolean }) {
+export function AccountMenu({ name, canCms, isParent }: { name: string; canCms: boolean; isParent: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -27,7 +27,7 @@ export function AccountMenu({ name, canCms }: { name: string; canCms: boolean })
 
   return (
     <div
-      className="account"
+      className={isParent ? 'account parent' : 'account'}
       onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
     >
@@ -45,9 +45,15 @@ export function AccountMenu({ name, canCms }: { name: string; canCms: boolean })
       {open && (
         <ul className="popover">
           <li>
-            <Link href="/pinakas" onClick={() => setOpen(false)}>
-              {el.nav.dashboard}
-            </Link>
+            {isParent ? (
+              <Link href="/goneis/paidia" onClick={() => setOpen(false)}>
+                {el.parent.menuChildren}
+              </Link>
+            ) : (
+              <Link href="/pinakas" onClick={() => setOpen(false)}>
+                {el.nav.dashboard}
+              </Link>
+            )}
           </li>
           {canCms && (
             <li>

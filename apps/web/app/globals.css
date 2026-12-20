@@ -667,6 +667,10 @@ textarea {
   position: relative;
   display: none;
 }
+.account.parent {
+  display: block;
+  margin-left: auto;
+} /* no tab-bar sheet for parents, so the menu stays on mobile */
 .account-btn {
   display: flex;
   align-items: center;

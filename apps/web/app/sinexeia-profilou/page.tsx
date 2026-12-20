@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
+import { AccountTypeChoice, AdultConfirm, type AccountType } from '../account-type-choice';
 
 // Display-only: the API re-validates everything (apps/api/src/identity/profile.ts).
 const GROUPS: Record<string, (keyof typeof el.groups)[]> = {
@@ -25,6 +26,8 @@ export default function CompleteProfile() {
   const [schoolType, setSchoolType] = useState('GEL');
   const [schoolClass, setSchoolClass] = useState('C');
   const [birthDate, setBirthDate] = useState('');
+  const [acct, setAcct] = useState<AccountType>('student');
+  const parent = acct === 'parent';
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const groups = schoolType === 'GEL' ? GROUPS[schoolClass] : [];
@@ -45,7 +48,7 @@ export default function CompleteProfile() {
       const res = await fetch('/api/profile/complete', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
+        body: JSON.stringify(parent ? { accountType: 'parent', adultConfirmed: true } : {
           birthDate,
           schoolType,
           schoolClass,
@@ -59,7 +62,7 @@ export default function CompleteProfile() {
         return;
       }
       // Reload so the session (consentStatus) is refetched and the gate lets go.
-      window.location.assign('/pinakas');
+      window.location.assign(parent ? '/goneis/paidia' : '/pinakas');
     } catch {
       setError(el.form.genericError);
     } finally {
@@ -74,6 +77,11 @@ export default function CompleteProfile() {
       <h1>{el.profile.title}</h1>
       <p>{el.profile.intro}</p>
       <form onSubmit={onSubmit}>
+        <AccountTypeChoice value={acct} onChange={setAcct} />
+        {parent ? (
+          <AdultConfirm />
+        ) : (
+          <>
         <label>
           {el.form.birthDate}
           <input
@@ -121,6 +129,8 @@ export default function CompleteProfile() {
             <span className="hint">{el.form.parentEmailHint}</span>
             <input name="parentEmail" type="email" required />
           </label>
+        )}
+          </>
         )}
         {error && (
           <p className="error" role="alert">
