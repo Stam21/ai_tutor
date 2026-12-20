@@ -1,4 +1,18 @@
-import { BadRequestException, Body, ConflictException, Controller, Headers as HeadersParam, HttpCode, Inject, InternalServerErrorException, Logger, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  Headers as HeadersParam,
+  HttpCode,
+  Inject,
+  InternalServerErrorException,
+  Logger,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { DB } from '../db.module';
@@ -19,7 +33,12 @@ export class AccountController {
 
   @Post('delete')
   @HttpCode(200)
-  async delete(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async delete(
+    @Body() raw: unknown,
+    @HeadersParam() headers: Record<string, string>,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const session = await this.auth.api.getSession({ headers: new Headers(headers) });
     if (!session) throw new UnauthorizedException();
     if (!body.safeParse(raw).success) throw new BadRequestException();
@@ -33,7 +52,10 @@ export class AccountController {
       throw new InternalServerErrorException();
     }
     // the sessions are gone with the user row; expire the browser's cookies too
-    for (const m of (req.headers.cookie ?? '').matchAll(/(?:^|;\s*)([^=;\s]*better-auth[^=;\s]*)=/g)) res.clearCookie(m[1], { path: '/' });
+    for (const m of (req.headers.cookie ?? '').matchAll(
+      /(?:^|;\s*)([^=;\s]*better-auth[^=;\s]*)=/g,
+    ))
+      res.clearCookie(m[1], { path: '/' });
     return { ok: true };
   }
 }

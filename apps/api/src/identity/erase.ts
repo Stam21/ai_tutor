@@ -9,7 +9,9 @@ export async function eraseUser(db: Db, userId: string) {
   await db.transaction(async (tx) => {
     if (u) {
       const has = (c: AnyPgColumn) => sql`position(lower(${u.email}) in lower(${c})) > 0`;
-      await tx.delete(verification).where(or(has(verification.identifier), has(verification.value)));
+      await tx
+        .delete(verification)
+        .where(or(has(verification.identifier), has(verification.value)));
     }
     await tx.delete(user).where(eq(user.id, userId));
   });

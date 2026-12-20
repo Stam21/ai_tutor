@@ -12,7 +12,12 @@ export async function eraseUser(db: Db, userId: string, fetchFn: typeof fetch = 
   if (!url) return;
   const u = new URL(url);
   const headers: Record<string, string> = {};
-  if (u.username) headers.authorization = 'Basic ' + Buffer.from(`${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString('base64');
+  if (u.username)
+    headers.authorization =
+      'Basic ' +
+      Buffer.from(`${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString(
+        'base64',
+      );
   u.username = u.password = '';
   for (const t of CH_TABLES) {
     const q = new URL(u);
