@@ -20,7 +20,10 @@ const stub = {
     return n;
   },
 };
-const headers = { 'content-type': 'application/json', origin: process.env.WEB_URL ?? 'http://localhost:3000' };
+const headers = {
+  'content-type': 'application/json',
+  origin: process.env.WEB_URL ?? 'http://localhost:3000',
+};
 
 describe('secondaryStorageFromEnv', () => {
   it('is off without REDIS_URL and rejects a bad scheme', () => {
@@ -38,20 +41,34 @@ describe('sessions in secondaryStorage', () => {
   });
   const call = (path: string, init: RequestInit = {}) =>
     auth.handler(new Request(`http://localhost:3000/api/auth/${path}`, { headers, ...init }));
-  const cookieOf = (r: Response) => r.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const cookieOf = (r: Response) =>
+    r.headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ');
 
   it('writes on sign-in, reads via getSession, clears on sign-out and revoke-all', async () => {
     await auth.api.signUpEmail({
-      body: { name: 'A', email: 'r@example.com', password: 'kodikos123', birthDate: '2000-01-01', schoolType: 'GEL', schoolClass: 'C', orientationGroup: 'sciences' } as never,
+      body: {
+        name: 'A',
+        email: 'r@example.com',
+        password: 'kodikos123',
+        birthDate: '2000-01-01',
+        schoolType: 'GEL',
+        schoolClass: 'C',
+        orientationGroup: 'sciences',
+      } as never,
     });
     // revoked-sessions-before-* is Better Auth's own revocation marker, not a session
-    const sessionKeys = () => [...store.keys()].filter((k) => !k.startsWith('revoked-sessions-before-'));
+    const sessionKeys = () =>
+      [...store.keys()].filter((k) => !k.startsWith('revoked-sessions-before-'));
     store.clear();
     const body = JSON.stringify({ email: 'r@example.com', password: 'kodikos123' });
     const login = await call('sign-in/email', { method: 'POST', body });
     const cookie = cookieOf(login);
     expect(store.size).toBeGreaterThan(0);
-    const get = () => call('get-session', { headers: { ...headers, cookie } }).then((r) => r.json());
+    const get = () =>
+      call('get-session', { headers: { ...headers, cookie } }).then((r) => r.json());
     expect((await get())?.user?.email).toBe('r@example.com');
 
     await call('sign-out', { method: 'POST', body: '{}', headers: { ...headers, cookie } });
@@ -59,8 +76,14 @@ describe('sessions in secondaryStorage', () => {
     expect(await get()).toBeNull();
 
     const c2 = cookieOf(await call('sign-in/email', { method: 'POST', body }));
-    await call('revoke-sessions', { method: 'POST', body: '{}', headers: { ...headers, cookie: c2 } });
+    await call('revoke-sessions', {
+      method: 'POST',
+      body: '{}',
+      headers: { ...headers, cookie: c2 },
+    });
     expect(sessionKeys()).toEqual([]);
-    expect(await call('get-session', { headers: { ...headers, cookie: c2 } }).then((r) => r.json())).toBeNull();
+    expect(
+      await call('get-session', { headers: { ...headers, cookie: c2 } }).then((r) => r.json()),
+    ).toBeNull();
   });
 });
