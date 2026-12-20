@@ -49,3 +49,10 @@ describe('scrubEvent', () => {
     expect(e.user).toEqual({ id: 'u' });
   });
 });
+
+it('email regex ignores scoped package paths', () => {
+  const e = scrubEvent({ a: '/app/node_modules/@sentry/core/build/x.js', b: 'kid@example.com', c: 'Mom <mom@ex.gr>' } as any) as any;
+  expect(e.a).toBe('/app/node_modules/@sentry/core/build/x.js');
+  expect(e.b).toBe('[email]');
+  expect(e.c).toBe('Mom <[email]>');
+});

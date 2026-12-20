@@ -1,5 +1,5 @@
 // Shared Sentry scrubber (minors, architecture §6): used by api and web, server and browser.
-const EMAIL = /[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]+/g;
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 // URL or absolute path followed by ?query / #fragment (link and consent tokens live there)
 const URL_QUERY = /(https?:\/\/[^\s?#]*|\/[^\s?#]*)[?#]\S*/g;
 const scrubStr = (s: string) => s.replace(EMAIL, '[email]').replace(URL_QUERY, '$1');
@@ -44,8 +44,11 @@ export function scrubEvent<T>(input: T): T {
   }
 }
 
+// shortcut: web client passes process.env, SENTRY_ENVIRONMENT is not NEXT_PUBLIC_ so environment may be undefined there, fix with a NEXT_PUBLIC_ var
 export const sentryOptions = (dsn: string | undefined, env: { SENTRY_ENVIRONMENT?: string; NODE_ENV?: string }) => ({
   dsn: dsn || undefined,
   sendDefaultPii: false,
+  // 'stream' (SDK default) ignores beforeSendTransaction and leaks spans unscrubbed
+  traceLifecycle: 'static' as const,
   environment: env.SENTRY_ENVIRONMENT || env.NODE_ENV,
 });
