@@ -1,7 +1,7 @@
 import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import { z } from 'zod';
 import type { AnswerPayload, AnswerSpec } from '@ai-tutor/content-schema';
-import { answerPayload } from '@ai-tutor/content-schema';
+import { answerPayload, checkLocal } from '@ai-tutor/content-schema';
 
 export const checkInput = z.object({
   exerciseId: z.number().int().positive(),
@@ -45,41 +45,13 @@ async function gradeMath(expected: string, given: string): Promise<boolean> {
   }
 }
 
-const norm = (s: string) => s.trim().toLowerCase(); // shortcut: case/space-insensitive only, no accent folding; add if content needs it
-const sameSet = (a: number[], b: number[]) =>
-  new Set(a).size === new Set(b).size && a.every((x) => b.includes(x));
-
 /** true/false, or null when not machine-checkable (free_text is self-assessed). */
-async function checkOne(spec: AnswerSpec, a: AnswerPayload): Promise<boolean | null> {
-  switch (spec.kind) {
-    case 'mcq':
-      return a.type === 'choices' && a.selected.length === 1 && a.selected[0] === spec.correct;
-    case 'multi_select':
-      return a.type === 'choices' && sameSet(a.selected, spec.correct);
-    case 'true_false':
-      return a.type === 'true_false' && (a.value === 'Σωστό') === spec.correct;
-    case 'numeric':
-      return a.type === 'numeric' && Math.abs(a.value - spec.value) <= spec.tolerance; // shortcut: unit ignored
-    case 'expression':
-      return a.type === 'math' ? gradeMath(spec.expected, a.latex) : false;
-    case 'fill_blank':
-      return (
-        a.type === 'fill_blank' &&
-        a.blanks.length === spec.blanks.length &&
-        spec.blanks.every((ok, i) => ok.map(norm).includes(norm(a.blanks[i])))
-      );
-    case 'matching': {
-      if (a.type !== 'matching') return false;
-      const k = (p: number[]) => p.join(',');
-      const want = new Set(spec.pairs.map(k));
-      return a.pairs.length === want.size && a.pairs.every((p) => want.has(k(p)));
-    }
-    case 'free_text':
-      return null;
-    default:
-      return false; // ordering has no answer payload type yet
-  }
-}
+const checkOne = async (spec: AnswerSpec, a: AnswerPayload): Promise<boolean | null> =>
+  spec.kind !== 'expression'
+    ? checkLocal(spec, a)
+    : a.type === 'math'
+      ? gradeMath(spec.expected, a.latex)
+      : false;
 
 /** Per-sub-question correctness only; unknown sub-question keys yield undefined so the caller can 400. */
 export async function checkAnswers(
