@@ -70,21 +70,6 @@
   align-items: center;
   min-height: 44px;
 }
-.com .check {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  min-height: 44px;
-  font-weight: 400;
-}
-.com .check input {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  min-height: 0;
-  accent-color: var(--accent);
-}
-
 /* people */
 .face {
   display: grid;
