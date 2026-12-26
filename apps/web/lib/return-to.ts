@@ -2,7 +2,7 @@ const KEY = 'returnTo';
 
 // The emailed parent-link token stays in sessionStorage (never in another URL) while the parent signs in or up.
 export const setReturn = (path: string) => sessionStorage.setItem(KEY, path);
-type Target = '/goneis/syndesi?' | '/monomaxies?';
+type Target = '/goneis/syndesi?' | '/monomaxies?' | '/apodrasi?';
 /** The remembered path, if it is one of these pages (never an arbitrary address). */
 export const takeReturn = (...to: Target[]) => {
   const v = sessionStorage.getItem(KEY);

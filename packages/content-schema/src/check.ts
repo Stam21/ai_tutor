@@ -1,7 +1,15 @@
 import type { AnswerPayload } from './answer-payload.ts';
 import type { AnswerSpec } from './index.ts';
 
-const norm = (s: string) => s.trim().toLowerCase(); // shortcut: case/space-insensitive only, no accent folding; add if content needs it
+// Accents, breathings, case, final sigma and extra spaces never decide a gap answer.
+const norm = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replaceAll('ς', 'σ')
+    .replace(/\s+/g, ' ')
+    .trim();
 const sameSet = (a: number[], b: number[]) =>
   new Set(a).size === new Set(b).size && a.every((x) => b.includes(x));
 

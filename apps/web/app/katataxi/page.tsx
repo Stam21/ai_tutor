@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
-import { PageHead } from '../page-head';
+import { PageHead } from '../letters';
 import { AwardIcon, LockIcon } from '../icons';
 
 type Entry = { rank: number | null; label: string; xp: number; me: boolean };
@@ -72,7 +72,7 @@ export default function Katataxi() {
 
   return (
     <div className="rank-wrap">
-      <PageHead title={T.title} text={T.weekNote} />
+      <PageHead title={T.title} text={T.weekNote} tone="mint" letter="delta" />
 
       <section aria-busy={board === null}>
         {board === 'error' && (

@@ -12,7 +12,7 @@ import {
 } from '../curriculum/schema';
 import { subjectTree } from '../curriculum/curriculum';
 import { seedCurriculum } from '../curriculum/seed';
-import { importBank } from './bank';
+import { bankSubjects, importBank } from './bank';
 import { exercise, exerciseObjective, exerciseVersion } from './schema';
 
 let db: Db;
@@ -76,10 +76,19 @@ describe('math roadmap seed', () => {
 
 describe('importBank', () => {
   it('imports every bank exercise as review (never published), linked to objectives, and is idempotent', async () => {
-    const first = await importBank(db);
-    expect(first.imported).toBeGreaterThanOrEqual(30);
-    const rows = await db.select().from(exercise).where(eq(exercise.subject, 'math'));
-    expect(rows).toHaveLength(first.imported);
+    let imported = 0;
+    for (const s of bankSubjects) {
+      const first = await importBank(db, s);
+      expect(first.imported).toBeGreaterThanOrEqual(10);
+      expect(await db.select().from(exercise).where(eq(exercise.subject, s))).toHaveLength(
+        first.imported,
+      );
+      imported += first.imported;
+    }
+    const subjects = (await db.select().from(subject)).map((s) => s.slug);
+    expect([...bankSubjects].sort()).toEqual(subjects.sort());
+    const rows = await db.select().from(exercise);
+    expect(rows).toHaveLength(imported);
     expect(
       rows.every(
         (r) => r.status === 'review' && r.currentVersionId === null && r.license === 'original',
@@ -95,7 +104,7 @@ describe('importBank', () => {
     expect(rows.every((r) => linked.has(r.id))).toBe(true);
     expect(rows.every((r) => r.tags.some((t) => /^thema-[abgd]$/.test(t)))).toBe(true);
 
-    const again = await importBank(db);
-    expect(again).toEqual({ imported: 0, skipped: first.imported });
+    const math = rows.filter((r) => r.subject === 'math').length;
+    expect(await importBank(db, 'math')).toEqual({ imported: 0, skipped: math });
   }, 120_000);
 });

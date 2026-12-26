@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
-import { PageHead } from '../page-head';
+import { PageHead } from '../letters';
 import { authClient } from '@/lib/auth-client';
 
 type Plan = { plan: 'free' | 'premium'; validUntil: string | null; cancelAtPeriodEnd: boolean };
@@ -95,7 +95,7 @@ function StudentPlan() {
 
   return (
     <div className="plan-page">
-      <PageHead title={el.billing.title} />
+      <PageHead title={el.billing.title} tone="cobalt" letter="omega" />
       {signedOut ? (
         <div className="card">
           <p>{el.billing.loginNeeded}</p>
@@ -364,7 +364,7 @@ function ParentPlans() {
 
   return (
     <div className="plan-page">
-      <PageHead title={el.billing.title} />
+      <PageHead title={el.billing.title} tone="cobalt" letter="omega" />
       {failed ? (
         <div className="player-error" role="alert">
           <span>{el.billing.error}</span>

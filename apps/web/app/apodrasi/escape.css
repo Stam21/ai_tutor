@@ -1,0 +1,330 @@
+.esc-page,
+.esc-play,
+.esc-side,
+.esc-puzzle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  align-content: start;
+}
+.esc-page > *,
+.esc-play > *,
+.esc-puzzle > * {
+  margin-block: 0;
+}
+
+/* Choice of room */
+.esc-setup {
+  display: grid;
+  gap: var(--s4);
+}
+.esc-setup fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.esc-setup legend {
+  margin-bottom: var(--s3);
+  padding: 0;
+  font: 700 22px var(--display);
+}
+.esc-rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.esc-pick {
+  display: flex;
+  gap: var(--s3);
+  margin: 0;
+  padding: var(--s4);
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+label.esc-pick {
+  cursor: pointer;
+}
+.esc-pick input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 3px 0 0;
+  accent-color: var(--ink);
+}
+.esc-pick:has(input:checked) {
+  border-color: var(--fg);
+  box-shadow: 0 0 0 3px var(--surface) inset;
+}
+.esc-pick:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.esc-pick-text {
+  display: grid;
+  gap: var(--s1);
+  font-weight: 400;
+}
+.esc-pick-text strong {
+  font: 800 20px var(--display);
+}
+.esc-0 {
+  background: var(--sun);
+}
+.esc-1 {
+  background: var(--mint);
+}
+.esc-2 {
+  background: var(--coral);
+}
+.esc-3 {
+  background: var(--sky);
+}
+
+/* Team */
+.esc-team {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.esc-team li {
+  display: grid;
+  justify-items: center;
+  width: 9.5rem;
+  padding: var(--s3);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+}
+.esc-team .letter {
+  width: 72px;
+}
+.esc-team small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* In the room */
+.esc-play h1 {
+  font-size: 26px;
+}
+.esc-bar {
+  position: sticky;
+  top: 60px; /* under the site header */
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding: var(--s2) var(--s4);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+}
+.esc-time {
+  min-width: 3.2ch;
+  font: 800 28px var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.esc-time.low {
+  color: var(--sun);
+}
+.esc-chips,
+.esc-digits {
+  display: flex;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.esc-chips li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+.esc-chips .letter {
+  width: 32px;
+}
+.esc-chips .gone .letter {
+  opacity: 0.4;
+}
+.esc-digits span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 38px;
+  border: 2px dashed #b4bae6;
+  border-radius: 8px;
+  font: 800 20px var(--display);
+}
+.esc-digits .on {
+  border: 0;
+  background: var(--sun);
+  color: var(--ink);
+}
+.esc-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  align-items: start;
+}
+.esc-scene {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+  padding: var(--s3) var(--s3) var(--s5);
+  border-radius: 24px;
+  background-color: var(--cobalt);
+  border-bottom: 18px solid var(--cobalt-deep);
+}
+.esc-obj {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--s2) 4px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.esc-obj svg:first-child {
+  width: 100%;
+  max-width: 92px;
+}
+.esc-obj strong {
+  font: 700 14px/1.2 var(--display);
+}
+.esc-obj small {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+}
+.esc-obj.closed {
+  background: #c3c9f2;
+  cursor: not-allowed;
+}
+.esc-obj.closed svg {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.esc-obj.solved {
+  background: var(--mint);
+}
+.esc-obj[aria-pressed='true'] {
+  border-color: var(--sun);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.esc-obj:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.esc-puzzle {
+  gap: var(--s3);
+}
+.esc-puzzle h3 {
+  font-size: 15px;
+  color: var(--muted);
+}
+.esc-clues {
+  display: grid;
+  gap: var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.esc-clues li {
+  padding: var(--s3);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.esc-clues .mine {
+  border: 0;
+  background: var(--sun);
+  color: var(--ink);
+}
+.esc-clues p {
+  margin: 0;
+}
+.esc-clues .row {
+  justify-content: space-between;
+  margin-top: var(--s2);
+}
+.esc-clues small {
+  color: inherit;
+}
+.esc-question {
+  font-size: 18px;
+  font-weight: 600;
+}
+.esc-talk {
+  display: grid;
+  gap: var(--s2);
+}
+.esc-talk h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.esc-phrases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.esc-phrases .chip {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.esc-log {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.esc-log .solved {
+  color: var(--ok);
+}
+.esc-log .wrong {
+  color: var(--err);
+}
+.esc-leave {
+  justify-self: start;
+}
+.esc-review summary {
+  min-height: 44px;
+  cursor: pointer;
+}
+.esc-review > * {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .esc-bar {
+    top: 68px;
+  }
+}
+@media (min-width: 900px) {
+  .esc-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

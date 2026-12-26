@@ -5,20 +5,56 @@
   "note": "shortcut: § list derived from the curriculum tree, not read from the ΦΕΚ; verify against ΦΕΚ Β' 4210/2026 (set verified:true per § and mark excluded/starred ones), when the owner supplies the official text",
   "sections": [
     {
-      "id": "c1s1",
-      "title": "Γενικά",
+      "id": "1.1",
+      "title": "1.1 Αριθμός οξείδωσης και οξειδοαναγωγικές αντιδράσεις",
       "status": "included",
       "verified": false
     },
     {
-      "id": "c2s1",
-      "title": "Γενικά",
+      "id": "2.1",
+      "title": "2.1 Ενθαλπία αντίδρασης και νόμος του Hess",
       "status": "included",
       "verified": false
     },
     {
-      "id": "c3s1",
-      "title": "Γενικά",
+      "id": "3.1",
+      "title": "3.1 Ταχύτητα και νόμος ταχύτητας",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "4.1",
+      "title": "4.1 Σταθερά ισορροπίας και αρχή Le Chatelier",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "5.1",
+      "title": "5.1 Ιοντισμός και pH",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "5.2",
+      "title": "5.2 Ρυθμιστικά διαλύματα και ογκομέτρηση",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "6.1",
+      "title": "6.1 Κβαντικοί αριθμοί, δόμηση και περιοδικές ιδιότητες",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "7.1",
+      "title": "7.1 Αντιδράσεις και ταυτοποίηση οργανικών ενώσεων",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "8.1",
+      "title": "8.1 Διαμοριακές δυνάμεις και ωσμωτική πίεση",
       "status": "included",
       "verified": false
     }

@@ -1,0 +1,100 @@
+{
+  "chapter": "2",
+  "section": "2.2",
+  "exercises": [
+    {
+      "slug": "latin-2-2-01",
+      "title": "Ένα ρήμα σε όλους τους χρόνους",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["2.2.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Dux copias in castra ducit et hostes vincit."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να γράψετε το «ducit» στον μέλλοντα, στον παρακείμενο και στον υπερσυντέλικο της οριστικής, στο ίδιο πρόσωπο.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να γράψετε το «vincit» στο γ΄ ενικό της υποτακτικής παρατατικού και παρακειμένου, ενεργητικής φωνής.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Ποια είναι η σωστή μετατροπή της πρότασης «Dux copias in castra ducit» σε παθητική σύνταξη;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Ποιο είναι το β΄ ενικό προστακτικής ενεστώτα του duco στην ενεργητική φωνή;",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "fill_blank",
+            "blanks": [["ducet"], ["duxit"], ["duxerat"]]
+          },
+          "b": {
+            "kind": "fill_blank",
+            "blanks": [["vinceret"], ["vicerit"]]
+          },
+          "c": {
+            "kind": "mcq",
+            "options": [
+              "Copiae in castra a duce ducuntur",
+              "Copiae in castra a duce ductae erant",
+              "Copiae in castra duce ducuntur",
+              "Copias in castra a duce ducuntur"
+            ],
+            "correct": 0
+          },
+          "d": {
+            "kind": "mcq",
+            "options": ["duci", "duc", "ducis", "duce"],
+            "correct": 1
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) duco, duxi, ductum, ducere (γ΄ συζυγία). Μέλλοντας σε -et, παρακείμενος από το θέμα dux-, υπερσυντέλικος duxerat."
+          },
+          {
+            "markdown": "β) vinco, vici, victum, vincere. Παρατατικός υποτακτικής: απαρέμφατο ενεστώτα και κατάληξη, vinceret. Παρακείμενος: vicerit."
+          },
+          {
+            "markdown": "γ) Το αντικείμενο γίνεται υποκείμενο (copiae), το ρήμα παθητικός ενεστώτας (ducuntur) και το υποκείμενο ποιητικό αίτιο με a και αφαιρετική, γιατί είναι έμψυχο."
+          },
+          {
+            "markdown": "δ) Τα dico, duco, facio, fero έχουν προστακτική χωρίς το τελικό -e: dic, duc, fac, fer."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    }
+  ]
+}

@@ -7,9 +7,18 @@ import { authClient } from '@/lib/auth-client';
 import { parseCode, type Option, type Summary, type View } from '@/lib/battle';
 import { clearReturn, setReturn } from '@/lib/return-to';
 import { useBattle, type Choice } from '@/lib/use-battle';
-import { PageHead } from '../page-head';
+import { Letter, PageHead } from '../letters';
 import { Arena } from './arena';
-import { FocusHeading, LoadError, MatchRow, subjectName, useJson, useSecondsUntil } from './parts';
+import { GameTabs } from '../game-tabs';
+import {
+  FocusHeading,
+  LoadError,
+  MatchRow,
+  ShareCode,
+  subjectName,
+  useJson,
+  useSecondsUntil,
+} from './parts';
 
 const T = el.battle;
 type Mine = { ratings: { subject: string; rating: number; games: number }[]; recent: Summary[] };
@@ -179,42 +188,11 @@ function Queue({ botAt }: { botAt: number }) {
 }
 
 function Friend({ code, dropped }: { code: string; dropped: boolean }) {
-  const [note, setNote] = useState('');
-  const link = () => new URL(`?kodikos=${code}`, location.href).href;
   return (
     <>
       <FocusHeading>{T.waitingFriend}</FocusHeading>
       <p>{T.sendCode}</p>
-      <p className="card battle-code">
-        <small>{T.code}</small>
-        <strong data-testid="code">{code}</strong>
-      </p>
-      <div className="row stack-sm">
-        <button
-          type="button"
-          className="btn"
-          onClick={() =>
-            navigator.clipboard.writeText(link()).then(
-              () => setNote(T.copied),
-              () => setNote(T.copyFailed),
-            )
-          }
-        >
-          {T.copy}
-        </button>
-        {'share' in navigator && (
-          <button
-            type="button"
-            className="btn secondary"
-            onClick={() => navigator.share({ text: T.shareText, url: link() }).catch(() => {})}
-          >
-            {T.share}
-          </button>
-        )}
-      </div>
-      <p role="status" className="hint">
-        {dropped ? T.reconnecting : note}
-      </p>
+      <ShareCode code={code} text={T.shareText} dropped={dropped} />
     </>
   );
 }
@@ -222,7 +200,22 @@ function Friend({ code, dropped }: { code: string; dropped: boolean }) {
 function End({ v, onAgain }: { v: View & { at: 'end' }; onAgain: () => void }) {
   const [mine, theirs] = v.scores;
   return (
-    <div data-testid="end" className="card finale">
+    <div
+      data-testid="end"
+      className={`finale graph tone-${mine > theirs ? 'sun' : mine < theirs ? 'coral' : 'mint'}`}
+    >
+      {mine > theirs && (
+        <div className="confetti" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, i) => (
+            <i key={i} style={{ '--i': i } as React.CSSProperties} />
+          ))}
+        </div>
+      )}
+      <Letter
+        name="pi"
+        tone={mine > theirs ? 'cobalt' : 'sun'}
+        className={mine > theirs ? 'jump' : 'bob'}
+      />
       <FocusHeading>{mine > theirs ? T.win : mine < theirs ? T.loss : T.draw}</FocusHeading>
       <p className="pd-big" data-testid="final-score">
         {mine} – {theirs}
@@ -255,7 +248,13 @@ export function Battles({ code: raw }: { code?: string }) {
   if (!session || session.user.role === 'parent')
     return (
       <>
-        <PageHead title={invited && !session ? T.invitedTitle : T.title} text={T.intro} />
+        <PageHead
+          title={invited && !session ? T.invitedTitle : T.title}
+          text={T.intro}
+          tone="coral"
+          letter="sigma"
+        />
+        <GameTabs />
         <p className="notice">{session ? T.parent : T.signIn}</p>
         {!session && (
           <div className="row">
@@ -277,7 +276,8 @@ export function Battles({ code: raw }: { code?: string }) {
       return <End v={view} onAgain={stop} />;
     case 'void':
       return (
-        <div data-testid="void" className="card finale">
+        <div data-testid="void" className="finale graph tone-sky">
+          <Letter name="omega" tone="sun" className="bob" />
           <FocusHeading>{T.voidTitle}</FocusHeading>
           <p className="notice">{T.voidBody}</p>
           <button type="button" className="btn" onClick={stop}>
@@ -289,7 +289,11 @@ export function Battles({ code: raw }: { code?: string }) {
     case 'queue':
     case 'friend':
       return (
-        <div className="battle waiting card">
+        <div className="battle waiting graph tone-coral">
+          <div className="faces" aria-hidden="true">
+            <Letter name="pi" tone="sun" className="bob b1" />
+            <Letter name="sigma" tone="sky" className="bob b2 mystery" />
+          </div>
           {view.at === 'queue' ? (
             <Queue botAt={view.botAt} />
           ) : view.at === 'friend' ? (
@@ -305,7 +309,8 @@ export function Battles({ code: raw }: { code?: string }) {
     case 'setup':
       return (
         <div className="battle lobby">
-          <PageHead title={T.title} text={T.intro} />
+          <PageHead title={T.title} text={T.intro} tone="coral" letter="sigma" />
+          <GameTabs />
           {invited && (
             <section className="card battle-setup" data-testid="invited">
               <h2>{T.invitedTitle}</h2>

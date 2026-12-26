@@ -1,7 +1,9 @@
 // Quality gate for the exercise bank. Run: npm run bank:gate -w api [-- <bank dir>]   (see README.md)
+// The folder name is the subject slug; without an argument every subject is checked.
 // Checks: schema, unique slugs, objective keys exist in the roadmap, level mix, near-duplicates, out-of-syllabus terms,
 // and a sympy re-derivation of every answer key (verify.py). Exits 1 on any error.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { bankFile, type BankExercise } from '@ai-tutor/content-schema';
 import {
@@ -15,7 +17,17 @@ import {
 } from '../../../../content/pipeline/lib.ts'; // shared with the content pipeline
 
 const here = import.meta.dirname;
-const dir = path.resolve(process.argv[2] ?? path.join(here, 'math'));
+if (!process.argv[2]) {
+  const subjects = readdirSync(here).filter((n) => statSync(path.join(here, n)).isDirectory());
+  const failed = subjects.filter((s) => {
+    console.log(`\n== ${s}`);
+    const args = [import.meta.filename, path.join(here, s)];
+    return spawnSync(process.execPath, args, { stdio: 'inherit' }).status !== 0;
+  });
+  console.log(failed.length ? `\nFAILED: ${failed.join(', ')}` : '\nall subjects passed');
+  process.exit(failed.length ? 1 : 0);
+}
+const dir = path.resolve(process.argv[2]);
 const TARGET: Record<string, number> = { A: 0, B: 30, G: 40, D: 30 };
 const MIX_TOLERANCE = 5; // percentage points
 const errors: string[] = [];
@@ -30,13 +42,14 @@ const walk = (d: string): string[] =>
 // roadmap objective keys
 const trees = JSON.parse(readFileSync(path.join(here, '../curriculum/trees.json'), 'utf8'));
 const keys = new Set<string>();
-for (const c of trees.math.chapters)
+for (const c of trees[path.basename(dir)].chapters)
   for (const s of c.sections)
     for (const t of s.topics)
       if (typeof t !== 'string') for (const o of t.objectives) keys.add(o.key);
-const syllabus: Record<string, SyllabusRule[]> = JSON.parse(
-  readFileSync(path.join(dir, 'syllabus.json'), 'utf8'),
-);
+const rules = path.join(dir, 'syllabus.json'); // optional: out-of-syllabus terms per chapter
+const syllabus: Record<string, SyllabusRule[]> = existsSync(rules)
+  ? JSON.parse(readFileSync(rules, 'utf8'))
+  : {};
 
 type Item = { ex: BankExercise; chapter: string; section: string };
 const items: Item[] = [];

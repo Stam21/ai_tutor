@@ -1,0 +1,68 @@
+{
+  "subject": "economics",
+  "fek": "Υ.Α. 90176/Δ2, ΦΕΚ Β' 4210/13-07-2026",
+  "verified": false,
+  "note": "shortcut: § list derived from the curriculum tree, not read from the ΦΕΚ; verify against ΦΕΚ Β' 4210/2026 (set verified:true per § and mark excluded/starred ones), when the owner supplies the official text",
+  "sections": [
+    {
+      "id": "1.1",
+      "title": "1.1 Καμπύλη παραγωγικών δυνατοτήτων και κόστος ευκαιρίας",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "2.1",
+      "title": "2.1 Συνάρτηση ζήτησης και ελαστικότητες",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "3.1",
+      "title": "3.1 Βραχυχρόνια παραγωγή",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "3.2",
+      "title": "3.2 Κόστος παραγωγής",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "4.1",
+      "title": "4.1 Καμπύλη προσφοράς και ελαστικότητα προσφοράς",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "5.1",
+      "title": "5.1 Ισορροπία της αγοράς και μεταβολές της",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "5.2",
+      "title": "5.2 Κρατική παρέμβαση στις τιμές",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "6.1",
+      "title": "6.1 Ονομαστικό, πραγματικό και κατά κεφαλή ΑΕΠ",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "7.1",
+      "title": "7.1 Πληθωρισμός και ανεργία",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "8.1",
+      "title": "8.1 Δημόσια έσοδα, φορολογία και προϋπολογισμός",
+      "status": "included",
+      "verified": false
+    }
+  ]
+}

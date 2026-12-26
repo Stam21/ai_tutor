@@ -3,6 +3,8 @@
 import {
   answerOf,
   BATTLE_TAG,
+  checkLocal,
+  inputOf,
   type AnswerPayload,
   type AnswerSpec,
   type BankFile,
@@ -116,29 +118,40 @@ const premium = (): Plan => ({
   cancelAtPeriodEnd: false,
 });
 const SOURCES = ['Πανελλαδικές', 'Τράπεζα Θεμάτων', 'original'];
-const mathSections = fixtures.trees
-  .find((t) => t.slug === 'math')!
-  .books.flatMap((b) =>
-    b.chapters.flatMap((c) => c.sections.map((s) => ({ ...s, chapter: c.id }))),
-  );
+const sections = fixtures.trees.flatMap((t) =>
+  t.books.flatMap((b) =>
+    b.chapters.flatMap((c) => c.sections.map((s) => ({ ...s, chapter: c.id, subject: t.slug }))),
+  ),
+);
+const mathSections = sections.filter((s) => s.subject === 'math');
 
 // The exercise bank itself (apps/api/seed/bank), shown as if a teacher had already approved it.
-const bankFiles = import.meta.glob<BankFile>('../../api/seed/bank/math/ch*/*.json', {
+const bankFiles = import.meta.glob<BankFile>('../../api/seed/bank/*/ch*/*.json', {
   eager: true,
   import: 'default',
 });
+const slugs = ['math', ...fixtures.trees.map((t) => t.slug).filter((s) => s !== 'math')]; // maths keeps ids 1-31
 const seedExercises = (): Exercise[] =>
-  Object.values(bankFiles)
-    .sort((a, b) => a.section.localeCompare(b.section, 'en', { numeric: true }))
-    .flatMap((f) => f.exercises.map((x) => ({ ...x, at: f.section })))
+  Object.entries(bankFiles)
+    .map(([file, f]) => ({ ...f, subject: file.split('/bank/')[1].split('/')[0] }))
+    .sort(
+      (a, b) =>
+        slugs.indexOf(a.subject) - slugs.indexOf(b.subject) ||
+        a.section.localeCompare(b.section, 'en', { numeric: true }),
+    )
+    .flatMap((f) => f.exercises.map((x) => ({ ...x, at: f.section, subject: f.subject })))
     .map((x, i) => ({
       id: i + 1,
       slug: x.slug,
       title: x.title,
-      subject: 'math',
+      subject: x.subject,
       difficulty: x.difficulty,
       source: 'original',
-      tags: [`thema-${x.level.toLowerCase()}`, `bank-math-ch${x.at[0]}`, `par-${x.at}`],
+      tags: [
+        `thema-${x.level.toLowerCase()}`,
+        `bank-${x.subject}-ch${x.at.split('.')[0]}`,
+        `par-${x.at}`,
+      ],
       license: 'original',
       year: null,
       status: 'published',
@@ -155,7 +168,7 @@ const seedExercises = (): Exercise[] =>
           createdBy: 'dev-author',
         },
       ],
-      section: mathSections.find((s) => s.title.startsWith(`${x.at} `))?.id,
+      section: sections.find((s) => s.subject === x.subject && s.title.startsWith(`${x.at} `))?.id,
     }));
 
 // The API's own dev battle questions. Like there, the Λυσάρι lists leave them out.
@@ -193,7 +206,7 @@ export const battleExercises = DEV_BATTLE.map(
   },
 );
 
-const KEY = 'preview-state-3'; // new name whenever State or the exercises change
+const KEY = 'preview-state-4'; // new name whenever State or the exercises change
 const initial = (p: string): State => ({
   persona: p,
   user: PERSONAS[p].user,
@@ -231,49 +244,11 @@ export const reset = () => {
 
 const norm = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ς', 'σ').trim();
-const same = (a: unknown[], b: unknown[]) =>
-  a.length === b.length && a.map(String).sort().join() === b.map(String).sort().join();
-
 /** Same outcomes as apps/api/src/practice/check.ts. */
-export function grade(spec: AnswerSpec, a: AnswerPayload): boolean | null {
-  switch (spec.kind) {
-    case 'mcq':
-      return a.type === 'choices' && same(a.selected, [spec.correct]);
-    case 'multi_select':
-      return a.type === 'choices' && same(a.selected, spec.correct);
-    case 'true_false':
-      return a.type === 'true_false' && (a.value === 'Σωστό') === spec.correct;
-    case 'numeric':
-      return a.type === 'numeric' && Math.abs(a.value - spec.value) <= spec.tolerance;
-    case 'fill_blank':
-      return (
-        a.type === 'fill_blank' &&
-        a.blanks.length === spec.blanks.length &&
-        spec.blanks.every((ok, i) =>
-          ok.some((x) => x.trim().toLowerCase() === a.blanks[i].trim().toLowerCase()),
-        )
-      );
-    case 'matching':
-      return a.type === 'matching' && same(a.pairs, spec.pairs);
-    case 'expression':
-      return a.type === 'math' && sameFormula(a.latex, spec.expected);
-    case 'free_text':
-      return null;
-    default:
-      return false;
-  }
-}
-
-export const inputOf = (a: AnswerSpec) =>
-  a.kind === 'mcq' || a.kind === 'multi_select'
-    ? { kind: a.kind, options: a.options }
-    : a.kind === 'numeric'
-      ? { kind: a.kind, unit: a.unit }
-      : a.kind === 'fill_blank'
-        ? { kind: a.kind, blanks: a.blanks.length }
-        : a.kind === 'matching'
-          ? { kind: a.kind, left: a.left, right: a.right }
-          : { kind: a.kind };
+export const grade = (spec: AnswerSpec, a: AnswerPayload): boolean | null =>
+  spec.kind === 'expression'
+    ? a.type === 'math' && sameFormula(a.latex, spec.expected)
+    : checkLocal(spec, a);
 
 const published = (x: Exercise) => x.currentVersionId !== null && x.status !== 'archived';
 const live = (x: Exercise) => x.versions.find((v) => v.id === x.currentVersionId)!;
@@ -304,7 +279,7 @@ function filtered(q: URLSearchParams) {
       (!n('year') || x.year === n('year')) &&
       (!source || x.source === source) &&
       (!n('section') || x.section === n('section')) &&
-      (!chapter || mathSections.some((s) => s.chapter === chapter && s.id === x.section)) &&
+      (!chapter || sections.some((s) => s.chapter === chapter && s.id === x.section)) &&
       (q.get('unsolved') !== 'true' || !state.solved.includes(x.id)),
   );
 }

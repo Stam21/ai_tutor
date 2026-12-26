@@ -1,0 +1,102 @@
+{
+  "chapter": "1",
+  "section": "1.1",
+  "exercises": [
+    {
+      "slug": "informatics-1-1-01",
+      "title": "Μια επανάληψη με δύο δρόμους",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["1.1.1", "1.1.2"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται το τμήμα προγράμματος:"
+          },
+          {
+            "type": "code",
+            "language": "ΓΛΩΣΣΑ",
+            "source": "x <- 1\ny <- 0\nΟΣΟ x <= 20 ΕΠΑΝΑΛΑΒΕ\n  ΑΝ x MOD 3 = 0 ΤΟΤΕ\n    y <- y + x\n    x <- x + 4\n  ΑΛΛΙΩΣ\n    x <- 2 * x + 1\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΡΑΨΕ x, y"
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Πόσες φορές εκτελείται η επανάληψη;",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Ποια τιμή τυπώνεται για το x;",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Ποια τιμή τυπώνεται για το y;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Γράφουμε την επανάληψη με ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ ... ΜΕΧΡΙΣ_ΟΤΟΥ. Ποια συνθήκη τερματισμού δίνει το ίδιο αποτέλεσμα;",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 5,
+            "tolerance": 0.01
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 39,
+            "tolerance": 0.01
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 18,
+            "tolerance": 0.01
+          },
+          "d": {
+            "kind": "mcq",
+            "options": ["x > 20", "x >= 20", "x <= 20", "x < 20"],
+            "correct": 0
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Οι τιμές του x στην αρχή κάθε επανάληψης είναι 1, 3, 7, 15, 19. Άρα 5 επαναλήψεις."
+          },
+          {
+            "markdown": "β) Για x = 19 το υπόλοιπο με το 3 είναι 1, άρα x = 2·19 + 1 = 39 και η επανάληψη σταματά."
+          },
+          {
+            "markdown": "γ) Το y αυξάνεται για x = 3 και x = 15: 3 + 15 = 18."
+          },
+          {
+            "markdown": "δ) Η ΜΕΧΡΙΣ_ΟΤΟΥ σταματά όταν η συνθήκη γίνει αληθής, άρα χρειάζεται η άρνηση της x <= 20. Εδώ η πρώτη εκτέλεση γίνεται ούτως ή άλλως, γιατί x = 1."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    }
+  ]
+}

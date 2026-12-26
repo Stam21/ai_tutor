@@ -4,6 +4,7 @@ import { RedisPresence } from '@colyseus/redis-presence';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { api } from './api.ts';
 import { BattleRoom, FriendRoom } from './battle-room.ts';
+import { EscapeRoom, PrivateEscapeRoom } from './escape-room.ts';
 import { QueueRoom } from './queue-room.ts';
 
 const HEARTBEAT_MS = 5000; // the API gives a server up after 15 s
@@ -23,6 +24,8 @@ export async function startServer(port: number, gracefullyShutdown = true) {
   server.define('queue', QueueRoom).filterBy(['subject', 'schoolClass'] as never);
   server.define('battle', BattleRoom);
   server.define('friend', FriendRoom);
+  server.define('escape', EscapeRoom).filterBy(['room'] as never);
+  server.define('escape-friends', PrivateEscapeRoom);
   await server.listen(port);
   const beat = () =>
     api

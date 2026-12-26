@@ -1,0 +1,102 @@
+{
+  "chapter": "3",
+  "section": "3.2",
+  "exercises": [
+    {
+      "slug": "informatics-3-2-01",
+      "title": "Δυαδικό δένδρο αναζήτησης",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["3.2.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Σε αρχικά κενό δυαδικό δένδρο αναζήτησης εισάγονται με τη σειρά οι αριθμοί 50, 30, 70, 20, 40, 60, 80, 35, 45. Οι μικρότεροι τοποθετούνται αριστερά και οι μεγαλύτεροι δεξιά."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Ποιος κόμβος είναι ο γονέας του 35;",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Πόσα φύλλα έχει το δένδρο;",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Με πόσους κόμβους συγκρίνεται ο αριθμός 38 μέχρι να διαπιστωθεί ότι δεν υπάρχει;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Εισάγουμε τους ίδιους αριθμούς με αύξουσα σειρά. Τι συμβαίνει;",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 40,
+            "tolerance": 0.01
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 5,
+            "tolerance": 0.01
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 4,
+            "tolerance": 0.01
+          },
+          "d": {
+            "kind": "mcq",
+            "options": [
+              "Προκύπτει το ίδιο δένδρο",
+              "Κάθε κόμβος έχει μόνο αριστερό παιδί",
+              "Κάθε κόμβος έχει μόνο δεξιό παιδί και η αναζήτηση γίνεται σειριακή",
+              "Το δένδρο έχει το μικρότερο δυνατό ύψος"
+            ],
+            "correct": 2
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) 35 < 50, αριστερά στο 30. 35 > 30, δεξιά στο 40. 35 < 40, άρα γίνεται αριστερό παιδί του 40."
+          },
+          {
+            "markdown": "β) Φύλλα είναι οι κόμβοι χωρίς παιδιά: 20, 35, 45, 60, 80. Άρα 5."
+          },
+          {
+            "markdown": "γ) Συγκρίσεις με 50, 30, 40, 35. Το 38 θα ήταν δεξιό παιδί του 35, που δεν υπάρχει. Άρα 4."
+          },
+          {
+            "markdown": "δ) Κάθε νέος αριθμός είναι μεγαλύτερος από όλους, άρα μπαίνει δεξιά του προηγούμενου. Το δένδρο γίνεται σαν λίστα."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    }
+  ]
+}

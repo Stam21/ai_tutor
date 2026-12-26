@@ -123,7 +123,7 @@ export function ExerciseRenderer({
             );
           case 'code':
             return (
-              <pre key={i} lang={b.language} tabIndex={0}>
+              <pre key={i} data-language={b.language} tabIndex={0}>
                 <code>{b.source}</code>
               </pre>
             );

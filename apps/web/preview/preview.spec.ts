@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+import { answerOf } from '@ai-tutor/content-schema';
+import { ESCAPE_ROOMS } from '@ai-tutor/content-schema/escape-rooms';
 import { el } from '@ai-tutor/i18n';
 import { as, PAGES } from './pages';
+
+const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 for (const [persona, path, text] of PAGES)
   test(`page /${path} as ${persona}`, async ({ page }) => {
@@ -170,4 +175,64 @@ test('a full battle against the bot, then its review', async ({ page }, info) =>
   await expect(page.getByTestId('review-question')).toHaveCount(7);
   await page.goto('./monomaxies');
   await expect(page.getByTestId('match-row')).toHaveCount(1);
+});
+
+test('an escape with two simulated team mates, up to the open door', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const [room] = ESCAPE_ROOMS;
+  const looks = async (name: string) => {
+    for (const width of [360, 1280])
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.emulateMedia({ colorScheme });
+        const over = await page.evaluate(() => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          return scrollWidth - clientWidth;
+        });
+        expect(over, `${name} ${width}`).toBeLessThanOrEqual(0);
+        if (name === 'play') await page.getByTestId('submit').click({ trial: true }); // nothing covers it
+        await page.evaluate(AXE);
+        const bad = await page.evaluate(async () =>
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axe on an untyped window
+          (await (window as any).axe.run()).violations
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .filter((v: any) => ['serious', 'critical'].includes(v.impact))
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target).join(' | ')}`),
+        );
+        expect(bad, `${name} ${width} ${colorScheme}`).toEqual([]);
+        await page.screenshot({
+          path: info.outputPath(`${name}-${width}-${colorScheme}.png`),
+          fullPage: true,
+        });
+      }
+  };
+  await as(page, 'student', 'apodrasi');
+  await page.locator('.cookie .btn').click();
+  await page.getByRole('button', { name: el.escape.create }).click();
+  await expect(page.getByTestId('player')).toHaveCount(3);
+  await looks('lobby');
+  await page.getByRole('button', { name: el.escape.start }).click();
+  for (const p of room.puzzles) {
+    await page.getByTestId(`object-${p.id}`).click();
+    const card = page.getByTestId('puzzle');
+    await expect(card.getByRole('heading', { name: p.title })).toBeVisible();
+    if (p === room.puzzles[0]) {
+      const input = card.locator('input');
+      await input.fill('999');
+      await page.getByTestId('submit').click();
+      await expect(card.getByText(el.escape.wrong)).toBeVisible();
+      await looks('play');
+      await card.getByRole('button', { name: el.escape.ask }).first().click();
+      await expect(card.getByRole('button', { name: el.escape.ask })).toHaveCount(0);
+    }
+    const right = answerOf(p.spec)!;
+    await card
+      .locator('input')
+      .fill(String(right.type === 'numeric' ? right.value : 'blanks' in right && right.blanks[0]));
+    await page.getByTestId('submit').click();
+    if (p.object !== 'door') await expect(card.locator('.battle-result')).toBeVisible();
+  }
+  await expect(page.getByRole('heading', { level: 1, name: el.escape.won })).toBeVisible();
+  await looks('end');
 });

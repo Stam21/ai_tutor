@@ -1,0 +1,50 @@
+{
+  "subject": "history",
+  "fek": "Υ.Α. 90176/Δ2, ΦΕΚ Β' 4210/13-07-2026",
+  "verified": false,
+  "note": "shortcut: § list derived from the curriculum tree, not read from the ΦΕΚ; verify against ΦΕΚ Β' 4210/2026 (set verified:true per § and mark excluded/starred ones), when the owner supplies the official text",
+  "sections": [
+    {
+      "id": "1.1",
+      "title": "1.1 Η ελληνική οικονομία τον 19ο αιώνα",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "1.2",
+      "title": "1.2 Οι οικονομικές εξελίξεις τον 20ό αιώνα",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "2.1",
+      "title": "2.1 Από τα ξενικά κόμματα στον δικομματισμό",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "2.2",
+      "title": "2.2 Ανανέωση, Διχασμός και μεσοπόλεμος",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "3.1",
+      "title": "3.1 Μικρασιατική καταστροφή και αποκατάσταση",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "4.1",
+      "title": "4.1 Αυτονομία και ένωση",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "5.1",
+      "title": "5.1 Ο 19ος και ο 20ός αιώνας",
+      "status": "included",
+      "verified": false
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "chapter": "3",
+  "section": "3.2",
+  "exercises": [
+    {
+      "slug": "latin-3-2-01",
+      "title": "Ποια πρόταση είναι ποια",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["3.2.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνονται τέσσερις περίοδοι."
+          },
+          {
+            "type": "code",
+            "language": "text",
+            "source": "1. Tantus erat timor ut omnes fugerent.\n2. Rogavit me quid facerem.\n3. Timeo ne hostes veniant.\n4. Imperavit militibus ut pontem facerent."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να αντιστοιχίσετε κάθε περίοδο με το είδος της δευτερεύουσας πρότασης.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Ποια λέξη της πρώτης περιόδου προαναγγέλλει το αποτέλεσμα;",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Αν το «Rogavit» γίνει «Rogat», ποιος τύπος θα αντικαταστήσει το «facerem»;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Η τρίτη περίοδος σημαίνει ότι ο ομιλητής:",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "matching",
+            "left": ["1", "2", "3", "4"],
+            "right": [
+              "ενδοιαστική",
+              "επιρρηματική συμπερασματική",
+              "βουλητική",
+              "πλάγια ερωτηματική"
+            ],
+            "pairs": [
+              [0, 1],
+              [1, 3],
+              [2, 0],
+              [3, 2]
+            ]
+          },
+          "b": {
+            "kind": "mcq",
+            "options": ["erat", "timor", "Tantus", "omnes"],
+            "correct": 2
+          },
+          "c": {
+            "kind": "mcq",
+            "options": ["facerem", "faciam", "facio", "fecissem"],
+            "correct": 1
+          },
+          "d": {
+            "kind": "mcq",
+            "options": [
+              "φοβάται μήπως δεν έρθουν οι εχθροί",
+              "φοβάται μήπως έρθουν οι εχθροί",
+              "διατάζει τους εχθρούς να μην έρθουν",
+              "ρωτά αν ήρθαν οι εχθροί"
+            ],
+            "correct": 1
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Ο φόβος εισάγει ενδοιαστική, η προσταγή βουλητική, το ρωτώ πλάγια ερώτηση και το tantus με ut αποτέλεσμα."
+          },
+          {
+            "markdown": "β) Δεικτικές λέξεις όπως tantus, tam, ita, sic, talis προετοιμάζουν τη συμπερασματική πρόταση."
+          },
+          {
+            "markdown": "γ) Με εξάρτηση από αρκτικό χρόνο και πράξη σύγχρονη μπαίνει υποτακτική ενεστώτα: Rogat me quid faciam."
+          },
+          {
+            "markdown": "δ) Μετά από ρήμα φόβου, ne σημαίνει «μήπως», ενώ ut ή ne non σημαίνει «μήπως δεν»."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    },
+    {
+      "slug": "latin-3-2-02",
+      "title": "Ο σύνδεσμος cum",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["3.2.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνονται τρεις περίοδοι."
+          },
+          {
+            "type": "code",
+            "language": "text",
+            "source": "1. Cum Caesar in Gallia esset, hostes castra oppugnaverunt.\n2. Cum aeger sis, domi mane.\n3. Cum dives esset, tamen avarus erat."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να αντιστοιχίσετε κάθε περίοδο με τη σημασία του cum.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Ποια λέξη της τρίτης περιόδου βοηθά να αναγνωρίσουμε τη σημασία;",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Ποιοι σύνδεσμοι μπορούν να εισαγάγουν παραχωρητική ή εναντιωματική πρόταση;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να μετατρέψετε την πρώτη δευτερεύουσα ώστε να δηλώνει το προτερόχρονο: Cum Caesar in Galliam ___ (venio, γ΄ ενικό).",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "matching",
+            "left": ["1", "2", "3"],
+            "right": ["ιστορικός-διηγηματικός", "αιτιολογικός", "εναντιωματικός"],
+            "pairs": [
+              [0, 0],
+              [1, 1],
+              [2, 2]
+            ]
+          },
+          "b": {
+            "kind": "mcq",
+            "options": ["erat", "tamen", "avarus", "dives"],
+            "correct": 1
+          },
+          "c": {
+            "kind": "multi_select",
+            "options": ["quia", "licet", "quamquam", "etsi", "postquam"],
+            "correct": [1, 2, 3]
+          },
+          "d": {
+            "kind": "fill_blank",
+            "blanks": [["venisset"]]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Η πρώτη δίνει το ιστορικό πλαίσιο και τη σχέση με το γεγονός. Η δεύτερη εξηγεί τη συμβουλή. Η τρίτη δηλώνει αντίθεση."
+          },
+          {
+            "markdown": "β) Το tamen (όμως) στην κύρια πρόταση δείχνει ότι η δευτερεύουσα δηλώνει εναντίωση."
+          },
+          {
+            "markdown": "γ) Το quia εισάγει αιτιολογική πρόταση και το postquam χρονική."
+          },
+          {
+            "markdown": "δ) Προτερόχρονο σε εξάρτηση από ιστορικό χρόνο: υποτακτική υπερσυντελίκου, venisset."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "subject": "economics",
+  "fek": "Φ.251/119188/Α5, ΦΕΚ Β' 5136/2022",
+  "verified": false,
+  "note": "shortcut: format derived from the known 4 x 25 marks layout, not read from the ΦΕΚ; verify against ΦΕΚ Β' 5136/2022 (marks, types, word limits), then set verified:true",
+  "themata": {
+    "A": {
+      "marks": 25,
+      "kinds": ["mcq", "true_false", "matching", "fill_blank", "multi_select"]
+    },
+    "B": {
+      "marks": 25,
+      "kinds": ["mcq", "multi_select", "free_text", "numeric", "fill_blank"],
+      "maxWords": 200
+    },
+    "G": {
+      "marks": 25,
+      "kinds": ["numeric", "expression", "free_text", "mcq"],
+      "maxWords": 200
+    },
+    "D": {
+      "marks": 25,
+      "kinds": ["numeric", "expression", "free_text", "mcq"],
+      "maxWords": 200
+    }
+  }
+}

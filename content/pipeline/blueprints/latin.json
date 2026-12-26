@@ -1,0 +1,23 @@
+{
+  "subject": "latin",
+  "fek": "Φ.251/119188/Α5, ΦΕΚ Β' 5136/2022",
+  "verified": false,
+  "note": "shortcut: format derived from the known 4 x 25 marks layout, not read from the ΦΕΚ; verify against ΦΕΚ Β' 5136/2022 (marks, types, word limits), then set verified:true",
+  "themata": {
+    "A": {
+      "marks": null,
+      "kinds": ["free_text", "mcq", "true_false", "fill_blank", "matching"],
+      "maxWords": 150
+    },
+    "B": {
+      "marks": null,
+      "kinds": ["free_text", "mcq", "fill_blank", "matching"],
+      "maxWords": 150
+    },
+    "G": {
+      "marks": null,
+      "kinds": ["free_text"],
+      "maxWords": 600
+    }
+  }
+}

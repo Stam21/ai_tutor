@@ -2,11 +2,15 @@
 import {
   answerOf,
   checkLocal,
+  inputOf,
   type AnswerPayload,
   type AnswerSpec,
+  EscapeGame,
+  type EscapeAction,
 } from '@ai-tutor/content-schema';
+import { ESCAPE_ROOMS } from '@ai-tutor/content-schema/escape-rooms';
 import type { Played } from '../lib/battle';
-import { battleExercises, battleRating, inputOf, storeMatch } from './mock-api';
+import { battleExercises, battleRating, storeMatch } from './mock-api';
 
 const ROUND = 20_000;
 const REVEAL = 5000;
@@ -18,6 +22,7 @@ export class Room {
   private handlers = new Map<string, Handler>();
   private timers = new Set<ReturnType<typeof setTimeout>>();
   onAnswer?: (m: { n: number; answer: AnswerPayload }) => void;
+  onAction?: (a: EscapeAction) => void;
   onMessage(type: string, f: Handler) {
     this.handlers.set(type, f);
   }
@@ -36,8 +41,9 @@ export class Room {
     clearTimeout(t);
     this.timers.delete(t);
   }
-  send(_type: 'answer', m: { n: number; answer: AnswerPayload }) {
-    this.onAnswer?.(m);
+  send(type: 'answer' | 'action', m: never) {
+    if (type === 'answer') this.onAnswer?.(m);
+    else this.onAction?.(m);
   }
   async leave() {
     this.timers.forEach(clearTimeout);
@@ -106,9 +112,42 @@ function play(room: Room, kind: 'friend' | 'bot') {
   room.after(3000, () => ask(0));
 }
 
+/** The real rules of the escape room, with two simulated team mates who show their clues when asked. */
+function escape(id = ESCAPE_ROOMS[0].id) {
+  const room = new Room();
+  const game = new EscapeGame(ESCAPE_ROOMS.find((r) => r.id === id)!);
+  const mates = ['mate-1', 'mate-2'];
+  const show = () => room.emit('state', game.view('me', Date.now()));
+  game.join('me');
+  room.after(0, show);
+  mates.forEach((m, i) => room.after(1500 * (i + 1), () => (game.join(m), show())));
+  const second = () => {
+    if (game.tick(Date.now())) show();
+    room.after(1000, second);
+  };
+  second();
+  room.onAction = (a) => {
+    game.act('me', a, Date.now());
+    show();
+    const asked = a.type === 'say' && (a.phrase === 1 || a.phrase === 2) && a.puzzle;
+    if (asked)
+      mates.forEach((m, i) =>
+        room.after(900 * (i + 1), () => {
+          const { clues = [] } = game.view(m, Date.now()).puzzles.find((p) => p.id === asked)!;
+          clues.forEach((_, clue) =>
+            game.act(m, { type: 'share', puzzle: asked, clue }, Date.now()),
+          );
+          show();
+        }),
+      );
+  };
+  return room;
+}
+
 export class Client {
   auth = { token: '' };
-  async joinOrCreate() {
+  async joinOrCreate(name: string, options?: { room: string }) {
+    if (name === 'escape') return escape(options?.room);
     const room = new Room();
     room.after(0, () => room.emit('waiting', { botAfter: 3000 }));
     room.after(3000, () => room.emit('seat', {}));
@@ -117,10 +156,12 @@ export class Client {
   async consumeSeatReservation() {
     return this.battle('bot', 0);
   }
-  async create() {
+  async create(name: string, options?: { room: string }) {
+    if (name === 'escape-friends') return escape(options?.room);
     return this.battle('friend', 4000); // the "friend" arrives by itself
   }
   async joinById() {
+    if (location.pathname.endsWith('/apodrasi')) return escape();
     return this.battle('friend', 0);
   }
   private battle(kind: 'friend' | 'bot', wait: number) {

@@ -1,0 +1,94 @@
+{
+  "chapter": "2",
+  "section": "2.1",
+  "exercises": [
+    {
+      "slug": "latin-2-1-01",
+      "title": "Πτώσεις και παραθετικά",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["2.1.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Iter longum et difficile erat, sed miles fortis nullum periculum timebat."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να γράψετε στη γενική του ενικού και στην ονομαστική του πληθυντικού το «iter».",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να γράψετε στην ονομαστική του ενικού ουδετέρου τον συγκριτικό και τον υπερθετικό βαθμό του «difficile».",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Ποια είναι η δοτική του ενικού της φράσης «nullum periculum»;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να γράψετε τη φράση «miles fortis» στη γενική του πληθυντικού.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "fill_blank",
+            "blanks": [["itineris"], ["itinera"]]
+          },
+          "b": {
+            "kind": "fill_blank",
+            "blanks": [["difficilius"], ["difficillimum"]]
+          },
+          "c": {
+            "kind": "mcq",
+            "options": ["nullae periculo", "nulli periculo", "nullius periculi", "nullo periculo"],
+            "correct": 1
+          },
+          "d": {
+            "kind": "fill_blank",
+            "blanks": [["militum fortium"]]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) iter, itineris, ουδέτερο γ΄ κλίσης. Τα ουδέτερα έχουν πληθυντικό σε -a: itinera."
+          },
+          {
+            "markdown": "β) Το difficilis ανήκει στα έξι επίθετα σε -lis που σχηματίζουν υπερθετικό σε -limus: difficillimus, -a, -um."
+          },
+          {
+            "markdown": "γ) Το nullus είναι αντωνυμικό επίθετο: γενική nullius, δοτική nulli και στα τρία γένη. periculum: δοτική periculo."
+          },
+          {
+            "markdown": "δ) miles, militis: militum. Το fortis έχει γενική πληθυντικού σε -ium: fortium."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    }
+  ]
+}

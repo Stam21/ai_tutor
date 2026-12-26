@@ -10,6 +10,7 @@ import {
 import { createRoot } from 'react-dom/client';
 import RootLayout from '../app/layout';
 import CmsLayout from '../app/cms/layout';
+import LysariLayout from '../app/lysari/layout';
 import LysariError from '../app/lysari/error';
 import Loading from '../app/lysari/loading';
 import Missing from '../app/lysari/not-found';
@@ -58,7 +59,12 @@ function Page() {
   const key = `${useLocationKey()} ${pathname}`;
   if (cached?.key !== key) cached = { key, page: render(pathname) };
   const el = use(cached.page);
-  return pathname.startsWith('/cms') ? <CmsLayout>{el}</CmsLayout> : el;
+  const Layout = pathname.startsWith('/cms')
+    ? CmsLayout
+    : pathname.startsWith('/lysari')
+      ? LysariLayout
+      : null;
+  return Layout ? <Layout>{el}</Layout> : el;
 }
 
 class Boundary extends Component<{ children: ReactNode }, { error?: Error }> {
