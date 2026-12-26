@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run lib",
-    "test:e2e": "node scripts/e2e.mjs"
+    "test:e2e": "node scripts/e2e.mjs",
+    "preview:build": "vite build -c preview/vite.config.ts",
+    "preview:serve": "vite preview -c preview/vite.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -19,6 +21,7 @@
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
     "typescript": "~6.0.2",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {

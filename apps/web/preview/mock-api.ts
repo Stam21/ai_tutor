@@ -1,0 +1,645 @@
+// In-browser stand-in for apps/api: answers every /api/* fetch from fixtures.json plus state kept in localStorage.
+// fixtures.json was recorded from the real API's dev seed. No request leaves the browser.
+import type { AnswerPayload, AnswerSpec, ExerciseBody } from '@ai-tutor/content-schema';
+import fixtures from './fixtures.json';
+
+type Json = Record<string, unknown>;
+type Version = {
+  id: number;
+  exerciseId: number;
+  version: number;
+  body: { blocks: ExerciseBody['blocks']; answers: Record<string, AnswerSpec> };
+  solution: { steps: { markdown: string }[] };
+  publishedAt: string | null;
+  createdBy: string;
+};
+type Exercise = {
+  id: number;
+  slug: string;
+  title: string;
+  subject: string;
+  difficulty: number;
+  source: string | null;
+  tags: string[];
+  license: string | null;
+  year: number | null;
+  status: string;
+  currentVersionId: number | null;
+  updatedAt: string;
+  versions: Version[];
+  section?: number;
+};
+type Plan = { plan: 'free' | 'premium'; validUntil: string | null; cancelAtPeriodEnd: boolean };
+type Attempt = { id: number; key: string; versionId: number; answer: AnswerPayload; steps: number };
+type State = {
+  persona: string;
+  user: Json | null;
+  bookmarks: number[];
+  mistakes: number[];
+  solved: number[];
+  notes: Record<string, string>;
+  attempts: Attempt[];
+  plans: Record<string, Plan>;
+  comments: { id: number; versionId: number; authorId: string; text: string; createdAt: string }[];
+  exercises: Exercise[];
+};
+
+const student = {
+  id: 'student',
+  name: 'Μαρία Δοκιμαστική',
+  email: 'student@example.com',
+  emailVerified: true,
+  birthDate: '2008-01-01T00:00:00.000Z',
+  parentEmail: null,
+  schoolType: 'GEL',
+  schoolClass: 'C',
+  orientationGroup: 'sciences',
+  role: 'student',
+  consentStatus: 'not_required',
+};
+const yearsAgo = (n: number) => new Date(Date.now() - n * 366 * 864e5).toISOString();
+export const PERSONAS: Record<string, { label: string; user: Json | null }> = {
+  guest: { label: 'Guest (signed out)', user: null },
+  student: { label: 'Student, free', user: student },
+  limit: { label: 'Student, daily limit reached', user: { ...student, id: 'limit' } },
+  premium: { label: 'Student, premium', user: { ...student, id: 'premium' } },
+  minor: {
+    label: 'Student aged 13, consent pending',
+    user: { ...student, id: 'minor', birthDate: yearsAgo(13), consentStatus: 'pending' },
+  },
+  profile: {
+    label: 'New Google user, profile incomplete',
+    user: { ...student, id: 'profile', birthDate: null, consentStatus: 'needs_profile' },
+  },
+  parent: {
+    label: 'Parent with two children',
+    user: { ...student, id: 'parent', name: 'Γονέας Δοκιμαστικός', role: 'parent' },
+  },
+  author: {
+    label: 'CMS author',
+    user: { ...student, id: 'dev-author', name: 'Συντάκτης Δοκιμαστικός', role: 'author' },
+  },
+  reviewer: {
+    label: 'CMS reviewer',
+    user: { ...student, id: 'dev-reviewer', name: 'Ελεγκτής Δοκιμαστικός', role: 'author' },
+  },
+};
+const CHILDREN = [
+  { id: 'child-anna', name: 'Άννα' },
+  { id: 'child-nikos', name: 'Νίκος' },
+];
+
+const FREE: Plan = { plan: 'free', validUntil: null, cancelAtPeriodEnd: false };
+const premium = (): Plan => ({
+  plan: 'premium',
+  validUntil: new Date(Date.now() + 20 * 864e5).toISOString(),
+  cancelAtPeriodEnd: false,
+});
+const SOURCES = ['Πανελλαδικές', 'Τράπεζα Θεμάτων', 'original'];
+const mathSections = fixtures.trees
+  .find((t) => t.slug === 'math')!
+  .books.flatMap((b) =>
+    b.chapters.flatMap((c) => c.sections.map((s) => ({ ...s, chapter: c.id }))),
+  );
+
+// The seed has 8 exercises with equal metadata: three varied copies give the filters and the pager something to do.
+const seedExercises = (): Exercise[] =>
+  [0, 1, 2].flatMap((copy) =>
+    (fixtures.exercises as unknown as Exercise[]).map((x, i) => {
+      const id = copy * 8 + x.id;
+      return {
+        ...x,
+        id,
+        slug: `${x.slug}-${copy}`,
+        title: copy ? `${x.title} (${copy + 1})` : x.title,
+        difficulty: ((i + copy) % 5) + 1,
+        source: SOURCES[(i + copy) % 3],
+        year: 2020 + copy,
+        section: mathSections[(i + copy * 3) % mathSections.length].id,
+        currentVersionId: id,
+        versions: x.versions.map((v) => ({ ...v, id, exerciseId: id })),
+      };
+    }),
+  );
+
+const KEY = 'preview-state';
+const initial = (p: string): State => ({
+  persona: p,
+  user: PERSONAS[p].user,
+  bookmarks: [1, 5],
+  mistakes: [4],
+  solved: [2],
+  notes: {},
+  attempts: [],
+  plans: { premium: premium(), 'child-nikos': premium() },
+  comments: [],
+  exercises: seedExercises(),
+});
+const load = (): State => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? '');
+    if (s.persona in PERSONAS && Array.isArray(s.exercises)) return s;
+  } catch {
+    // nothing saved yet, or not ours
+  }
+  return initial('guest');
+};
+const state = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+export const persona = () => state.persona;
+export const setPersona = (p: string) => {
+  Object.assign(state, { persona: p, user: PERSONAS[p].user });
+  save();
+};
+export const reset = () => {
+  Object.assign(state, initial(state.persona));
+  save();
+};
+
+const norm = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ς', 'σ').trim();
+const same = (a: unknown[], b: unknown[]) =>
+  a.length === b.length && a.map(String).sort().join() === b.map(String).sort().join();
+
+/** Same outcomes as apps/api/src/practice/check.ts. */
+export function grade(spec: AnswerSpec, a: AnswerPayload): boolean | null {
+  switch (spec.kind) {
+    case 'mcq':
+      return a.type === 'choices' && same(a.selected, [spec.correct]);
+    case 'multi_select':
+      return a.type === 'choices' && same(a.selected, spec.correct);
+    case 'true_false':
+      return a.type === 'true_false' && (a.value === 'Σωστό') === spec.correct;
+    case 'numeric':
+      return a.type === 'numeric' && Math.abs(a.value - spec.value) <= spec.tolerance;
+    case 'fill_blank':
+      return (
+        a.type === 'fill_blank' &&
+        a.blanks.length === spec.blanks.length &&
+        spec.blanks.every((ok, i) =>
+          ok.some((x) => x.trim().toLowerCase() === a.blanks[i].trim().toLowerCase()),
+        )
+      );
+    case 'matching':
+      return a.type === 'matching' && same(a.pairs, spec.pairs);
+    case 'expression':
+      // shortcut: compares text only, so an equivalent form like 2(x+1) is marked wrong; real equivalence needs apps/math-grader.
+      return a.type === 'math' && a.latex.replace(/\s/g, '') === spec.expected.replace(/\s/g, '');
+    case 'free_text':
+      return null;
+    default:
+      return false;
+  }
+}
+
+const inputOf = (a: AnswerSpec) =>
+  a.kind === 'mcq' || a.kind === 'multi_select'
+    ? { kind: a.kind, options: a.options }
+    : a.kind === 'numeric'
+      ? { kind: a.kind, unit: a.unit }
+      : a.kind === 'fill_blank'
+        ? { kind: a.kind, blanks: a.blanks.length }
+        : a.kind === 'matching'
+          ? { kind: a.kind, left: a.left, right: a.right }
+          : { kind: a.kind };
+
+const published = (x: Exercise) => x.currentVersionId !== null && x.status !== 'archived';
+const live = (x: Exercise) => x.versions.find((v) => v.id === x.currentVersionId)!;
+const card = ({ id, slug, title, subject, difficulty, source, tags }: Exercise) => ({
+  id,
+  slug,
+  title,
+  subject,
+  difficulty,
+  source,
+  tags,
+});
+
+type Reply = [status: number, body?: unknown];
+const fail = (status: number, code = ''): Reply => [status, { statusCode: status, code }];
+
+function filtered(q: URLSearchParams) {
+  const n = (k: string) => (q.get(k) ? Number(q.get(k)) : undefined);
+  const chapter = n('chapter');
+  const set = q.get('set');
+  const source = set === 'past_papers_by_chapter' ? SOURCES[0] : set ? null : q.get('source');
+  return state.exercises.filter(
+    (x) =>
+      published(x) &&
+      (!q.get('subject') || x.subject === q.get('subject')) &&
+      (!n('difficulty') || x.difficulty === n('difficulty')) &&
+      (!n('year') || x.year === n('year')) &&
+      (!source || x.source === source) &&
+      (!n('section') || x.section === n('section')) &&
+      (!chapter || mathSections.some((s) => s.chapter === chapter && s.id === x.section)) &&
+      (q.get('unsolved') !== 'true' || !state.solved.includes(x.id)),
+  );
+}
+
+function content(path: string, q: URLSearchParams): Reply | undefined {
+  if (path === '/subjects') return [200, fixtures.subjects];
+  const tree = /^\/subjects\/(\d+)\/tree$/.exec(path);
+  if (tree) {
+    const t = fixtures.trees.find((x) => x.id === Number(tree[1]));
+    return t ? [200, t] : fail(404);
+  }
+  if (path === '/exercises') {
+    const limit = Number(q.get('limit') ?? 20);
+    const offset = Number(q.get('offset') ?? 0);
+    const all = filtered(q);
+    return [
+      200,
+      { items: all.slice(offset, offset + limit).map(card), total: all.length, limit, offset },
+    ];
+  }
+  if (path === '/search') {
+    const term = norm(q.get('q') ?? '');
+    const hit = (x: Exercise) => norm(x.title + JSON.stringify(live(x).body.blocks)).includes(term);
+    return [200, { items: filtered(q).filter(hit).slice(0, 20).map(card) }];
+  }
+  const one = /^\/exercises\/(\d+)$/.exec(path);
+  if (one) {
+    const x = state.exercises.find((e) => e.id === Number(one[1]) && published(e));
+    if (!x) return fail(404);
+    const v = live(x);
+    const inputs = Object.fromEntries(
+      Object.entries(v.body.answers).map(([k, a]) => [k, inputOf(a)]),
+    );
+    return [
+      200,
+      {
+        ...card(x),
+        license: x.license,
+        exerciseVersionId: v.id,
+        version: v.version,
+        inputs,
+        blocks: v.body.blocks,
+      },
+    ];
+  }
+}
+
+function auth(path: string, body: Json): Reply {
+  if (path === '/get-session')
+    return [200, state.user && { user: state.user, session: { id: 's', userId: state.user.id } }];
+  if (path === '/sign-out') {
+    setPersona('guest');
+    return [200, { success: true }];
+  }
+  if (path === '/sign-in/email') {
+    // Any password works; parent@… and author@… pick those roles.
+    const p = String(body.email).split('@')[0];
+    setPersona(p !== 'guest' && p in PERSONAS ? p : 'student');
+    return [200, { redirect: false, token: 't', user: state.user }];
+  }
+  if (path === '/sign-up/email') {
+    const parent = body.accountType === 'parent';
+    setPersona(parent ? 'parent' : 'student');
+    const under15 =
+      !parent && new Date(String(body.birthDate)).getTime() > Date.parse(yearsAgo(15));
+    const { name, email, birthDate, schoolType, schoolClass, orientationGroup } = body;
+    state.user = {
+      ...state.user,
+      name,
+      email,
+      ...(parent ? {} : { birthDate, schoolType, schoolClass, orientationGroup }),
+      consentStatus: under15 ? 'pending' : 'not_required',
+    };
+    return [200, { token: 't', user: state.user }];
+  }
+  if (path === '/sign-in/social') {
+    setPersona('profile');
+    return [200, { redirect: true, url: `${import.meta.env.BASE_URL}sinexeia-profilou` }];
+  }
+  return fail(404);
+}
+
+function practice(method: string, path: string, body: Json): Reply {
+  const [, kind, rawId] = path.split('/');
+  const id = Number(rawId ?? body.exerciseId);
+  const drop = (l: number[], x: number) => l.filter((y) => y !== x);
+  const limited = state.persona === 'limit';
+  switch (kind) {
+    case 'sessions':
+      return [201, { id: 1 }];
+    case 'mistakes':
+      return [200, { exerciseIds: state.mistakes }];
+    case 'bookmarks':
+      if (method === 'GET') return [200, { exerciseIds: state.bookmarks }];
+      state.bookmarks = drop(state.bookmarks, id);
+      if (method === 'POST') state.bookmarks.unshift(id);
+      return [204];
+    case 'notes':
+      if (method === 'PUT') state.notes[id] = String(body.body);
+      return id in state.notes ? [200, { body: state.notes[id] }] : fail(404);
+    case 'check': {
+      if (limited) return fail(402, 'FREE_LIMIT_CHECKS');
+      const x = state.exercises.find((e) => e.id === id && published(e));
+      if (!x) return fail(404);
+      const specs = live(x).body.answers;
+      const answers = Object.entries(body.answers as Record<string, AnswerPayload>);
+      if (answers.some(([k]) => !(k in specs))) return fail(400);
+      const results = Object.fromEntries(answers.map(([k, a]) => [k, grade(specs[k], a)]));
+      const got = Object.values(results);
+      const all = got.length === Object.keys(specs).length && got.every((r) => r === true);
+      if (all) state.solved = [...drop(state.solved, id), id];
+      if (all || got.includes(false)) state.mistakes = drop(state.mistakes, id);
+      if (got.includes(false)) state.mistakes.unshift(id);
+      return [200, { results }];
+    }
+    case 'attempts': {
+      const old = state.attempts.find((a) => a.key === body.idempotencyKey);
+      if (old) return [201, { id: old.id }];
+      const attempt: Attempt = {
+        id: state.attempts.length + 1,
+        key: String(body.idempotencyKey),
+        versionId: Number(body.exerciseVersionId),
+        answer: body.answer as AnswerPayload,
+        steps: 0,
+      };
+      state.attempts.push(attempt);
+      return [201, { id: attempt.id }];
+    }
+    case 'reveal': {
+      const a = state.attempts.find((t) => t.id === body.attemptId);
+      const v = state.exercises.flatMap((x) => x.versions).find((x) => x.id === a?.versionId);
+      if (!a || !v) return fail(403);
+      if (body.level === 'hint') return fail(404); // as in the API: no exercise has hints yet
+      const { steps } = v.solution;
+      if (body.level === 'next_step') {
+        if (a.steps >= steps.length) return fail(409);
+        return [
+          200,
+          { step: ++a.steps, total: steps.length, markdown: steps[a.steps - 1].markdown },
+        ];
+      }
+      if (limited) return fail(402, 'FREE_LIMIT_FULL_SOLUTIONS');
+      const free = Object.values(v.body.answers).find((s) => s.kind === 'free_text');
+      return [
+        200,
+        a.answer.type === 'free_text' && free?.kind === 'free_text'
+          ? { steps, modelAnswer: free.modelAnswer, rubric: free.rubric }
+          : { steps },
+      ];
+    }
+  }
+  return fail(404);
+}
+
+function progress(path: string, q: URLSearchParams): Reply {
+  const uid = state.user!.id;
+  if (path === '/me') return [200, { xp: 340, level: 3, streak: 4, badges: ['first_exercise'] }];
+  if (path === '/leaderboard') {
+    const top = Array.from({ length: 50 }, (_, i) => ({
+      rank: i + 1,
+      label: `Μαθητής #${(0xa1b2c3d4 + i * 7919).toString(16)}`,
+      xp: 900 - i * 12,
+      me: false,
+    }));
+    return [200, { top, me: { rank: 55, label: `Μαθητής #${uid}`, xp: 120, me: true } }];
+  }
+  const subject = fixtures.trees.find((t) => t.id === Number(q.get('subject')));
+  if (!subject) return fail(404);
+  const math = subject.slug === 'math'; // other subjects show the empty state
+  if (path === '/dashboard') {
+    const mastery = [0.82, 0.55, 0.31, null];
+    const chapters = subject.books
+      .flatMap((b) => b.chapters)
+      .map((c, i) => ({
+        id: c.id,
+        title: c.title,
+        mastery: math ? (mastery[i] ?? null) : null,
+        attempts: math && mastery[i] ? 20 - i * 6 : 0,
+      }));
+    const weakest = math
+      ? mathSections.slice(-3).map((s, i) => ({
+          objectiveId: s.id,
+          description: s.title,
+          explanation: `${i + 1}/6 σωστές`,
+          section: s.title.split(' ')[0],
+        }))
+      : [];
+    return [
+      200,
+      {
+        subjectId: subject.id,
+        chapters,
+        weakest,
+        timeStudiedMs: math ? 135 * 60_000 : 0,
+        streakDays: 4,
+        readiness: { score: math ? 56 : 0, estimate: true },
+      },
+    ];
+  }
+  if (path === '/next') {
+    const pool = filtered(new URLSearchParams({ subject: subject.slug }));
+    const x = pool.find((e) => e.id > Number(q.get('exclude') ?? 0)) ?? pool[0];
+    return x ? [200, { reason: 'review', exercise: card(x) }] : fail(404);
+  }
+  return fail(404);
+}
+
+function billing(method: string, path: string, q: URLSearchParams, body: Json): Reply {
+  const user = state.user!;
+  const id = String((method === 'GET' ? q.get('studentId') : body.studentId) ?? user.id);
+  if (path === '/plan') return [200, state.plans[id] ?? FREE];
+  const adult = user.birthDate && Date.parse(String(user.birthDate)) <= Date.parse(yearsAgo(18));
+  if (!adult) return fail(403, path === '/checkout' ? 'MINOR_CANNOT_PAY' : 'MINOR_CANNOT_CANCEL');
+  if (path === '/checkout') {
+    state.plans[id] = premium(); // stands in for the Stripe page: pays at once and comes back
+    return [200, { url: '/syndromi' }];
+  }
+  if (path === '/cancel' && state.plans[id])
+    return [200, (state.plans[id] = { ...state.plans[id], cancelAtPeriodEnd: true })];
+  return fail(404);
+}
+
+const TRANSITIONS: Record<string, string[]> = {
+  draft: ['review', 'archived'],
+  review: ['draft', 'published', 'archived'],
+  published: ['archived'],
+};
+function cms(method: string, path: string, q: URLSearchParams, body: Json): Reply {
+  const me = String(state.user!.id);
+  const now = new Date().toISOString();
+  const nextVersion = () =>
+    Math.max(...state.exercises.flatMap((x) => x.versions.map((v) => v.id))) + 1;
+  const create = (b: Json): Exercise => {
+    const id = Math.max(...state.exercises.map((x) => x.id)) + 1;
+    const { body: vBody, solution, ...cols } = b;
+    const v = {
+      id: nextVersion(),
+      exerciseId: id,
+      version: 1,
+      body: vBody,
+      solution,
+      publishedAt: null,
+      createdBy: me,
+    };
+    const x = {
+      ...cols,
+      id,
+      year: null,
+      status: 'draft',
+      currentVersionId: null,
+      updatedAt: now,
+      versions: [v],
+    };
+    state.exercises.push(x as unknown as Exercise);
+    return x as unknown as Exercise;
+  };
+  if (path === '/media') {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#cbd5e1"/></svg>`;
+    return [
+      201,
+      {
+        id: crypto.randomUUID(),
+        url: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+        upload: { url: '/api/cms/upload', headers: {} },
+      },
+    ];
+  }
+  if (path === '/upload') return [200, {}];
+  if (path === '/import') {
+    const x = create({
+      ...{ title: 'Εισαγωγή από αρχείο', slug: `import-${Date.now()}`, subject: q.get('subject') },
+      ...{ difficulty: Number(q.get('difficulty')) || 1, source: null, tags: [], license: null },
+      body: { blocks: [{ type: 'text', markdown: 'Δοκιμαστικό περιεχόμενο.' }], answers: {} },
+      solution: { steps: [{ markdown: '' }] },
+    });
+    return [201, { drafts: [{ id: x.id, title: x.title }] }];
+  }
+  if (path === '/exercises') {
+    if (method === 'POST') return body.title && body.subject ? [201, create(body)] : invalid(body);
+    const eq = (k: 'subject' | 'status' | 'difficulty') => (x: Exercise) =>
+      !q.get(k) || String(x[k]) === q.get(k);
+    const tag = q.get('tag');
+    return [
+      200,
+      state.exercises
+        .filter(eq('subject'))
+        .filter(eq('status'))
+        .filter(eq('difficulty'))
+        .filter((x) => !tag || x.tags.includes(tag)),
+    ];
+  }
+  const [, , rawId, action, versionId] = path.split('/');
+  const x = state.exercises.find((e) => e.id === Number(rawId));
+  if (!x) return fail(404);
+  if (action === 'transition') {
+    const to = String(body.to);
+    if (!TRANSITIONS[x.status]?.includes(to)) return fail(409);
+    if (to === 'published') {
+      if (x.versions[0].createdBy === me) return fail(403); // authors cannot approve their own version
+      x.versions[0].publishedAt ??= now;
+      x.currentVersionId = x.versions[0].id;
+    }
+    Object.assign(x, { status: to, updatedAt: now });
+  } else if (action === 'versions') {
+    const vid = Number(versionId);
+    if (method === 'GET') return [200, state.comments.filter((c) => c.versionId === vid)];
+    const c = {
+      id: state.comments.length + 1,
+      versionId: vid,
+      authorId: me,
+      text: String(body.text),
+      createdAt: now,
+    };
+    state.comments.push(c);
+    return [201, c];
+  } else if (method === 'PATCH') {
+    if (!body.title || !body.subject) return invalid(body);
+    const { body: vBody, solution, ...cols } = body;
+    const last = x.versions[0];
+    const next = { ...last, body: vBody, solution, createdBy: me } as Version;
+    // Published versions never change: an edit starts a new one.
+    if (last.publishedAt)
+      x.versions.unshift({
+        ...next,
+        id: nextVersion(),
+        version: last.version + 1,
+        publishedAt: null,
+      });
+    else x.versions[0] = next;
+    Object.assign(x, cols, { status: 'draft', updatedAt: now });
+  }
+  return [200, x];
+}
+const invalid = (b: Json): Reply => [
+  400,
+  {
+    errors: {
+      fieldErrors: Object.fromEntries(
+        ['title', 'subject'].filter((k) => !b[k]).map((k) => [k, ['Υποχρεωτικό πεδίο']]),
+      ),
+    },
+  },
+];
+
+export function handle(method: string, path: string, q: URLSearchParams, body: Json): Reply {
+  if (path.startsWith('/auth/')) return auth(path.slice(5), body);
+  const open = content(path, q);
+  if (open) return open;
+  if (path === '/consent/confirm') return [200, { ok: true }];
+  if (!state.user) return fail(401);
+  if (path.startsWith('/practice/')) return practice(method, path.slice(9), body);
+  if (path.startsWith('/progress/')) return progress(path.slice(9), q);
+  if (path.startsWith('/billing/')) return billing(method, path.slice(8), q, body);
+  if (path.startsWith('/cms/'))
+    return state.user.role === 'author' ? cms(method, path.slice(4), q, body) : fail(403);
+  if (path === '/parent-link/children')
+    return state.user.role === 'parent' ? [200, CHILDREN] : fail(403);
+  if (path.startsWith('/parent-link/')) return [200, { ok: true }];
+  const child = /^\/parent\/children\/([^/]+)\/summary$/.exec(path);
+  if (child) {
+    const i = CHILDREN.findIndex((c) => c.id === child[1]);
+    if (state.user.role !== 'parent' || i < 0) return fail(403);
+    const weak = {
+      objectiveId: 1,
+      description: mathSections[3].title,
+      explanation: 'Εκτιμώμενη γνώση 35% μετά από 20 προσπάθειες.',
+    };
+    return [
+      200,
+      i
+        ? { minutesStudied: 0, attempts: 0, accuracy: null, streak: 0, weakObjectives: [] }
+        : { minutesStudied: 135, attempts: 20, accuracy: 60, streak: 4, weakObjectives: [weak] },
+    ];
+  }
+  if (path === '/profile/complete') {
+    state.user = {
+      ...state.user,
+      ...body,
+      role: body.accountType === 'parent' ? 'parent' : 'student',
+      consentStatus: 'not_required',
+    };
+    return [200, { ok: true }];
+  }
+  if (path === '/account/delete') {
+    Object.assign(state, initial('guest'));
+    return [200, { ok: true }];
+  }
+  return fail(404);
+}
+
+const realFetch = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  const req = new Request(input instanceof URL ? input.href : input, init);
+  const url = new URL(req.url);
+  const at = url.pathname.indexOf('/api/');
+  if (url.origin !== location.origin || at < 0) return realFetch(input, init);
+  const text = req.headers.get('content-type')?.includes('json') ? await req.text() : '';
+  await new Promise((r) => setTimeout(r, 150)); // long enough to see the loading states
+  const [status, body] = handle(
+    req.method,
+    url.pathname.slice(at + 4),
+    url.searchParams,
+    text ? JSON.parse(text) : {},
+  );
+  save();
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+};

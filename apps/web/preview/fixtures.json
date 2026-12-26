@@ -1,0 +1,1645 @@
+{
+  "subjects": [
+    {
+      "id": 1,
+      "classId": 3,
+      "slug": "ngl",
+      "name": "Νεοελληνική Γλώσσα και Λογοτεχνία"
+    },
+    {
+      "id": 2,
+      "classId": 3,
+      "slug": "math",
+      "name": "Μαθηματικά"
+    },
+    {
+      "id": 3,
+      "classId": 3,
+      "slug": "physics",
+      "name": "Φυσική"
+    },
+    {
+      "id": 4,
+      "classId": 3,
+      "slug": "chemistry",
+      "name": "Χημεία"
+    },
+    {
+      "id": 5,
+      "classId": 3,
+      "slug": "biology",
+      "name": "Βιολογία"
+    },
+    {
+      "id": 6,
+      "classId": 3,
+      "slug": "ancient-greek",
+      "name": "Αρχαία Ελληνικά"
+    },
+    {
+      "id": 7,
+      "classId": 3,
+      "slug": "history",
+      "name": "Ιστορία"
+    },
+    {
+      "id": 8,
+      "classId": 3,
+      "slug": "latin",
+      "name": "Λατινικά"
+    },
+    {
+      "id": 9,
+      "classId": 3,
+      "slug": "economics",
+      "name": "Οικονομία (ΑΟΘ)"
+    },
+    {
+      "id": 10,
+      "classId": 3,
+      "slug": "informatics",
+      "name": "Πληροφορική"
+    }
+  ],
+  "trees": [
+    {
+      "id": 1,
+      "classId": 3,
+      "slug": "ngl",
+      "name": "Νεοελληνική Γλώσσα και Λογοτεχνία",
+      "books": [
+        {
+          "id": 1,
+          "subjectId": 1,
+          "title": "Σχολικό βιβλίο (σκελετός)",
+          "chapters": [
+            {
+              "id": 1,
+              "bookId": 1,
+              "title": "Έκφραση - Έκθεση",
+              "position": 0,
+              "sections": [
+                {
+                  "id": 1,
+                  "chapterId": 1,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 1,
+                      "sectionId": 1,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "bookId": 1,
+              "title": "Λογοτεχνία",
+              "position": 1,
+              "sections": [
+                {
+                  "id": 2,
+                  "chapterId": 2,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 2,
+                      "sectionId": 2,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "classId": 3,
+      "slug": "math",
+      "name": "Μαθηματικά",
+      "books": [
+        {
+          "id": 2,
+          "subjectId": 2,
+          "title": "Μαθηματικά Προσανατολισμού Γ' Λυκείου – Ανάλυση",
+          "chapters": [
+            {
+              "id": 3,
+              "bookId": 2,
+              "title": "Κεφάλαιο 1: Όριο – Συνέχεια",
+              "position": 0,
+              "sections": [
+                {
+                  "id": 3,
+                  "chapterId": 3,
+                  "title": "1.1 Πραγματικοί αριθμοί",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 3,
+                      "sectionId": 3,
+                      "title": "Απόλυτη τιμή και διαστήματα",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 1,
+                          "topicId": 3,
+                          "description": "Εφαρμόζει τις ιδιότητες της απόλυτης τιμής και λύνει εξισώσεις και ανισώσεις με απόλυτα"
+                        },
+                        {
+                          "id": 2,
+                          "topicId": 3,
+                          "description": "Εκφράζει με διαστήματα και περιοχές σημείου τα σύνολα λύσεων ανισώσεων"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 4,
+                  "chapterId": 3,
+                  "title": "1.2 Συναρτήσεις",
+                  "position": 1,
+                  "topics": [
+                    {
+                      "id": 4,
+                      "sectionId": 4,
+                      "title": "Πεδίο ορισμού και σύνολο τιμών",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 3,
+                          "topicId": 4,
+                          "description": "Βρίσκει το πεδίο ορισμού συνάρτησης με ρίζες, παρονομαστές, λογαρίθμους και τριγωνομετρικές παραστάσεις"
+                        },
+                        {
+                          "id": 4,
+                          "topicId": 4,
+                          "description": "Βρίσκει το σύνολο τιμών και τις τομές της γραφικής παράστασης με τους άξονες"
+                        }
+                      ]
+                    },
+                    {
+                      "id": 5,
+                      "sectionId": 4,
+                      "title": "Ισότητα και σύνθεση",
+                      "position": 1,
+                      "objectives": [
+                        {
+                          "id": 5,
+                          "topicId": 5,
+                          "description": "Εξετάζει αν δύο συναρτήσεις είναι ίσες"
+                        },
+                        {
+                          "id": 6,
+                          "topicId": 5,
+                          "description": "Βρίσκει τον τύπο και το πεδίο ορισμού της σύνθεσης g∘f"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 5,
+                  "chapterId": 3,
+                  "title": "1.3 Μονότονες συναρτήσεις – Αντίστροφη συνάρτηση",
+                  "position": 2,
+                  "topics": [
+                    {
+                      "id": 6,
+                      "sectionId": 5,
+                      "title": "Μονοτονία και ακρότατα",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 7,
+                          "topicId": 6,
+                          "description": "Μελετά τη μονοτονία συνάρτησης με τον ορισμό"
+                        },
+                        {
+                          "id": 8,
+                          "topicId": 6,
+                          "description": "Βρίσκει και αιτιολογεί ολικά ακρότατα με τον ορισμό"
+                        }
+                      ]
+                    },
+                    {
+                      "id": 7,
+                      "sectionId": 5,
+                      "title": "Αντιστρεψιμότητα και συμμετρίες",
+                      "position": 1,
+                      "objectives": [
+                        {
+                          "id": 9,
+                          "topicId": 7,
+                          "description": "Αποδεικνύει ότι συνάρτηση είναι 1-1 και βρίσκει την αντίστροφή της"
+                        },
+                        {
+                          "id": 10,
+                          "topicId": 7,
+                          "description": "Εξετάζει αν συνάρτηση είναι άρτια ή περιττή"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 6,
+                  "chapterId": 3,
+                  "title": "1.4 Όριο συνάρτησης στο x0",
+                  "position": 3,
+                  "topics": [
+                    {
+                      "id": 8,
+                      "sectionId": 6,
+                      "title": "Έννοια του ορίου",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 11,
+                          "topicId": 8,
+                          "description": "Χρησιμοποιεί πλευρικά όρια για την ύπαρξη και τη μοναδικότητα του ορίου"
+                        },
+                        {
+                          "id": 12,
+                          "topicId": 8,
+                          "description": "Υπολογίζει όρια πολυωνυμικών και ρητών συναρτήσεων με αντικατάσταση και παραγοντοποίηση"
+                        }
+                      ]
+                    },
+                    {
+                      "id": 9,
+                      "sectionId": 6,
+                      "title": "Ιδιότητες και διάταξη",
+                      "position": 1,
+                      "objectives": [
+                        {
+                          "id": 13,
+                          "topicId": 9,
+                          "description": "Εφαρμόζει τις ιδιότητες ορίων και τη σχέση ορίου και διάταξης"
+                        },
+                        {
+                          "id": 14,
+                          "topicId": 9,
+                          "description": "Εφαρμόζει το κριτήριο παρεμβολής"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 7,
+                  "chapterId": 3,
+                  "title": "1.5 Ιδιότητες των ορίων",
+                  "position": 4,
+                  "topics": [
+                    {
+                      "id": 10,
+                      "sectionId": 7,
+                      "title": "Υπολογισμός ορίων",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 15,
+                          "topicId": 10,
+                          "description": "Υπολογίζει όρια με άρρητες παραστάσεις χρησιμοποιώντας συζυγείς παραστάσεις"
+                        },
+                        {
+                          "id": 16,
+                          "topicId": 10,
+                          "description": "Υπολογίζει όρια συνθέτων παραστάσεων με αλλαγή μεταβλητής"
+                        },
+                        {
+                          "id": 17,
+                          "topicId": 10,
+                          "description": "Υπολογίζει τριγωνομετρικά όρια με το lim ημx/x και το lim (συνx−1)/x"
+                        },
+                        {
+                          "id": 18,
+                          "topicId": 10,
+                          "description": "Βρίσκει παραμέτρους ή συναρτησιακούς τύπους από δεδομένα όρια"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 8,
+                  "chapterId": 3,
+                  "title": "1.6 Μη πεπερασμένο όριο στο x0",
+                  "position": 5,
+                  "topics": [
+                    {
+                      "id": 11,
+                      "sectionId": 8,
+                      "title": "Άπειρα όρια",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 19,
+                          "topicId": 11,
+                          "description": "Βρίσκει όρια της μορφής k/0 με μελέτη προσήμου και πλευρικά όρια"
+                        },
+                        {
+                          "id": 20,
+                          "topicId": 11,
+                          "description": "Εφαρμόζει τις πράξεις με άπειρα όρια και διακρίνει τις απροσδιόριστες μορφές"
+                        },
+                        {
+                          "id": 21,
+                          "topicId": 11,
+                          "description": "Βρίσκει κατακόρυφες ασύμπτωτες από όρια"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 9,
+                  "chapterId": 3,
+                  "title": "1.7 Όριο συνάρτησης στο άπειρο",
+                  "position": 6,
+                  "topics": [
+                    {
+                      "id": 12,
+                      "sectionId": 9,
+                      "title": "Όρια στο ±∞",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 22,
+                          "topicId": 12,
+                          "description": "Υπολογίζει όρια πολυωνύμων και ρητών συναρτήσεων στο ±∞"
+                        },
+                        {
+                          "id": 23,
+                          "topicId": 12,
+                          "description": "Υπολογίζει όρια εκθετικών και λογαριθμικών συναρτήσεων στο ±∞"
+                        },
+                        {
+                          "id": 24,
+                          "topicId": 12,
+                          "description": "Υπολογίζει όρια με άρρητες παραστάσεις και αόριστες μορφές στο ±∞"
+                        },
+                        {
+                          "id": 25,
+                          "topicId": 12,
+                          "description": "Εφαρμόζει το κριτήριο παρεμβολής στο άπειρο και βρίσκει οριζόντιες ασύμπτωτες"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 10,
+                  "chapterId": 3,
+                  "title": "1.8 Συνέχεια συνάρτησης",
+                  "position": 7,
+                  "topics": [
+                    {
+                      "id": 13,
+                      "sectionId": 10,
+                      "title": "Συνέχεια σε σημείο",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 26,
+                          "topicId": 13,
+                          "description": "Εξετάζει τη συνέχεια συνάρτησης σε σημείο με τον ορισμό"
+                        },
+                        {
+                          "id": 27,
+                          "topicId": 13,
+                          "description": "Βρίσκει παραμέτρους ώστε κλαδική συνάρτηση να είναι συνεχής"
+                        },
+                        {
+                          "id": 28,
+                          "topicId": 13,
+                          "description": "Εφαρμόζει τις πράξεις και τη σύνθεση συνεχών συναρτήσεων"
+                        }
+                      ]
+                    },
+                    {
+                      "id": 14,
+                      "sectionId": 10,
+                      "title": "Θεωρήματα συνεχών συναρτήσεων",
+                      "position": 1,
+                      "objectives": [
+                        {
+                          "id": 29,
+                          "topicId": 14,
+                          "description": "Εφαρμόζει το θεώρημα Bolzano για την ύπαρξη ρίζας"
+                        },
+                        {
+                          "id": 30,
+                          "topicId": 14,
+                          "description": "Εφαρμόζει το θεώρημα ενδιαμέσων τιμών και βρίσκει το σύνολο τιμών"
+                        },
+                        {
+                          "id": 31,
+                          "topicId": 14,
+                          "description": "Εφαρμόζει το θεώρημα μέγιστης και ελάχιστης τιμής"
+                        },
+                        {
+                          "id": 32,
+                          "topicId": 14,
+                          "description": "Συνδυάζει συνέχεια και μονοτονία για μοναδικότητα ρίζας και πρόσημο"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "bookId": 2,
+              "title": "Κεφάλαιο 2: Διαφορικός Λογισμός",
+              "position": 1,
+              "sections": [
+                {
+                  "id": 11,
+                  "chapterId": 4,
+                  "title": "2.1 Η έννοια της παραγώγου",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 15,
+                      "sectionId": 11,
+                      "title": "Παράγωγος σε σημείο",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 33,
+                          "topicId": 15,
+                          "description": "Υπολογίζει την παράγωγο σε σημείο με τον ορισμό"
+                        },
+                        {
+                          "id": 34,
+                          "topicId": 15,
+                          "description": "Βρίσκει την εφαπτομένη της γραφικής παράστασης σε σημείο"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 12,
+                  "chapterId": 4,
+                  "title": "2.2 Παραγωγίσιμες συναρτήσεις – Παράγωγος συνάρτηση",
+                  "position": 1,
+                  "topics": [
+                    {
+                      "id": 16,
+                      "sectionId": 12,
+                      "title": "Παραγωγισιμότητα",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 35,
+                          "topicId": 16,
+                          "description": "Εξετάζει την παραγωγισιμότητα σε σημείο και τη σχέση της με τη συνέχεια"
+                        },
+                        {
+                          "id": 36,
+                          "topicId": 16,
+                          "description": "Βρίσκει την παράγωγο βασικών συναρτήσεων"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 13,
+                  "chapterId": 4,
+                  "title": "2.3 Κανόνες παραγώγισης",
+                  "position": 2,
+                  "topics": [
+                    {
+                      "id": 17,
+                      "sectionId": 13,
+                      "title": "Κανόνες",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 37,
+                          "topicId": 17,
+                          "description": "Εφαρμόζει τους κανόνες αθροίσματος, γινομένου και πηλίκου"
+                        },
+                        {
+                          "id": 38,
+                          "topicId": 17,
+                          "description": "Εφαρμόζει τον κανόνα της αλυσίδας"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 14,
+                  "chapterId": 4,
+                  "title": "2.4 Ρυθμός μεταβολής",
+                  "position": 3,
+                  "topics": [
+                    {
+                      "id": 18,
+                      "sectionId": 14,
+                      "title": "Ρυθμός μεταβολής",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 39,
+                          "topicId": 18,
+                          "description": "Λύνει προβλήματα ρυθμού μεταβολής"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 15,
+                  "chapterId": 4,
+                  "title": "2.5 Θεώρημα Μέσης Τιμής Διαφορικού Λογισμού",
+                  "position": 4,
+                  "topics": [
+                    {
+                      "id": 19,
+                      "sectionId": 15,
+                      "title": "Rolle",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 40,
+                          "topicId": 19,
+                          "description": "Εφαρμόζει το θεώρημα Rolle για ύπαρξη ρίζας της παραγώγου"
+                        }
+                      ]
+                    },
+                    {
+                      "id": 20,
+                      "sectionId": 15,
+                      "title": "ΘΜΤ",
+                      "position": 1,
+                      "objectives": [
+                        {
+                          "id": 41,
+                          "topicId": 20,
+                          "description": "Εφαρμόζει το θεώρημα μέσης τιμής"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 16,
+                  "chapterId": 4,
+                  "title": "2.6 Συνέπειες του ΘΜΤ",
+                  "position": 5,
+                  "topics": [
+                    {
+                      "id": 21,
+                      "sectionId": 16,
+                      "title": "Συνέπειες",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 42,
+                          "topicId": 21,
+                          "description": "Μελετά τη μονοτονία με το πρόσημο της παραγώγου"
+                        },
+                        {
+                          "id": 43,
+                          "topicId": 21,
+                          "description": "Αποδεικνύει ανισότητες και ταυτότητες με τις συνέπειες του ΘΜΤ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 17,
+                  "chapterId": 4,
+                  "title": "2.7 Τοπικά ακρότατα",
+                  "position": 6,
+                  "topics": [
+                    {
+                      "id": 22,
+                      "sectionId": 17,
+                      "title": "Ακρότατα",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 44,
+                          "topicId": 22,
+                          "description": "Βρίσκει τοπικά ακρότατα με το θεώρημα Fermat και το πρόσημο της f'"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 18,
+                  "chapterId": 4,
+                  "title": "2.8 Κυρτότητα – Σημεία καμπής",
+                  "position": 7,
+                  "topics": [
+                    {
+                      "id": 23,
+                      "sectionId": 18,
+                      "title": "Κυρτότητα",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 45,
+                          "topicId": 23,
+                          "description": "Μελετά την κυρτότητα και βρίσκει σημεία καμπής"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 19,
+                  "chapterId": 4,
+                  "title": "2.9 Ασύμπτωτες – Κανόνες de L'Hospital",
+                  "position": 8,
+                  "topics": [
+                    {
+                      "id": 24,
+                      "sectionId": 19,
+                      "title": "Ασύμπτωτες",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 46,
+                          "topicId": 24,
+                          "description": "Βρίσκει κατακόρυφες, οριζόντιες και πλάγιες ασύμπτωτες"
+                        },
+                        {
+                          "id": 47,
+                          "topicId": 24,
+                          "description": "Εφαρμόζει τους κανόνες de L'Hospital"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 20,
+                  "chapterId": 4,
+                  "title": "2.10 Μελέτη και χάραξη της γραφικής παράστασης",
+                  "position": 9,
+                  "topics": [
+                    {
+                      "id": 25,
+                      "sectionId": 20,
+                      "title": "Μελέτη συνάρτησης",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 48,
+                          "topicId": 25,
+                          "description": "Μελετά πλήρως μια συνάρτηση και χαράσσει τη γραφική της παράσταση"
+                        },
+                        {
+                          "id": 49,
+                          "topicId": 25,
+                          "description": "Βρίσκει το πλήθος ριζών εξίσωσης από τη μελέτη συνάρτησης"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 5,
+              "bookId": 2,
+              "title": "Κεφάλαιο 3: Ολοκληρωτικός Λογισμός",
+              "position": 2,
+              "sections": [
+                {
+                  "id": 21,
+                  "chapterId": 5,
+                  "title": "3.1 Αόριστο ολοκλήρωμα – Αρχική συνάρτηση",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 26,
+                      "sectionId": 21,
+                      "title": "Αρχική συνάρτηση",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 50,
+                          "topicId": 26,
+                          "description": "Βρίσκει αρχικές συναρτήσεις βασικών συναρτήσεων"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 22,
+                  "chapterId": 5,
+                  "title": "3.2 Μέθοδοι ολοκλήρωσης",
+                  "position": 1,
+                  "topics": [
+                    {
+                      "id": 27,
+                      "sectionId": 22,
+                      "title": "Μέθοδοι",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 51,
+                          "topicId": 27,
+                          "description": "Ολοκληρώνει με παραγοντική ολοκλήρωση και με αντικατάσταση"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 23,
+                  "chapterId": 5,
+                  "title": "3.4 Ορισμένο ολοκλήρωμα",
+                  "position": 2,
+                  "topics": [
+                    {
+                      "id": 28,
+                      "sectionId": 23,
+                      "title": "Ορισμένο ολοκλήρωμα",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 52,
+                          "topicId": 28,
+                          "description": "Υπολογίζει ορισμένα ολοκληρώματα με το θεμελιώδες θεώρημα"
+                        },
+                        {
+                          "id": 53,
+                          "topicId": 28,
+                          "description": "Εφαρμόζει τις ιδιότητες του ορισμένου ολοκληρώματος"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 24,
+                  "chapterId": 5,
+                  "title": "3.5 Η συνάρτηση F(x)=∫f(t)dt",
+                  "position": 3,
+                  "topics": [
+                    {
+                      "id": 29,
+                      "sectionId": 24,
+                      "title": "Συνάρτηση ολοκληρώματος",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 54,
+                          "topicId": 29,
+                          "description": "Παραγωγίζει συναρτήσεις της μορφής ∫f(t)dt και τις μελετά"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 25,
+                  "chapterId": 5,
+                  "title": "3.7 Εμβαδόν επίπεδου χωρίου",
+                  "position": 4,
+                  "topics": [
+                    {
+                      "id": 30,
+                      "sectionId": 25,
+                      "title": "Εμβαδόν",
+                      "position": 0,
+                      "objectives": [
+                        {
+                          "id": 55,
+                          "topicId": 30,
+                          "description": "Υπολογίζει εμβαδά χωρίων που ορίζονται από γραφικές παραστάσεις"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "classId": 3,
+      "slug": "physics",
+      "name": "Φυσική",
+      "books": [
+        {
+          "id": 3,
+          "subjectId": 3,
+          "title": "Σχολικό βιβλίο (σκελετός)",
+          "chapters": [
+            {
+              "id": 6,
+              "bookId": 3,
+              "title": "Ταλαντώσεις",
+              "position": 0,
+              "sections": [
+                {
+                  "id": 26,
+                  "chapterId": 6,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 31,
+                      "sectionId": 26,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 7,
+              "bookId": 3,
+              "title": "Κύματα",
+              "position": 1,
+              "sections": [
+                {
+                  "id": 27,
+                  "chapterId": 7,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 32,
+                      "sectionId": 27,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 8,
+              "bookId": 3,
+              "title": "Κρούσεις",
+              "position": 2,
+              "sections": [
+                {
+                  "id": 28,
+                  "chapterId": 8,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 33,
+                      "sectionId": 28,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "classId": 3,
+      "slug": "chemistry",
+      "name": "Χημεία",
+      "books": [
+        {
+          "id": 4,
+          "subjectId": 4,
+          "title": "Σχολικό βιβλίο (σκελετός)",
+          "chapters": [
+            {
+              "id": 9,
+              "bookId": 4,
+              "title": "Ατομική δομή",
+              "position": 0,
+              "sections": [
+                {
+                  "id": 29,
+                  "chapterId": 9,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 34,
+                      "sectionId": 29,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "bookId": 4,
+              "title": "Οξέα και βάσεις",
+              "position": 1,
+              "sections": [
+                {
+                  "id": 30,
+                  "chapterId": 10,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 35,
+                      "sectionId": 30,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 11,
+              "bookId": 4,
+              "title": "Οργανική χημεία",
+              "position": 2,
+              "sections": [
+                {
+                  "id": 31,
+                  "chapterId": 11,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 36,
+                      "sectionId": 31,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "classId": 3,
+      "slug": "biology",
+      "name": "Βιολογία",
+      "books": [
+        {
+          "id": 5,
+          "subjectId": 5,
+          "title": "Σχολικό βιβλίο (σκελετός)",
+          "chapters": [
+            {
+              "id": 12,
+              "bookId": 5,
+              "title": "Γενετική",
+              "position": 0,
+              "sections": [
+                {
+                  "id": 32,
+                  "chapterId": 12,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 37,
+                      "sectionId": 32,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 13,
+              "bookId": 5,
+              "title": "Μεταβολισμός",
+              "position": 1,
+              "sections": [
+                {
+                  "id": 33,
+                  "chapterId": 13,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 38,
+                      "sectionId": 33,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 14,
+              "bookId": 5,
+              "title": "Ανθρώπινο σώμα",
+              "position": 2,
+              "sections": [
+                {
+                  "id": 34,
+                  "chapterId": 14,
+                  "title": "Γενικά",
+                  "position": 0,
+                  "topics": [
+                    {
+                      "id": 39,
+                      "sectionId": 34,
+                      "title": "Βασικές έννοιες",
+                      "position": 0,
+                      "objectives": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "classId": 3,
+      "slug": "ancient-greek",
+      "name": "Αρχαία Ελληνικά",
+      "books": []
+    },
+    {
+      "id": 7,
+      "classId": 3,
+      "slug": "history",
+      "name": "Ιστορία",
+      "books": []
+    },
+    {
+      "id": 8,
+      "classId": 3,
+      "slug": "latin",
+      "name": "Λατινικά",
+      "books": []
+    },
+    {
+      "id": 9,
+      "classId": 3,
+      "slug": "economics",
+      "name": "Οικονομία (ΑΟΘ)",
+      "books": []
+    },
+    {
+      "id": 10,
+      "classId": 3,
+      "slug": "informatics",
+      "name": "Πληροφορική",
+      "books": []
+    }
+  ],
+  "exercises": [
+    {
+      "id": 1,
+      "slug": "dev-paragogos",
+      "title": "Παράγωγος",
+      "subject": "math",
+      "difficulty": 2,
+      "source": null,
+      "tags": ["dev"],
+      "license": null,
+      "year": null,
+      "searchText": "παραγωγοσ δινεται $f(x)=x^2$.  ειναι η f παραγωγισιμη;",
+      "status": "published",
+      "currentVersionId": 1,
+      "createdAt": "2026-12-26T12:56:49.424Z",
+      "updatedAt": "2026-12-26T12:56:49.424Z",
+      "objectiveIds": [],
+      "versions": [
+        {
+          "id": 1,
+          "exerciseId": 1,
+          "version": 1,
+          "body": {
+            "blocks": [
+              {
+                "type": "text",
+                "markdown": "Δίνεται $f(x)=x^2$."
+              },
+              {
+                "alt": "Γραφική παράσταση",
+                "type": "image",
+                "mediaId": "dev-graph"
+              },
+              {
+                "type": "part",
+                "label": "α",
+                "prompt": "Είναι η f παραγωγίσιμη;",
+                "answerRef": "a"
+              }
+            ],
+            "answers": {
+              "a": {
+                "kind": "mcq",
+                "correct": 0,
+                "options": ["ναι", "όχι"]
+              }
+            }
+          },
+          "solution": {
+            "steps": [
+              {
+                "markdown": "Η $f$ είναι πολυώνυμο, άρα παραγωγίσιμη."
+              }
+            ]
+          },
+          "answerSpec": {
+            "a": {
+              "kind": "mcq",
+              "correct": 0,
+              "options": ["ναι", "όχι"]
+            }
+          },
+          "publishedAt": "2026-12-26T12:56:49.429Z",
+          "createdBy": "dev-author",
+          "createdAt": "2026-12-26T12:56:49.429Z"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "dev-true-false",
+      "title": "Σωστό ή Λάθος",
+      "subject": "math",
+      "difficulty": 2,
+      "source": null,
+      "tags": ["dev"],
+      "license": null,
+      "year": null,
+      "searchText": "σωστο η λαθοσ δινεται $f(x)=x^2$. η $x^2$ ειναι αρτια συναρτηση.",
+      "status": "published",
+      "currentVersionId": 2,
+      "createdAt": "2026-12-26T12:56:49.442Z",
+      "updatedAt": "2026-12-26T12:56:49.442Z",
+      "objectiveIds": [],
+      "versions": [
+        {
+          "id": 2,
+          "exerciseId": 2,
+          "version": 1,
+          "body": {
+            "blocks": [
+              {
+                "type": "text",
+                "markdown": "Δίνεται $f(x)=x^2$."
+              },
+              {
+                "type": "part",
+                "label": "α",
+                "prompt": "Η $x^2$ είναι άρτια συνάρτηση.",
+                "answerRef": "a"
+              }
+            ],
+            "answers": {
+              "a": {
+                "kind": "true_false",
+                "correct": true
+              }
+            }
+          },
+          "solution": {
+            "steps": [
+              {
+                "markdown": "Λύση βήμα προς βήμα."
+              }
+            ]
+          },
+          "answerSpec": {
+            "a": {
+              "kind": "true_false",
+              "correct": true
+            }
+          },
+          "publishedAt": "2026-12-26T12:56:49.444Z",
+          "createdBy": "dev-author",
+          "createdAt": "2026-12-26T12:56:49.444Z"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "dev-multi-select",
+      "title": "Πολλαπλή επιλογή",
+      "subject": "math",
+      "difficulty": 2,
+      "source": null,
+      "tags": ["dev"],
+      "license": null,
+      "year": null,
+      "searchText": "πολλαπλη επιλογη δινεται $f(x)=x^2$. ποιεσ απο τισ παρακατω συναρτησεισ ειναι αρτιεσ;",
+      "status": "published",
+      "currentVersionId": 3,
+      "createdAt": "2026-12-26T12:56:49.449Z",
+      "updatedAt": "2026-12-26T12:56:49.449Z",
+      "objectiveIds": [],
+      "versions": [
+        {
+          "id": 3,
+          "exerciseId": 3,
+          "version": 1,
+          "body": {
+            "blocks": [
+              {
+                "type": "text",
+                "markdown": "Δίνεται $f(x)=x^2$."
+              },
+              {
+                "type": "part",
+                "label": "α",
+                "prompt": "Ποιες από τις παρακάτω συναρτήσεις είναι άρτιες;",
+                "answerRef": "a"
+              }
+            ],
+            "answers": {
+              "a": {
+                "kind": "multi_select",
+                "correct": [0, 2],
+                "options": ["$x^2$", "$x^3$", "$x^4$"]
+              }
+            }
+          },
+          "solution": {
+            "steps": [
+              {
+                "markdown": "Λύση βήμα προς βήμα."
+              }
+            ]
+          },
+          "answerSpec": {
+            "a": {
+              "kind": "multi_select",
+              "correct": [0, 2],
+              "options": ["$x^2$", "$x^3$", "$x^4$"]
+            }
+          },
+          "publishedAt": "2026-12-26T12:56:49.450Z",
+          "createdBy": "dev-author",
+          "createdAt": "2026-12-26T12:56:49.450Z"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "dev-numeric",
+      "title": "Αριθμητική απάντηση",
+      "subject": "math",
+      "difficulty": 2,
+      "source": null,
+      "tags": ["dev"],
+      "license": null,
+      "year": null,
+      "searchText": "αριθμητικη απαντηση δινεται $f(x)=x^2$. υπολογισε το $2^2$.",
+      "status": "published",
+      "currentVersionId": 4,
+      "createdAt": "2026-12-26T12:56:49.455Z",
+      "updatedAt": "2026-12-26T12:56:49.455Z",
+      "objectiveIds": [],
+      "versions": [
+        {
+          "id": 4,
+          "exerciseId": 4,
+          "version": 1,
+          "body": {
+            "blocks": [
+              {
+                "type": "text",
+                "markdown": "Δίνεται $f(x)=x^2$."
+              },
+              {
+                "type": "part",
+                "label": "α",
+                "prompt": "Υπολόγισε το $2^2$.",
+                "answerRef": "a"
+              }
+            ],
+            "answers": {
+              "a": {
+                "kind": "numeric",
+                "unit": "m",
+                "value": 4,
+                "tolerance": 0.01
+              }
+            }
+          },
+          "solution": {
+            "steps": [
+              {
+                "markdown": "Λύση βήμα προς βήμα."
+              }
+            ]
+          },
+          "answerSpec": {
+            "a": {
+              "kind": "numeric",
+              "unit": "m",
+              "value": 4,
+              "tolerance": 0.01
+            }
+          },
+          "publishedAt": "2026-12-26T12:56:49.457Z",
+          "createdBy": "dev-author",
+          "createdAt": "2026-12-26T12:56:49.457Z"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "dev-fill-blank",
+      "title": "Συμπλήρωση κενών",
+      "subject": "math",
+      "difficulty": 2,
+      "source": null,
+      "tags": ["dev"],
+      "license": null,
+      "year": null,
+      "searchText": "συμπληρωση κενων δινεται $f(x)=x^2$. η παραγωγοσ του $x^2$ ειναι ___ και η $x^2$ ειναι ___.",
+      "status": "published",
+      "currentVersionId": 5,
+      "createdAt": "2026-12-26T12:56:49.463Z",
+      "updatedAt": "2026-12-26T12:56:49.463Z",
+      "objectiveIds": [],
+      "versions": [
+        {
+          "id": 5,
+          "exerciseId": 5,
+          "version": 1,
+          "body": {
+            "blocks": [
+              {
+                "type": "text",
+                "markdown": "Δίνεται $f(x)=x^2$."
+              },
+              {
+                "type": "part",
+                "label": "α",
+                "prompt": "Η παράγωγος του $x^2$ είναι ___ και η $x^2$ είναι ___.",
+                "answerRef": "a"
+              }
+            ],
+            "answers": {
+              "a": {
+                "kind": "fill_blank",
+                "blanks": [["2x"], ["άρτια", "αρτια"]]
+              }
+            }
+          },
+          "solution": {
+            "steps": [
+              {
+                "markdown": "Λύση βήμα προς βήμα."
+              }
+            ]
+          },
+          "answerSpec": {
+            "a": {
+              "kind": "fill_blank",
+              "blanks": [["2x"], ["άρτια", "αρτια"]]
+            }
+          },
+          "publishedAt": "2026-12-26T12:56:49.465Z",
+          "createdBy": "dev-author",
+          "createdAt": "2026-12-26T12:56:49.465Z"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "dev-free-text",
+      "title": "Ελεύθερο κείμενο",
+      "subject": "math",
+      "difficulty": 2,
+      "source": null,
+      "tags": ["dev"],
+      "license": null,
+      "year": null,
+      "searchText": "ελευθερο κειμενο δινεται $f(x)=x^2$. εξηγησε γιατι η $f(x)=x^2$ ειναι παραγωγισιμη.",
+      "status": "published",
+      "currentVersionId": 6,
+      "createdAt": "2026-12-26T12:56:49.470Z",
+      "updatedAt": "2026-12-26T12:56:49.470Z",
+      "objectiveIds": [],
+      "versions": [
+        {
+          "id": 6,
+          "exerciseId": 6,
+          "version": 1,
+          "body": {
+            "blocks": [
+              {
+                "type": "text",
+                "markdown": "Δίνεται $f(x)=x^2$."
+              },
+              {
+                "type": "part",
+                "label": "α",
+                "prompt": "Εξήγησε γιατί η $f(x)=x^2$ είναι παραγωγίσιμη.",
+                "answerRef": "a"
+              }
+            ],
+            "answers": {
+              "a": {
+                "kind": "free_text",
+                "rubric": ["Αναφέρει ότι είναι πολυώνυμο", "Συμπεραίνει παραγωγισιμότητα"],
+                "modelAnswer": "Η $f$ είναι πολυώνυμο, άρα παραγωγίσιμη στο $\\mathbb{R}$."
+              }
+            }
+          },
+          "solution": {
+            "steps": [
+              {
+                "markdown": "Λύση βήμα προς βήμα."
+              }
+            ]
+          },
+          "answerSpec": {
+            "a": {
+              "kind": "free_text",
+              "rubric": ["Αναφέρει ότι είναι πολυώνυμο", "Συμπεραίνει παραγωγισιμότητα"],
+              "modelAnswer": "Η $f$ είναι πολυώνυμο, άρα παραγωγίσιμη στο $\\mathbb{R}$."
+            }
+          },
+          "publishedAt": "2026-12-26T12:56:49.472Z",
+          "createdBy": "dev-author",
+          "createdAt": "2026-12-26T12:56:49.472Z"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "slug": "dev-matching",
+      "title": "Αντιστοίχιση",
+      "subject": "math",
+      "difficulty": 2,
+      "source": null,
+      "tags": ["dev"],
+      "license": null,
+      "year": null,
+      "searchText": "αντιστοιχιση δινεται $f(x)=x^2$. αντιστοιχισε καθε συναρτηση με την παραγωγο τησ.",
+      "status": "published",
+      "currentVersionId": 7,
+      "createdAt": "2026-12-26T12:56:49.478Z",
+      "updatedAt": "2026-12-26T12:56:49.478Z",
+      "objectiveIds": [],
+      "versions": [
+        {
+          "id": 7,
+          "exerciseId": 7,
+          "version": 1,
+          "body": {
+            "blocks": [
+              {
+                "type": "text",
+                "markdown": "Δίνεται $f(x)=x^2$."
+              },
+              {
+                "type": "part",
+                "label": "α",
+                "prompt": "Αντιστοίχισε κάθε συνάρτηση με την παράγωγό της.",
+                "answerRef": "a"
+              }
+            ],
+            "answers": {
+              "a": {
+                "kind": "matching",
+                "left": ["$x^3$", "$e^x$", "$\\sin x$"],
+                "pairs": [
+                  [0, 1],
+                  [1, 2],
+                  [2, 0]
+                ],
+                "right": ["$\\cos x$", "$3x^2$", "$e^x$"]
+              }
+            }
+          },
+          "solution": {
+            "steps": [
+              {
+                "markdown": "Λύση βήμα προς βήμα."
+              }
+            ]
+          },
+          "answerSpec": {
+            "a": {
+              "kind": "matching",
+              "left": ["$x^3$", "$e^x$", "$\\sin x$"],
+              "pairs": [
+                [0, 1],
+                [1, 2],
+                [2, 0]
+              ],
+              "right": ["$\\cos x$", "$3x^2$", "$e^x$"]
+            }
+          },
+          "publishedAt": "2026-12-26T12:56:49.480Z",
+          "createdBy": "dev-author",
+          "createdAt": "2026-12-26T12:56:49.480Z"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "slug": "dev-expression",
+      "title": "Έκφραση",
+      "subject": "math",
+      "difficulty": 2,
+      "source": null,
+      "tags": ["dev"],
+      "license": null,
+      "year": null,
+      "searchText": "εκφραση δινεται $f(x)=x^2$. γραψε το $2(x+1)$ σε απλη μορφη.",
+      "status": "published",
+      "currentVersionId": 8,
+      "createdAt": "2026-12-26T12:56:49.486Z",
+      "updatedAt": "2026-12-26T12:56:49.486Z",
+      "objectiveIds": [],
+      "versions": [
+        {
+          "id": 8,
+          "exerciseId": 8,
+          "version": 1,
+          "body": {
+            "blocks": [
+              {
+                "type": "text",
+                "markdown": "Δίνεται $f(x)=x^2$."
+              },
+              {
+                "type": "part",
+                "label": "α",
+                "prompt": "Γράψε το $2(x+1)$ σε απλή μορφή.",
+                "answerRef": "a"
+              }
+            ],
+            "answers": {
+              "a": {
+                "kind": "expression",
+                "expected": "2x+2"
+              }
+            }
+          },
+          "solution": {
+            "steps": [
+              {
+                "markdown": "Λύση βήμα προς βήμα."
+              }
+            ]
+          },
+          "answerSpec": {
+            "a": {
+              "kind": "expression",
+              "expected": "2x+2"
+            }
+          },
+          "publishedAt": "2026-12-26T12:56:49.487Z",
+          "createdBy": "dev-author",
+          "createdAt": "2026-12-26T12:56:49.488Z"
+        }
+      ]
+    }
+  ]
+}
