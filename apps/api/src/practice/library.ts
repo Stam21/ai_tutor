@@ -2,6 +2,7 @@ import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../db';
 import { exerciseIdsByVersion } from '../content/public';
+import { solvedVersionIds } from './practice';
 import { attempt, bookmark, note } from './schema';
 
 export const exerciseIdParam = z.coerce.number().int().positive();
@@ -38,6 +39,12 @@ export async function putNote(db: Db, userId: string, exerciseId: number, body: 
       target: [note.userId, note.exerciseId],
       set: { body, updatedAt: new Date() },
     });
+}
+
+/** Exercise ids the user has solved at least once. */
+export async function solved(db: Db, userId: string) {
+  const versions = await solvedVersionIds(db, userId);
+  return [...new Set((await exerciseIdsByVersion(db, [...new Set(versions)])).values())];
 }
 
 /** Exercise ids whose latest attempt by the user is wrong. Relies on the client-reported `correct` flag (see practice.controller shortcut). */

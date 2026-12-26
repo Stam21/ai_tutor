@@ -44,7 +44,7 @@ export async function startSession(db: Db, userId: string) {
 const selfScore = { Σωστό: true, Λάθος: false, Μερικώς: null } as const;
 
 /** Server-side correctness; null = ungraded (grader timeout/error, partial self-assessment, or not gradable). */
-// Multi-part: correct only when every part is answered and right; a free_text part makes it ungraded (null) unless another part is already wrong.
+// Multi-part: correct only when every part is answered and right; a free_text part leaves it to the self-assessment, unless another part is already wrong.
 async function gradeAttempt(
   db: Db,
   input: z.infer<typeof attemptInput>,
@@ -59,10 +59,14 @@ async function gradeAttempt(
     try {
       const res = await checkAnswers(specs, input.answers);
       if (!res) return none; // unknown sub-question key
-      const all = keys.map((k) => res[k] ?? false); // a missing part is wrong
+      const graded = keys.map((k) => (k in res ? res[k] : false)); // a missing part is wrong
+      if (graded.includes(false)) return { correct: false, freeText: false };
+      const open = keys.filter((_, i) => graded[i] === null);
+      if (!open.length) return { correct: true, freeText: false };
+      if (open.some((k) => specs[k].kind !== 'free_text')) return none; // grader unavailable
       return {
-        correct: all.includes(false) ? false : Object.values(res).includes(null) ? null : true,
-        freeText: false,
+        correct: input.selfAssessment ? selfScore[input.selfAssessment] : null,
+        freeText: true,
       };
     } catch {
       return none;
