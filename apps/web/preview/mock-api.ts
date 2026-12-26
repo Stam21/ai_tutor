@@ -25,7 +25,7 @@ type Version = {
   exerciseId: number;
   version: number;
   body: { blocks: ExerciseBody['blocks']; answers: Record<string, AnswerSpec> };
-  solution: { steps: { markdown: string }[] };
+  solution: { steps: { markdown: string }[]; hint?: string };
   publishedAt: string | null;
   createdBy: string;
 };
@@ -450,8 +450,8 @@ function practice(method: string, path: string, body: Json): Reply {
       const a = state.attempts.find((t) => t.id === body.attemptId);
       const v = state.exercises.flatMap((x) => x.versions).find((x) => x.id === a?.versionId);
       if (!a || !v) return fail(403);
-      if (body.level === 'hint') return fail(404); // as in the API: no exercise has hints yet
-      const { steps } = v.solution;
+      const { steps, hint } = v.solution;
+      if (body.level === 'hint') return hint ? [200, { markdown: hint }] : fail(404);
       if (body.level === 'next_step') {
         if (a.steps >= steps.length) return fail(409);
         return [
@@ -484,7 +484,11 @@ function progress(path: string, q: URLSearchParams): Reply {
     }));
     return [200, { top, me: { rank: 55, label: `Μαθητής #${uid}`, xp: 120, me: true } }];
   }
-  const subject = fixtures.trees.find((t) => t.id === Number(q.get('subject')));
+  // without a subject, /next uses the one practised last: maths, as in the student's other numbers
+  const subject =
+    path === '/next' && !q.has('subject') && state.persona === 'student'
+      ? fixtures.trees.find((t) => t.slug === 'math')
+      : fixtures.trees.find((t) => t.id === Number(q.get('subject')));
   if (!subject) return fail(404);
   const math = subject.slug === 'math'; // other subjects show the empty state
   if (path === '/plan') {
@@ -551,7 +555,7 @@ function progress(path: string, q: URLSearchParams): Reply {
   if (path === '/next') {
     const pool = filtered(new URLSearchParams({ subject: subject.slug }));
     const x = pool.find((e) => e.id > Number(q.get('exclude') ?? 0)) ?? pool[0];
-    return x ? [200, { reason: 'review', exercise: card(x) }] : fail(404);
+    return x ? [200, { reason: 'review', subject: subject.slug, exercise: card(x) }] : fail(404);
   }
   return fail(404);
 }

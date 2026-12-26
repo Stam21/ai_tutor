@@ -59,3 +59,10 @@ Acceptance criteria:
 - Weekly goals from the sections a student does not know yet, spread evenly, with time left for revision.
 - Another exam date gives another plan. Mastered sections disappear.
 - Each section leads to its exercises, and to a battle in its chapter when there is one.
+
+### S09-T03 — A hint for every exercise, next step on the home page
+Owner: backend and frontend. Depends on: none.
+Acceptance criteria:
+- Every bank exercise has its own hint, which points the way and gives no answer. The gate fails without one.
+- The hint button shows it after the first attempt, and the use is recorded. Authors can write one in the CMS.
+- The home page shows the next exercise in the subject practised last. A new student sees no card.

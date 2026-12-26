@@ -62,6 +62,7 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
   const [blocks, setBlocks] = useState<Item<Block>[]>([]);
   const [answers, setAnswers] = useState<Record<string, AnswerSpec>>({});
   const [steps, setSteps] = useState<Item<string>[]>([item('')]);
+  const [hint, setHint] = useState('');
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [status, setStatus] = useState('draft');
@@ -85,7 +86,13 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
   const parts = blocks.flatMap((x) =>
     x.v.type === 'part' ? [{ label: x.v.label, ref: x.v.answerRef }] : [],
   );
-  const snapshot = JSON.stringify([form, blocks.map((x) => x.v), answers, steps.map((x) => x.v)]);
+  const snapshot = JSON.stringify([
+    form,
+    blocks.map((x) => x.v),
+    answers,
+    steps.map((x) => x.v),
+    hint,
+  ]);
   const dirty = snapshot !== base;
   const [preview, setPreview] = useState<Block[]>([]);
 
@@ -132,9 +139,18 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
       setBlocks(b);
       setAnswers(v.body.answers);
       setSteps(st);
+      setHint(v.solution.hint ?? '');
       setStatus(ex.status);
       setLoading(false);
-      setBase(JSON.stringify([f, b.map((x) => x.v), v.body.answers, st.map((x) => x.v)]));
+      setBase(
+        JSON.stringify([
+          f,
+          b.map((x) => x.v),
+          v.body.answers,
+          st.map((x) => x.v),
+          v.solution.hint ?? '',
+        ]),
+      );
     })();
   }, [id]);
 
@@ -229,7 +245,7 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
       license: form.license || null,
       objectiveIds: [],
       body: bodyOut(),
-      solution: { steps: steps.map((s) => ({ markdown: s.v })) },
+      solution: { steps: steps.map((s) => ({ markdown: s.v })), hint: hint.trim() || undefined },
       ...(id ? {} : { slug: `ex-${Date.now().toString(36)}` }), // shortcut: generated slug, expose a field when slugs matter for URLs
     };
     const r = await fetch(id ? `/api/cms/exercises/${id}` : '/api/cms/exercises', {
@@ -396,6 +412,19 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
             className={panel('answer')}
           >
             <AnswerSpecEditor parts={parts} answers={answers} setAnswers={setAnswers} />
+            <label>
+              {el.cms.hint}
+              <textarea
+                value={hint}
+                maxLength={2000}
+                onChange={(e) => setHint(e.target.value)}
+                aria-describedby="cms-hint-help"
+                data-testid="cms-hint"
+              />
+            </label>
+            <p id="cms-hint-help" className="hint">
+              {el.cms.hintHelp}
+            </p>
             <StepsEditor
               steps={steps}
               setSteps={setSteps}

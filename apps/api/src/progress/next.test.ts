@@ -147,6 +147,24 @@ describe('GET /progress/next controller', () => {
       exercise: { id: ex.c1 },
     });
   });
+  it('without a subject uses the one practised last; 404 before the first attempt', async () => {
+    const as = (id: string) =>
+      new NextController(db, { api: { getSession: async () => ({ user: { id } }) } } as never);
+    await expect(as('nobody').next({}, {})).rejects.toThrow('No practice yet');
+    const [v] = await db
+      .select()
+      .from(exerciseVersion)
+      .where(eq(exerciseVersion.exerciseId, ex.c1));
+    await db.insert(attempt).values({
+      userId: 'home',
+      exerciseVersionId: v.id,
+      idempotencyKey: 'home-1',
+      answer: {},
+      correct: false,
+      timeSpentMs: 1,
+    });
+    expect(await as('home').next({}, {})).toMatchObject({ subject: 'math', exercise: {} });
+  });
   it('404 for an unknown id', async () => {
     await expect(ctl().next({ subject: '99999' }, {})).rejects.toThrow('Unknown subject');
   });

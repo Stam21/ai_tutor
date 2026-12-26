@@ -2484,6 +2484,31 @@ html {
 .page-head .btn {
   margin-top: var(--s4);
 }
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-bottom: var(--s4);
+  border-radius: 28px;
+  padding: var(--s5);
+}
+.next-step > div {
+  flex: 1 1 260px;
+}
+.next-step h2,
+.next-step p {
+  margin: 0;
+}
+.next-step h2 {
+  font-size: 1rem;
+  color: var(--muted);
+}
+.next-step-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
 .doors {
   display: grid;
   gap: var(--s4);

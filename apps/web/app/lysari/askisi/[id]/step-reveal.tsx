@@ -62,7 +62,6 @@ export function StepReveal({
           rubric?: string[];
         };
         if (level === 'hint') {
-          // shortcut: hint 200 body is undefined in the API today; assume { markdown }.
           setHint({ text: b.markdown ?? '' });
           setStatus(b.markdown ?? '');
         } else if (level === 'next_step') {
