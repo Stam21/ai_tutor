@@ -1,13 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 
 // The native `close` event (Esc, button, backdrop) is the single path to onClose.
 export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -33,8 +31,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
       return;
     }
     await authClient.signOut().catch(() => undefined); // session is already gone server-side
-    router.replace('/');
-    router.refresh();
+    window.location.assign('/'); // a full load, see tab-bar.tsx
   }
 
   return (

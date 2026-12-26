@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
@@ -17,7 +17,6 @@ const ITEMS = [
 // One <nav>: fixed bottom tab bar below 768px, inline header nav above (CSS only).
 export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolean }) {
   const path = usePathname();
-  const router = useRouter();
   const dlg = useRef<HTMLDialogElement>(null);
   const [failed, setFailed] = useState(false);
   const items = signedIn ? ITEMS : ITEMS.slice(0, 2);
@@ -29,7 +28,8 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
       const r = await authClient.signOut();
       if (r?.error) throw new Error();
       dlg.current?.close();
-      router.push('/');
+      // a full load: guarded pages send signed-out visitors to /syndesi, and that would win over a router push
+      window.location.assign('/');
     } catch {
       setFailed(true);
     }

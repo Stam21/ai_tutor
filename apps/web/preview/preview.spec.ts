@@ -116,6 +116,7 @@ test('sign in, subscribe and cancel, sign out', async ({ page }) => {
   await page.goto('./pinakas');
   await page.locator('#main').getByRole('button', { name: el.nav.signOut }).click();
   await expect(page.getByRole('banner').getByRole('link', { name: el.nav.signIn })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: el.landing.title })).toBeVisible();
 });
 
 test('an author sends to review, a reviewer publishes', async ({ page }) => {

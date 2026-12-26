@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
@@ -16,7 +15,6 @@ export function AccountMenu({
   canCms: boolean;
   isParent: boolean;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const first = name.trim().split(/\s+/)[0] ?? '';
@@ -27,7 +25,8 @@ export function AccountMenu({
       const r = await authClient.signOut();
       if (r?.error) throw new Error();
       setOpen(false);
-      router.push('/');
+      // a full load: guarded pages send signed-out visitors to /syndesi, and that would win over a router push
+      window.location.assign('/');
     } catch {
       setFailed(true);
     }

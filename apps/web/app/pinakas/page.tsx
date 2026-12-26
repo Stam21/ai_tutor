@@ -43,7 +43,7 @@ export default function Dashboard() {
       <p>
         <button
           className="btn secondary"
-          onClick={() => authClient.signOut().then(() => router.push('/'))}
+          onClick={() => authClient.signOut().then(() => window.location.assign('/'))}
         >
           {el.nav.signOut}
         </button>
