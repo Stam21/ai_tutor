@@ -32,7 +32,7 @@ Staging and production each need their own Supabase project, Upstash database an
 
 ## Upstash
 
-- Create a Redis database (EU). Set its `rediss://` URL as `REDIS_URL` on the API (sessions).
+- Create a Redis database (EU). Set its `rediss://` URL as `REDIS_URL` on the API (sessions and sign-in limits: 40 a minute per address, 10 a minute per email).
 
 ## Render
 

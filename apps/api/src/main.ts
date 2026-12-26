@@ -8,6 +8,7 @@ import { toNodeHandler } from 'better-auth/node';
 import { AppModule } from './app.module';
 import type { Auth } from './identity/auth';
 import { AUTH } from './identity/auth.token';
+import { setClientIp } from './identity/client-ip';
 import { assertEmailConfig } from './identity/email';
 
 async function bootstrap() {
@@ -18,9 +19,11 @@ async function bootstrap() {
     logger: new ConsoleLogger({ json: process.env.NODE_ENV === 'production' }),
   });
   const authHandler = toNodeHandler(app.get<Auth>(AUTH));
-  app.use((req: IncomingMessage, res: ServerResponse, next: () => void) =>
-    req.url?.startsWith('/api/auth/') ? authHandler(req, res) : next(),
-  );
+  app.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    if (!req.url?.startsWith('/api/auth/')) return next();
+    setClientIp(req);
+    return authHandler(req, res);
+  });
   // the Stripe webhook signature covers the exact bytes, so keep them for that route only
   app.useBodyParser('json', {
     verify: (req: IncomingMessage & { rawBody?: Buffer }, _res: unknown, buf: Buffer) => {

@@ -8,6 +8,7 @@ import { SocialButtons } from '../social-buttons';
 import { AccountTypeChoice, AdultConfirm, type AccountType } from '../account-type-choice';
 import { takeReturn } from '@/lib/return-to';
 import { authClient } from '@/lib/auth-client';
+import { authError } from '@/lib/auth-error';
 
 // Display-only: the API re-validates everything (apps/api/src/identity/profile.ts).
 const GROUPS: Record<string, (keyof typeof el.groups)[]> = {
@@ -60,7 +61,7 @@ export default function SignUp() {
       payload as typeof base & { birthDate: Date; schoolType: string; schoolClass: string },
     );
     setBusy(false);
-    if (error) setError(error.message ?? el.form.genericError);
+    if (error) setError(authError(error));
     else
       window.location.assign(
         parent

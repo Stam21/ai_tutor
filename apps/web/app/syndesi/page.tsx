@@ -6,6 +6,7 @@ import { AuthShell } from '../auth-shell';
 import { SocialButtons } from '../social-buttons';
 import { takeReturn } from '@/lib/return-to';
 import { authClient } from '@/lib/auth-client';
+import { authError } from '@/lib/auth-error';
 
 export default function SignIn() {
   const [error, setError] = useState('');
@@ -21,7 +22,7 @@ export default function SignIn() {
       password: String(f.get('password')),
     });
     setBusy(false);
-    if (error) setError(error.message ?? el.form.genericError);
+    if (error) setError(authError(error));
     else
       window.location.assign(
         takeReturn('/goneis/syndesi?', '/monomaxies?', '/apodrasi?') ?? '/pinakas',
