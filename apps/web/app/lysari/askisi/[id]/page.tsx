@@ -16,7 +16,12 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  return { title: `${(await load((await params).id)).title} | ${el.lysari.title}` };
+  const ex = await load((await params).id);
+  const subject = (await subjects()).find((s) => s.slug === ex.subject);
+  return {
+    title: `${ex.title} | ${el.lysari.title}`,
+    description: el.lysari.about(subject?.name ?? ex.subject, ex.title),
+  };
 }
 
 export default async function Page({

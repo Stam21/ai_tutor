@@ -54,7 +54,7 @@ Staging and production each need their own Supabase project, Upstash database an
 
 - Import the repo. Settings > Git > Production Branch = `production`; assign the staging domain to the `staging` branch.
 - Root Directory `apps/web` (keep "include source files outside the root" on). `apps/web/vercel.json` installs and builds from the monorepo root.
-- Env, separately for Production and Preview: `API_URL` = that environment's Render API URL (used by the `/api/*` rewrite at build time), optional `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`.
+- Env, separately for Production and Preview: `API_URL` = that environment's Render API URL (used by the `/api/*` rewrite at build time), optional `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`. For Production also `WEB_URL` = the final web origin: until it is set, `robots.txt` keeps search engines out.
 
 ## Resend
 

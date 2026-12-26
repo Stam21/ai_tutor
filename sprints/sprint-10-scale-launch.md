@@ -44,3 +44,12 @@
 - Live classes / tutoring sessions in the marketplace.
 - School/φροντιστήριο B2B licenses with class management and teacher dashboards.
 - Voice chat in escape rooms (with safety controls), tournaments and seasonal events.
+
+## Task Tracker
+
+### S10-T01: Public exercise pages for search engines, dependency check
+- Owner: frontend
+- Depends on: S03
+- Acceptance: `/sitemap.xml` lists exactly the public pages, never drafts, battle questions or community pages. Exercise pages have their own description. `robots.txt` keeps search engines out until `WEB_URL` is set. CI fails on a known high or critical hole in a package used in production.
+
+The rest of this sprint needs the real infrastructure (load at national scale, recovery drill, alerts), an outside tester, or a decision by the team.
