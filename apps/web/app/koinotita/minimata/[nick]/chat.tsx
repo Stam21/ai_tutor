@@ -38,7 +38,10 @@ export function Chat({ nickname }: { nickname: string }) {
     const t = setInterval(() => !document.hidden && void load(), EVERY);
     return () => clearInterval(t);
   }, [load]);
-  useEffect(() => end.current?.scrollIntoView({ block: 'nearest' }), [list]);
+  // braces: new browsers return a promise here, and React would call it as the cleanup
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'nearest' });
+  }, [list]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
