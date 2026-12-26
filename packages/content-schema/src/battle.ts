@@ -1,3 +1,4 @@
+import type { AnswerPayload } from './answer-payload.ts';
 import type { AnswerSpec, Block } from './index.ts';
 
 /** Exercises with this tag are quiz-battle questions: hidden from the Λυσάρι until the student has met them. */
@@ -15,4 +16,20 @@ export function isBattleBody(body: { blocks: Block[]; answers: Record<string, An
     s.kind === 'numeric' ||
     (s.kind === 'fill_blank' && s.blanks.length <= 2)
   );
+}
+
+/** The right answer in the shape a learner would submit it (battle question types only; null otherwise). */
+export function answerOf(spec: AnswerSpec): AnswerPayload | null {
+  switch (spec.kind) {
+    case 'mcq':
+      return { type: 'choices', selected: [spec.correct] };
+    case 'true_false':
+      return { type: 'true_false', value: spec.correct ? 'Σωστό' : 'Λάθος' };
+    case 'numeric':
+      return { type: 'numeric', value: spec.value, ...(spec.unit ? { unit: spec.unit } : {}) };
+    case 'fill_blank':
+      return { type: 'fill_blank', blanks: spec.blanks.map((b) => b[0]) };
+    default:
+      return null;
+  }
 }

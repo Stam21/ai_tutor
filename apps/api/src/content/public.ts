@@ -379,3 +379,22 @@ export async function pickBattleQuestions(
     .map((r) => r.q)
     .sort((a, b) => a.difficulty - b.difficulty);
 }
+
+/** Server-side only (includes the answer key): content of exact versions, for the review after a battle. */
+export async function getBattleVersions(db: Db, versionIds: number[]) {
+  const rows = await db
+    .select({
+      id: exerciseVersion.id,
+      body: exerciseVersion.body,
+      solution: exerciseVersion.solution,
+    })
+    .from(exerciseVersion)
+    .where(inArray(exerciseVersion.id, versionIds));
+  return new Map(
+    rows.map((r) => {
+      const b = r.body as { blocks: Block[]; answers: Record<string, AnswerSpec> };
+      const { steps } = r.solution as { steps: { markdown: string }[] };
+      return [r.id, { blocks: b.blocks, spec: b.answers, steps }];
+    }),
+  );
+}

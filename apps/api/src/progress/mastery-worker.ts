@@ -28,7 +28,8 @@ export async function processMasteryBatch(db: Db, size = 100): Promise<number> {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('progress.mastery-worker'))`);
     const batch = await readBatch(tx, CONSUMER, size);
     for (const row of batch) {
-      if (row.type !== 'exercise_attempted' || row.version !== 1) continue;
+      if (!['exercise_attempted', 'battle_answered'].includes(row.type) || row.version !== 1)
+        continue;
       const parsed = payloadSchema.safeParse(row.payload);
       if (!parsed.success) {
         new Logger('MasteryWorker').warn(`skipping malformed outbox row ${row.id}`);
