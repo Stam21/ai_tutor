@@ -69,6 +69,7 @@ test('an author can write a hint', async ({ page }) => {
   await expect(page.getByTestId('cms-hint')).toHaveValue(/^Στο α\)/);
   await page.getByTestId('cms-hint').fill('Νέα υπόδειξη');
   await page.getByRole('button', { name: el.cms.save, exact: true }).click();
+  await expect(page.getByRole('status').getByText(el.cms.saved, { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByTestId('cms-hint')).toHaveValue('Νέα υπόδειξη');
 });
