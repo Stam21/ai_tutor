@@ -1,0 +1,76 @@
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+.plan h2,
+.plan p {
+  margin: 0;
+}
+.plan-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--s3) var(--s4);
+}
+.plan-pick .hint {
+  grid-column: 1 / -1;
+}
+.plan-sum strong {
+  font: 800 24px var(--display);
+}
+.plan-now {
+  display: grid;
+  gap: var(--s3);
+  border-color: var(--accent);
+}
+.plan-week {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+details.plan-week {
+  display: block;
+}
+.plan-week summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.plan-list {
+  display: grid;
+  gap: var(--s3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
+}
+.plan-list li > span:first-child {
+  display: grid;
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-list small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.plan-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+.plan-acts a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

@@ -89,6 +89,7 @@ for (const scheme of ['light', 'dark'] as const) {
         for (const [i, j] of PAIRS) {
           await press(L(i));
           await press(R(j), ' ');
+          await expect(page.getByTestId(L(i))).toBeFocused(); // the page moves the focus back a moment later
           await expect(page.getByTestId(`match-pair-a-${i}`)).toHaveText(
             el.match.pairedWith(el.match.letters[j]),
           );

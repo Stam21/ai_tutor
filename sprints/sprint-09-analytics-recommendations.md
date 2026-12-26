@@ -35,3 +35,27 @@
 - Dashboard queries over 12 months of events return in under 2 s.
 - A/B test framework in place. Recommendations show a measurable uplift in exercises completed.
 - AI explanations are rated "βοηθητική" by more than 70% of users in sampled feedback, with zero unsafe outputs in red-team tests.
+
+## Design decisions
+
+- **Only the parts that need no contract are built now.** The AI tutor needs a provider, a data processing agreement and a budget. Redpanda, dbt and Metabase wait for traffic that Postgres cannot handle.
+- **Exercise quality comes from first tries** of at least 10 different students, straight from Postgres. Nothing is shown below that number.
+- **The study plan is not stored.** It is worked out on every visit, so it always fits what the student has done. The exam date is an estimate until the student changes it, and stays in their browser.
+
+## Task Tracker
+
+### S09-T01 — Exercise quality for authors
+Owner: backend and frontend. Depends on: none.
+Status: IN REVIEW
+Acceptance criteria:
+- Solve rate, median time, use of help and discrimination per exercise, from first tries of at least 10 students.
+- An exercise whose answer key is probably wrong is at the top of the list, with the answer most students give.
+- Nobody's own words and no single student can be seen.
+
+### S09-T02 — Study plan up to the exams
+Owner: backend and frontend. Depends on: none.
+Status: IN REVIEW
+Acceptance criteria:
+- Weekly goals from the sections a student does not know yet, spread evenly, with time left for revision.
+- Another exam date gives another plan. Mastered sections disappear.
+- Each section leads to its exercises, and to a battle in its chapter when there is one.

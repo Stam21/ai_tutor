@@ -7,8 +7,9 @@ export const metadata: Metadata = { title: `${el.battle.title} | ${el.appName}` 
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ kodikos?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { kodikos } = await searchParams;
-  return <Battles code={typeof kodikos === 'string' ? kodikos : undefined} />;
+  const { kodikos, mathima, kefalaio } = await searchParams;
+  const text = (x?: string | string[]) => (typeof x === 'string' ? x : undefined);
+  return <Battles code={text(kodikos)} subject={text(mathima)} chapter={text(kefalaio)} />;
 }

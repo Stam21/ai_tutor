@@ -33,6 +33,7 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['student', 'lysari/apothikevmena', el.library.bookmarksTitle],
   ['student', 'lysari/lathi', el.library.mistakesTitle],
   ['student', 'pinakas?subject=math', 'Μαρία'],
+  ['student', 'pinakas/plano?subject=math', el.plan.title],
   ['guest', 'monomaxies?kodikos=ABC234', el.battle.invitedTitle],
   ['student', 'monomaxies', el.battle.title],
   ['student', 'monomaxies/katataxi', el.battle.leaderboard],
@@ -66,6 +67,7 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['author', 'cms', el.cms.title],
   ['author', 'cms/neo', el.cms.new],
   ['author', 'cms/1', el.cms.edit],
+  ['author', 'cms/poiotita', el.cmsQuality.title],
   ['author', 'cms/apodraseis', el.cmsRooms.title],
   ['author', 'cms/apodraseis/analysi', el.cmsRooms.edit],
 ];

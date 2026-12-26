@@ -266,6 +266,20 @@ export async function exerciseIdForVersion(db: Db, versionId: number) {
 
 /** Published, visible exercises of a subject slug with their objective ids (for the adaptive picker). */
 // shortcut: loads every published exercise of the subject; push the candidate filter into SQL when subjects exceed a few thousand exercises.
+/** The versions students see now, for statistics about them. */
+export async function publishedVersions(db: Db) {
+  const rows = await db
+    .select({
+      version: exercise.currentVersionId,
+      id: exercise.id,
+      title: exercise.title,
+      subject: exercise.subject,
+    })
+    .from(exercise)
+    .where(visible);
+  return new Map(rows.map(({ version, ...e }) => [version!, e]));
+}
+
 export async function publishedForSubject(db: Db, subject: string, battle = false) {
   const rows = await db
     .select({

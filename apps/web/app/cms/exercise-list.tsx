@@ -63,6 +63,9 @@ export function ExerciseList() {
           <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/apodraseis">
             {el.cmsRooms.title}
           </Link>
+          <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/poiotita">
+            {el.cmsQuality.title}
+          </Link>
           <Link className="btn" style={{ minHeight: 44 }} href="/cms/neo">
             {el.cms.new}
           </Link>

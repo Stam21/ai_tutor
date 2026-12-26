@@ -2960,3 +2960,19 @@ html {
 .exercise p {
   white-space: pre-line; /* verses and paragraphs of a passage */
 }
+
+/* A checkbox beside its label */
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 44px;
+  font-weight: 400;
+}
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  accent-color: var(--accent);
+}

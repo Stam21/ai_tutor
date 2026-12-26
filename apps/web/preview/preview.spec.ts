@@ -299,3 +299,25 @@ test('community: join, a phone number is stopped, a held question passes the mod
   await page.getByRole('button', { name: T.chat.send, exact: true }).click();
   await expect(page.getByRole('log').getByRole('listitem')).toHaveCount(4);
 });
+
+test('the study plan follows the exam date and leads to a battle in that chapter', async ({
+  page,
+}) => {
+  await as(page, 'student', 'pinakas/plano?subject=math');
+  await expect(page.getByTestId('plan-section').first()).toBeVisible();
+  const weeks = await page.locator('details.plan-week').count();
+  const soon = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10);
+  await page.getByLabel(el.plan.date).fill(soon);
+  await expect(page.locator('details.plan-week')).not.toHaveCount(weeks);
+  await page.reload();
+  await expect(page.getByLabel(el.plan.date)).toHaveValue(soon);
+  await page.getByLabel(el.plan.date).fill('2020-01-01');
+  await expect(page.getByText(el.plan.badDate)).toBeVisible();
+  await page.getByRole('button', { name: el.plan.resetDate }).click();
+  const battle = page.getByRole('link', { name: el.plan.battle }).first();
+  const chapter = new URL((await battle.getAttribute('href'))!, 'http://x').searchParams.get(
+    'kefalaio',
+  )!;
+  await battle.click();
+  await expect(page.getByLabel(el.battle.chapter)).toHaveValue(chapter);
+});

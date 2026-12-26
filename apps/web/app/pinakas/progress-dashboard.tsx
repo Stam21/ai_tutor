@@ -230,6 +230,10 @@ export function ProgressDashboard() {
                 </div>
               </div>
             </div>
+            <Link className="card card-link" href={`/pinakas/plano?subject=${current?.slug}`}>
+              <strong>{el.plan.cta}</strong>
+              <ChevronIcon />
+            </Link>
             {noAttempts ? (
               <div className="card">
                 <strong>{p.emptyTitle}</strong>
