@@ -45,46 +45,51 @@ for (const [persona, path] of PAGES)
     expect(problems).toEqual([]);
   });
 
-test('every exercise and its solution fit on a phone', async ({ page }, info) => {
-  test.setTimeout(240_000);
-  await page.setViewportSize({ width: 360, height: 800 });
-  await as(page, 'student', 'lysari/math');
-  const total = await page.evaluate(
-    async () => (await (await fetch('/api/exercises?subject=math')).json()).total as number,
-  );
-  expect(total).toBeGreaterThan(20);
-  const problems: string[] = [];
-  for (let id = 1; id <= total; id++) {
-    await page.goto(`./lysari/askisi/${id}`);
-    const part = page.getByTestId('part-a');
-    const field = part.locator('math-field, textarea, input').first();
-    await expect(field).toBeVisible();
-    if ((await field.getAttribute('type')) === 'checkbox') await field.check();
-    else {
-      await field.click();
-      await page.keyboard.type('1');
-    }
-    await page.getByTestId('check-btn').click();
-    const full = page.getByTestId('reveal-full-btn');
-    await expect(full).not.toHaveAttribute('aria-disabled', 'true');
-    await full.click();
-    await expect(page.getByTestId('reveal-step-1')).toBeVisible();
-    problems.push(
-      ...(
-        await page.evaluate(() => {
-          const width = document.documentElement.clientWidth;
-          const scrolls = (e: Element | null): boolean =>
-            !!e && (/auto|scroll/.test(getComputedStyle(e).overflowX) || scrolls(e.parentElement));
-          const cut = [...document.querySelectorAll('#main .katex')]
-            .filter((e) => e.getBoundingClientRect().right > width && !scrolls(e))
-            .map((e) => `cut off: ${e.querySelector('annotation')?.textContent}`);
-          if (document.documentElement.scrollWidth > width) cut.push('page scrolls sideways');
-          if (document.querySelector('#main .katex-error')) cut.push('broken formula');
-          return cut;
-        })
-      ).map((p) => `${id} ${p}`),
+const GROUPS = 4; // run side by side
+for (let group = 1; group <= GROUPS; group++)
+  test(`every exercise and its solution fit on a phone, part ${group}`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await as(page, 'student', 'lysari/math');
+    await page.locator('.cookie .btn').click();
+    const total = await page.evaluate(
+      async () => (await (await fetch('/api/exercises?subject=math')).json()).total as number,
     );
-    await page.screenshot({ path: info.outputPath(`exercise-${id}.png`), fullPage: true });
-  }
-  expect(problems).toEqual([]);
-});
+    expect(total).toBeGreaterThan(20);
+    const problems: string[] = [];
+    for (let id = group; id <= total; id += GROUPS) {
+      await page.goto(`./lysari/askisi/${id}`);
+      const part = page.getByTestId('part-a');
+      const field = part.locator('math-field, textarea, input').first();
+      await expect(field).toBeVisible();
+      if ((await field.getAttribute('type')) === 'checkbox') await field.check();
+      else {
+        await field.click();
+        if (await part.locator('math-field').count()) await page.waitForTimeout(800); // MathLive drops keystrokes sent in its first moments
+        await page.keyboard.type('1');
+      }
+      await page.getByTestId('check-btn').click();
+      const full = page.getByTestId('reveal-full-btn');
+      await expect(full).not.toHaveAttribute('aria-disabled', 'true');
+      await full.click();
+      await expect(page.getByTestId('reveal-step-1')).toBeVisible();
+      problems.push(
+        ...(
+          await page.evaluate(() => {
+            const width = document.documentElement.clientWidth;
+            const scrolls = (e: Element | null): boolean =>
+              !!e &&
+              (/auto|scroll/.test(getComputedStyle(e).overflowX) || scrolls(e.parentElement));
+            const cut = [...document.querySelectorAll('#main .katex')]
+              .filter((e) => e.getBoundingClientRect().right > width && !scrolls(e))
+              .map((e) => `cut off: ${e.querySelector('annotation')?.textContent}`);
+            if (document.documentElement.scrollWidth > width) cut.push('page scrolls sideways');
+            if (document.querySelector('#main .katex-error')) cut.push('broken formula');
+            return cut;
+          })
+        ).map((p) => `${id} ${p}`),
+      );
+      await page.screenshot({ path: info.outputPath(`exercise-${id}.png`), fullPage: true });
+    }
+    expect(problems).toEqual([]);
+  });

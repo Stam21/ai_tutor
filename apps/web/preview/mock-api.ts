@@ -138,7 +138,7 @@ const seedExercises = (): Exercise[] =>
       subject: 'math',
       difficulty: x.difficulty,
       source: 'original',
-      tags: [`thema-${x.level.toLowerCase()}`, `par-${x.at}`],
+      tags: [`thema-${x.level.toLowerCase()}`, `bank-math-ch${x.at[0]}`, `par-${x.at}`],
       license: 'original',
       year: null,
       status: 'published',

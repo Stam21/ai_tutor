@@ -1561,6 +1561,9 @@ details[open] > summary .chev {
   --keyboard-toolbar-background: var(--card);
   --keyboard-zindex: 50;
 }
+.math-field::part(placeholder) {
+  color: var(--muted);
+}
 .math-field:focus-within {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

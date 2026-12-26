@@ -73,13 +73,14 @@ test('free text reveals the model answer', async ({ page }) => {
   await as(page, 'student', 'lysari/askisi/2');
   await page.getByTestId('part-a').locator('textarea').fill('Είναι πολυώνυμο');
   await page.getByTestId('check-btn').click();
-  await expect(page.getByText('Συμπεραίνει παραγωγισιμότητα')).toBeVisible();
+  await expect(page.getByText('Αποδεικνύει τη μονοτονία με τον ορισμό')).toBeVisible();
 });
 
 test('a formula in another form than the key is right', async ({ page }) => {
   await as(page, 'student', 'lysari/askisi/1');
   const field = page.getByTestId('part-a').locator('math-field');
   await field.click();
+  await page.waitForTimeout(800); // MathLive drops keystrokes sent in its first moments
   await page.keyboard.type('(x-1)^2');
   await page.keyboard.press('ArrowRight'); // out of the exponent
   await page.keyboard.type('-3');

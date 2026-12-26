@@ -153,6 +153,13 @@ export const el = {
     count: (n: number) => (n === 1 ? '1 άσκηση' : `${n} ασκήσεις`),
     source: 'Πηγή',
     tags: 'Θέματα',
+    /** Bank tags as students read them: thema-b → Θέμα Β, par-1.4 → § 1.4; the import batch (bank-…) is not for them. */
+    tagName: (t: string) =>
+      /^bank-/.test(t)
+        ? ''
+        : t
+            .replace(/^thema-([abgd])$/, (_, l: string) => `Θέμα ${'ΑΒΓΔ'['abgd'.indexOf(l)]}`)
+            .replace(/^par-/, '§ '),
     empty: 'Δεν βρέθηκαν ασκήσεις με αυτά τα φίλτρα.',
     clearFilters: 'Καθαρισμός φίλτρων',
     prev: 'Προηγούμενη',
@@ -302,7 +309,7 @@ export const el = {
   math: {
     label: 'Γράψε την απάντησή σου (μαθηματική έκφραση)',
     help: 'Χρησιμοποίησε το πληκτρολόγιο ή το κουμπί για σύμβολα. Για κλάσμα πάτα /.',
-    placeholder: 'π.χ. 2(x+1)',
+    placeholder: '\\text{π.χ. }2(x+1)',
     keyboardToggle: 'Πληκτρολόγιο συμβόλων',
     invalid: 'Η έκφραση δεν είναι σωστά γραμμένη. Έλεγξέ την.',
     tooLong: 'Η απάντηση είναι πολύ μεγάλη.',
