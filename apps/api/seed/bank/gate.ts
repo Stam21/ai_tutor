@@ -76,6 +76,7 @@ for (const { ex, chapter } of items) {
   for (const { pattern, why } of outOfSyllabus(ex, syllabus[chapter] ?? []))
     err(ex.slug, `out of syllabus (${why}): /${pattern}/`);
   if (ex.solution.steps.length < 2) err(ex.slug, 'solution needs at least 2 steps');
+  if (!ex.solution.hint) err(ex.slug, 'solution needs a hint');
   const kinds = Object.values(ex.body.answers).map((a) => a.kind);
   if (kinds.length < 3) err(ex.slug, 'an exam problem has at least 3 linked questions');
   if (kinds.includes('true_false')) err(ex.slug, 'no true/false questions');

@@ -55,7 +55,7 @@ for (const scheme of ['light', 'dark'] as const) {
         const base = reveals;
 
         await hintB.dblclick();
-        await expect(page.getByTestId('reveal-nohint')).toHaveText(el.reveal.noHint);
+        await expect(page.getByTestId('reveal-hint')).toContainText('Σκέψου τον κανόνα');
         await expect(page.getByTestId('reveal-error')).toHaveCount(0);
         await expect(hintB).toHaveAttribute('aria-disabled', 'true');
         expect(reveals - base).toBe(1);
@@ -63,7 +63,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await nextB.click();
         await expect(page.getByTestId('reveal-step-1')).toContainText('Λύση βήμα προς βήμα');
         await expect(nextB).toHaveText(el.reveal.allSteps); // seed has one step
-        await expect(page.getByTestId('reveal-used')).toContainText(el.reveal.used(0, 1));
+        await expect(page.getByTestId('reveal-used')).toContainText(el.reveal.used(1, 1));
         await expect(nextB).toBeFocused();
         expect(reveals - base).toBe(2);
 

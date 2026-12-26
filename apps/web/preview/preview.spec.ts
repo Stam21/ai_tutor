@@ -52,6 +52,28 @@ test('filters, paging, exercise and back link work on client navigation', async 
   await expect(page).toHaveURL(/lysari\/math\?.*page=2/);
 });
 
+test('the home page leads to the next exercise, and its hint opens after an attempt', async ({
+  page,
+}) => {
+  await as(page, 'student');
+  await page.getByTestId('next-step').getByRole('link', { name: el.home.nextGo }).click();
+  await expect(page).toHaveURL(/lysari\/askisi\/1$/);
+  await page.locator('#main input').first().fill('1');
+  await page.getByTestId('check-btn').click();
+  await page.getByTestId('reveal-hint-btn').click();
+  await expect(page.getByTestId('reveal-hint')).toContainText('Στο α)');
+});
+
+test('an author can write a hint', async ({ page }) => {
+  await as(page, 'author', 'cms/1');
+  await expect(page.getByTestId('cms-hint')).toHaveValue(/^Στο α\)/);
+  await page.getByTestId('cms-hint').fill('Νέα υπόδειξη');
+  await page.getByRole('button', { name: el.cms.save, exact: true }).click();
+  await expect(page.getByRole('status').getByText(el.cms.saved, { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('cms-hint')).toHaveValue('Νέα υπόδειξη');
+});
+
 test('search form stays under the base path', async ({ page }) => {
   await as(page, 'guest', 'lysari/anazitisi');
   await page.locator('#q').fill('ΕΜΒΑΔΟΝ');

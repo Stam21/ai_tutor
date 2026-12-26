@@ -93,6 +93,7 @@ export const exerciseBody = z
 // ---- solution: ordered steps ----
 export const solution = z.object({
   steps: z.array(z.object({ markdown: z.string().min(1) })).min(1),
+  hint: z.string().trim().min(1).max(2000).optional(), // points the way, never gives an answer
 });
 
 export type Block = z.infer<typeof block>;

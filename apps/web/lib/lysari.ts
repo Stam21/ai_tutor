@@ -41,4 +41,11 @@ export const solvedIds = async (cookie: string): Promise<number[]> => {
   return r?.ok ? ((await r.json()) as { exerciseIds: number[] }).exerciseIds : [];
 };
 
+export type NextStep = { reason: string; subject: string; exercise: Pick<Card, 'id' | 'title'> };
+/** What to solve next in the subject practised last; null before the first attempt, and a failure only hides the card. */
+export const nextStep = async (cookie: string): Promise<NextStep | null> => {
+  const r = await fetch(`${API}/api/progress/next`, { cache: 'no-store', headers: { cookie } });
+  return r.ok ? r.json() : null;
+};
+
 export const subjects = () => api<Subject[]>('/subjects');

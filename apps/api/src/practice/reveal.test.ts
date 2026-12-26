@@ -83,7 +83,7 @@ describe('reveal', () => {
     ).toBe(3);
   });
 
-  it('full returns all steps and is recorded; hint is 404', async () => {
+  it('full returns all steps and is recorded; hint is 404 when the exercise has none', async () => {
     expect(await call({ attemptId, level: 'full' })).toEqual({
       steps: [{ markdown: 'S1' }, { markdown: 'S2' }, { markdown: 'S3' }],
     });
@@ -151,7 +151,7 @@ describe('reveal', () => {
           blocks: [{ type: 'part', label: 'a', prompt: 'p', answerRef: 'a' }],
           answers: { a: { kind: 'free_text', modelAnswer: 'MODEL', rubric: ['R1'] } },
         },
-        solution: { steps: [{ markdown: 'S1' }] },
+        solution: { steps: [{ markdown: 'S1' }], hint: 'HINT' },
       } as never,
       'u1',
     );
@@ -177,7 +177,8 @@ describe('reveal', () => {
       modelAnswer: 'MODEL',
       rubric: ['R1'],
     });
-    expect(JSON.stringify(await getPublished(db, id))).not.toMatch(/MODEL|R1/);
+    expect(await call({ attemptId: aid, level: 'hint' })).toEqual({ markdown: 'HINT' });
+    expect(JSON.stringify(await getPublished(db, id))).not.toMatch(/MODEL|R1|HINT/);
     user = 'u2';
     await expect(call({ attemptId: aid, level: 'full' })).rejects.toMatchObject({ status: 403 });
     user = 'u1';

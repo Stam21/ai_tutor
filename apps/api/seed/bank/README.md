@@ -19,7 +19,7 @@ npm run bank:gate -w api [-- <bank dir>]
 
 It prints the counts per level and per §, the answers verified, the answers left unchecked (by id), and fails (exit 1) on any error:
 
-1. every file validates against the content schema, slugs are unique, objective keys exist in the roadmap, each solution has at least 2 steps;
+1. every file validates against the content schema, slugs are unique, objective keys exist in the roadmap, each solution has at least 2 steps and a hint (it points the way and never gives an answer);
 2. at least 3 questions per exercise, no `true_false`, and a level mix within ±5 percentage points of 0/30/40/30 (Α/Β/Γ/Δ);
 3. near-duplicates (Jaccard of word bigrams of the statement ≥ 0.7);
 4. out-of-syllabus terms per chapter (`syllabus.json`);

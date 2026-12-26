@@ -95,7 +95,7 @@ async function seedOne(
   title: string,
   b: typeof body,
   steps: { markdown: string }[],
-  extra: { difficulty?: number; tags?: string[]; objectiveIds?: number[] } = {},
+  extra: { difficulty?: number; tags?: string[]; objectiveIds?: number[]; hint?: string } = {},
 ) {
   const [existing] = await db.select().from(exercise).where(eq(exercise.slug, slug));
   if (existing) return;
@@ -117,7 +117,7 @@ async function seedOne(
       exerciseId: ex.id,
       version: 1,
       body: b,
-      solution: { steps },
+      solution: { steps, hint: extra.hint },
       answerSpec: b.answers,
       publishedAt: new Date(),
       createdBy: DEV_AUTHOR_ID,
@@ -165,6 +165,7 @@ export async function seedDevContent(db: Db) {
         answers: m.answers,
       } as never,
       [{ markdown: 'Λύση βήμα προς βήμα.' }],
+      { hint: 'Σκέψου τον κανόνα για το $x^n$.' },
     );
   }
   // One objective of each of the first two math chapters (none when the curriculum is not seeded).

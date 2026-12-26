@@ -12,7 +12,13 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { z } from 'zod';
-import { BATTLE_TAG, isBattleBody, type AnswerSpec, type Block } from '@ai-tutor/content-schema';
+import {
+  BATTLE_TAG,
+  isBattleBody,
+  type AnswerSpec,
+  type Block,
+  type Solution,
+} from '@ai-tutor/content-schema';
 import type { Db } from '../db';
 import { normalizeGreek } from '../text/greek';
 import { exercise, exerciseObjective, exerciseVersion } from './schema';
@@ -217,13 +223,13 @@ export async function getPublishedAnswers(db: Db, id: number, battle = false) {
   return row ? (row.spec as Record<string, AnswerSpec>) : null;
 }
 
-/** Server-side only: solution steps of an exercise version. Only the reveal endpoint may return them. */
-export async function getSolutionSteps(db: Db, versionId: number) {
+/** Server-side only: solution steps and hint of an exercise version. Only the reveal endpoint may return them. */
+export async function getSolution(db: Db, versionId: number) {
   const [row] = await db
     .select({ s: exerciseVersion.solution })
     .from(exerciseVersion)
     .where(eq(exerciseVersion.id, versionId));
-  return row ? (row.s as { steps: { markdown: string }[] }).steps : null;
+  return row ? (row.s as Solution) : null;
 }
 
 /** Server-side only: answer specs of an exact version (reveal endpoint only). */
@@ -262,6 +268,16 @@ export async function exerciseIdForVersion(db: Db, versionId: number) {
     .from(exerciseVersion)
     .where(eq(exerciseVersion.id, versionId));
   return r?.id;
+}
+
+/** Subject slug of the exercise that owns this version (practice's "last practised subject"). */
+export async function subjectForVersion(db: Db, versionId: number) {
+  const [r] = await db
+    .select({ subject: exercise.subject })
+    .from(exerciseVersion)
+    .innerJoin(exercise, eq(exercise.id, exerciseVersion.exerciseId))
+    .where(eq(exerciseVersion.id, versionId));
+  return r?.subject;
 }
 
 /** Published, visible exercises of a subject slug with their objective ids (for the adaptive picker). */

@@ -1,5 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { and, count, eq, inArray, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { answerPayload } from '@ai-tutor/content-schema';
 import type { AnswerPayload } from '@ai-tutor/content-schema';
@@ -8,9 +8,10 @@ import { parseAnswerPayload } from '../content/answer-payload';
 import {
   battleVersionInfo,
   exerciseIdForVersion,
-  getSolutionSteps,
+  getSolution,
   getVersionSpec,
   objectiveIdsForVersion,
+  subjectForVersion,
 } from '../content/public';
 import { emit } from '../events/events';
 import { checkAnswers } from './check';
@@ -204,6 +205,17 @@ export async function solvedVersionIds(db: Db, userId: string): Promise<number[]
   return rows.map((r) => r.id);
 }
 
+/** Slug of the subject this student practised last; undefined before the first attempt. */
+export async function lastSubject(db: Db, userId: string) {
+  const [a] = await db
+    .select({ v: attempt.exerciseVersionId })
+    .from(attempt)
+    .where(eq(attempt.userId, userId))
+    .orderBy(desc(attempt.id))
+    .limit(1);
+  return a && subjectForVersion(db, a.v);
+}
+
 export const revealInput = z.object({
   attemptId: z.number().int().positive(),
   level: z.enum(['hint', 'next_step', 'full']),
@@ -225,7 +237,6 @@ export async function hasFullReveal(db: Db, userId: string, attemptId: number) {
 export type RevealResult =
   { status: 200; body: unknown } | { status: 403 | 404 | 409; message: string };
 
-// shortcut: content has no hint field yet, so level=hint always 404s; add a hints field to the content schema and return it here.
 export async function revealFor(
   db: Db,
   userId: string,
@@ -233,9 +244,14 @@ export async function revealFor(
 ): Promise<RevealResult> {
   const [a] = await db.select().from(attempt).where(eq(attempt.id, input.attemptId));
   if (!a || a.userId !== userId) return { status: 403, message: 'Not your attempt' };
-  if (input.level === 'hint') return { status: 404, message: 'This exercise has no hint' };
-  const steps = await getSolutionSteps(db, a.exerciseVersionId);
-  if (!steps) return { status: 404, message: 'Solution not found' };
+  const solution = await getSolution(db, a.exerciseVersionId);
+  if (!solution) return { status: 404, message: 'Solution not found' };
+  const { steps, hint } = solution;
+  if (input.level === 'hint') {
+    if (!hint) return { status: 404, message: 'This exercise has no hint' };
+    await db.insert(reveal).values({ attemptId: a.id, level: 'hint' });
+    return { status: 200, body: { markdown: hint } };
+  }
   if (input.level === 'full') {
     if (!(await hasFullReveal(db, userId, a.id)))
       await db.insert(reveal).values({ attemptId: a.id, level: 'full' });
