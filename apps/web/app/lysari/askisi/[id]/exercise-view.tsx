@@ -17,10 +17,11 @@ export const loadExercise = (id: string | number, cookie?: string) =>
 
 /** Title row, meta, statement, player and note. `h2` demotes the title when the host page owns the h1. */
 export function ExerciseView({ ex, h2 }: { ex: Detail; h2?: boolean }) {
+  const tags = ex.tags.map(el.lysari.tagName).filter(Boolean);
   const meta = [
     el.lysari.difficultyOf(ex.difficulty),
     ex.source && `${el.lysari.source}: ${el.lysari.sourceName(ex.source)}`,
-    ex.tags.length && `${el.lysari.tags}: ${ex.tags.join(', ')}`,
+    tags.length && `${el.lysari.tags}: ${tags.join(', ')}`,
   ].filter(Boolean);
   const Title = h2 ? 'h2' : 'h1';
   return (

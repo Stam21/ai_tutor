@@ -1,0 +1,99 @@
+{
+  "chapter": "2",
+  "section": "2.4",
+  "exercises": [
+    {
+      "slug": "ex-2-4-01",
+      "title": "Σημείο που κινείται πάνω σε καμπύλη",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["2.4.1", "2.3.2"],
+      "defs": {
+        "u": "4+2*x"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Σημείο $M(x,y)$ κινείται στην καμπύλη $y=\\sqrt{x}$, $x>0$, και η τετμημένη του αυξάνει με σταθερό ρυθμό $2$ μονάδες το δευτερόλεπτο. Έστω $O$ η αρχή των αξόνων, $A$ η προβολή του $M$ στον $x'x$ και $\\theta$ η γωνία $\\widehat{AOM}$. Τη χρονική στιγμή $t_0$ το $M$ έχει τετμημένη $4$. Να βρείτε, τη στιγμή $t_0$, τον ρυθμό μεταβολής:"
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "της τεταγμένης του $M$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "του εμβαδού του τριγώνου $OAM$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "της απόστασης $OM$. Δώστε την ακριβή τιμή.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "της γωνίας $\\theta$, σε rad ανά δευτερόλεπτο. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 3,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "\\frac{9\\sqrt{5}}{10}"
+          },
+          "d": {
+            "kind": "numeric",
+            "value": -0.1,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $y(t)=\\sqrt{x(t)}$, άρα $y'(t_0)=\\dfrac{x'(t_0)}{2\\sqrt{x(t_0)}}=\\dfrac{2}{4}=\\dfrac12$."
+          },
+          {
+            "markdown": "β) $E(t)=\\dfrac12x\\sqrt{x}$, άρα $E'(t)=\\dfrac34\\sqrt{x}\\,x'(t)$ και $E'(t_0)=\\dfrac34\\cdot2\\cdot2=3$ τετραγωνικές μονάδες το δευτερόλεπτο."
+          },
+          {
+            "markdown": "γ) $d(t)=\\sqrt{x^2+x}$, άρα $d'(t)=\\dfrac{(2x+1)x'(t)}{2\\sqrt{x^2+x}}$ και $d'(t_0)=\\dfrac{9\\cdot2}{2\\sqrt{20}}=\\dfrac{9}{2\\sqrt5}=\\dfrac{9\\sqrt5}{10}$."
+          },
+          {
+            "markdown": "δ) $\\tan\\theta(t)=\\dfrac{y}{x}=\\dfrac{1}{\\sqrt{x}}$. Παραγωγίζουμε: $\\dfrac{\\theta'(t)}{\\cos^2\\theta(t)}=-\\dfrac{x'(t)}{2x\\sqrt{x}}$. Στο $t_0$: $\\dfrac{1}{\\cos^2\\theta}=1+\\tan^2\\theta=\\dfrac54$ και το δεξί μέλος είναι $-\\dfrac{2}{16}=-\\dfrac18$. Άρα $\\theta'(t_0)=-\\dfrac18\\cdot\\dfrac45=-\\dfrac1{10}$: η γωνία μειώνεται."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "diff(sqrt(u),x).subs(x,0)"
+        },
+        "b": {
+          "py": "diff(u*sqrt(u)/2,x).subs(x,0)"
+        },
+        "c": {
+          "py": "diff(sqrt(u**2+u),x).subs(x,0)"
+        },
+        "d": {
+          "py": "diff(atan(1/sqrt(u)),x).subs(x,0)"
+        }
+      }
+    }
+  ]
+}

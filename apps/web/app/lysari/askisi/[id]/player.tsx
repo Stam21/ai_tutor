@@ -47,6 +47,7 @@ export function Player({
   const [vals, setVals] = useState<Record<string, Value>>({});
   const [free, setFree] = useState<Record<string, Free>>({});
   const [numTouched, setNumTouched] = useState<Record<string, boolean>>({});
+  const [checked, setChecked] = useState<number | null>(null); // first recorded attempt: enough to open the solution
   const [results, setResults] = useState<Record<string, Verdict> | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<Err | null>(null);
@@ -228,13 +229,17 @@ export function Player({
             : undefined;
         void (async () => {
           try {
-            await postAttempt({
+            const a = await postAttempt({
               idempotencyKey: key,
               exerciseVersionId,
               answer: answers[rep.ref],
               correct,
               ...(await extras()),
             });
+            if (a.ok) {
+              const { id } = (await a.json()) as { id: number };
+              setChecked((c) => c ?? id);
+            }
           } catch {
             // queued by postAttempt
           }
@@ -250,6 +255,7 @@ export function Player({
   }
 
   const correct = results ? Object.values(results).filter((v) => v === 'correct').length : 0;
+  const attemptId = Object.values(free).find((f) => f.attemptId)?.attemptId ?? checked;
   const all = !!results && correct === parts.length;
 
   return (
@@ -292,8 +298,8 @@ export function Player({
       ))}
       <StepReveal
         counts={counts}
-        key={Object.values(free).find((f) => f.attemptId)?.attemptId ?? 'none'}
-        attemptId={Object.values(free).find((f) => f.attemptId)?.attemptId ?? null}
+        key={attemptId ?? 'none'}
+        attemptId={attemptId}
         anon={err === 'login'}
       />
       <div role="status" aria-live="polite" aria-atomic="true" className="sr">

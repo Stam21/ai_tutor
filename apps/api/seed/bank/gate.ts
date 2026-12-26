@@ -16,7 +16,7 @@ import {
 
 const here = import.meta.dirname;
 const dir = path.resolve(process.argv[2] ?? path.join(here, 'math'));
-const TARGET: Record<string, number> = { A: 15, B: 30, G: 35, D: 20 };
+const TARGET: Record<string, number> = { A: 0, B: 30, G: 40, D: 30 };
 const MIX_TOLERANCE = 5; // percentage points
 const errors: string[] = [];
 const err = (id: string, m: string) => errors.push(`${id}: ${m}`);
@@ -63,6 +63,9 @@ for (const { ex, chapter } of items) {
   for (const { pattern, why } of outOfSyllabus(ex, syllabus[chapter] ?? []))
     err(ex.slug, `out of syllabus (${why}): /${pattern}/`);
   if (ex.solution.steps.length < 2) err(ex.slug, 'solution needs at least 2 steps');
+  const kinds = Object.values(ex.body.answers).map((a) => a.kind);
+  if (kinds.length < 3) err(ex.slug, 'an exam problem has at least 3 linked questions');
+  if (kinds.includes('true_false')) err(ex.slug, 'no true/false questions');
 }
 
 // level mix

@@ -1,0 +1,101 @@
+{
+  "chapter": "2",
+  "section": "2.3",
+  "exercises": [
+    {
+      "slug": "ex-2-3-01",
+      "title": "Σχέση ανάμεσα στην f και τις παραγώγους της",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["2.3.1", "2.3.2", "2.1.2"],
+      "defs": {
+        "f": "Lambda(x,(x+2)*exp(-x))"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=(x+2)e^{-x}$, $x\\in\\mathbb{R}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την $f'(x)$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε τον $\\lambda\\in\\mathbb{R}$ ώστε $f''(x)+2f'(x)+\\lambda f(x)=0$ για κάθε $x\\in\\mathbb{R}$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε την εξίσωση $y=\\dots$ της εφαπτομένης της $C_f$ στο σημείο όπου μηδενίζεται η $f''$. Γράψτε το δεξί μέλος.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Η εφαπτομένη της $C_f$ στο σημείο με τετμημένη $t>0$ τέμνει τον άξονα $x'x$ στο σημείο με τετμημένη $\\dfrac52$. Να βρείτε το $t$.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "-(x+1)e^{-x}"
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "-x+2"
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $f'(x)=e^{-x}-(x+2)e^{-x}=-(x+1)e^{-x}$."
+          },
+          {
+            "markdown": "β) $f''(x)=-e^{-x}+(x+1)e^{-x}=xe^{-x}$. Η σχέση γίνεται $e^{-x}\\left[x-2(x+1)+\\lambda(x+2)\\right]=0$ για κάθε $x$, δηλαδή $(\\lambda-1)(x+2)=0$ για κάθε $x$. Άρα $\\lambda=1$."
+          },
+          {
+            "markdown": "γ) $f''(x)=0\\iff x=0$. $f(0)=2$ και $f'(0)=-1$, άρα $y=-x+2$."
+          },
+          {
+            "markdown": "δ) Η εφαπτομένη $y-f(t)=f'(t)(x-t)$ τέμνει τον $x'x$ όταν $x=t-\\dfrac{f(t)}{f'(t)}=t+\\dfrac{t+2}{t+1}=(t+1)+\\dfrac{1}{t+1}$. Με $s=t+1>1$: $s+\\dfrac1s=\\dfrac52\\iff2s^2-5s+2=0\\iff s=2$ ή $s=\\dfrac12$ (απορρίπτεται). Άρα $t=1$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "diff(f(x),x)"
+        },
+        "b": {
+          "py": "1",
+          "support": ["simplify(diff(f(x),x,2)+2*diff(f(x),x)+f(x))==0"]
+        },
+        "c": {
+          "py": "f(0)+diff(f(x),x).subs(x,0)*x",
+          "support": ["diff(f(x),x,2).subs(x,0)==0"]
+        },
+        "d": {
+          "py": "1",
+          "support": ["simplify(f(1)+diff(f(x),x).subs(x,1)*(S(5)/2-1))==0"]
+        }
+      }
+    }
+  ]
+}

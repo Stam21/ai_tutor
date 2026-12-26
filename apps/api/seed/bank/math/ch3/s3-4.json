@@ -1,0 +1,191 @@
+{
+  "chapter": "3",
+  "section": "3.4",
+  "exercises": [
+    {
+      "slug": "ex-3-4-01",
+      "title": "Ολοκληρώματα που υπολογίζονται με συμμετρία",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["3.4.2", "3.2.1", "3.4.1"],
+      "defs": {},
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνονται τα ολοκληρώματα $I=\\displaystyle\\int_0^{\\pi/2}\\dfrac{\\sin x}{\\sin x+\\cos x}\\,dx$ και $J=\\displaystyle\\int_0^{\\pi/2}\\dfrac{\\cos x}{\\sin x+\\cos x}\\,dx$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε το $I+J$. Δώστε την ακριβή τιμή.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $I$. Δώστε την ακριβή τιμή.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Για τη συνεχή συνάρτηση $f:[0,4]\\to\\mathbb{R}$ ισχύει $f(x)+f(4-x)=6$ για κάθε $x\\in[0,4]$. Να βρείτε το $\\displaystyle\\int_0^4f(x)\\,dx$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να υπολογίσετε το $\\displaystyle\\int_{-1}^{1}\\dfrac{x^2}{1+e^x}\\,dx$. Δώστε την ακριβή τιμή.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "\\frac{\\pi}{2}"
+          },
+          "b": {
+            "kind": "expression",
+            "expected": "\\frac{\\pi}{4}"
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 12,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "expression",
+            "expected": "\\frac{1}{3}"
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $I+J=\\displaystyle\\int_0^{\\pi/2}\\dfrac{\\sin x+\\cos x}{\\sin x+\\cos x}dx=\\int_0^{\\pi/2}1\\,dx=\\dfrac\\pi2$."
+          },
+          {
+            "markdown": "β) $J-I=\\displaystyle\\int_0^{\\pi/2}\\dfrac{(\\sin x+\\cos x)'}{\\sin x+\\cos x}dx=\\left[\\ln(\\sin x+\\cos x)\\right]_0^{\\pi/2}=0$. Άρα $I=J=\\dfrac\\pi4$."
+          },
+          {
+            "markdown": "γ) Θέτουμε $u=4-x$: $\\displaystyle\\int_0^4f(x)dx=\\int_0^4f(4-u)du$. Άρα $2\\displaystyle\\int_0^4f(x)dx=\\int_0^4\\left[f(x)+f(4-x)\\right]dx=24$ και το ζητούμενο είναι $12$."
+          },
+          {
+            "markdown": "δ) Με $u=-x$ το ολοκλήρωμα $K$ ισούται και με $\\displaystyle\\int_{-1}^1\\dfrac{x^2}{1+e^{-x}}dx=\\int_{-1}^1\\dfrac{x^2e^x}{1+e^x}dx$. Προσθέτουμε: $2K=\\displaystyle\\int_{-1}^1x^2dx=\\dfrac23$, άρα $K=\\dfrac13$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "integrate(1,(x,0,pi/2))"
+        },
+        "b": {
+          "py": "pi/4",
+          "support": ["Abs(N(log(sin(pi/2)+cos(pi/2))-log(sin(0)+cos(0))))<1e-9"]
+        },
+        "c": {
+          "py": "integrate(3+(x-2)**3,(x,0,4))"
+        },
+        "d": {
+          "py": "integrate(x**2,(x,0,1))",
+          "support": ["simplify(1/(1+exp(x))+1/(1+exp(-x))-1)==0"]
+        }
+      }
+    },
+    {
+      "slug": "ex-3-4-02",
+      "title": "Συνάρτηση που περιέχει το ολοκλήρωμά της",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["3.4.1", "3.4.2", "3.7.1"],
+      "defs": {
+        "f": "Lambda(x,6*x**2-2*x)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Η συνεχής συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ικανοποιεί τη σχέση $f(x)=6x^2-2x\\displaystyle\\int_0^1f(t)\\,dt$ για κάθε $x\\in\\mathbb{R}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε το $\\displaystyle\\int_0^1f(t)\\,dt$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε τον τύπο της $f$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το εμβαδόν του χωρίου που περικλείεται από τη $C_f$ και τον άξονα $x'x$. Δώστε την ακριβή τιμή.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Για ποιον αριθμό $a>0$ ισχύει $\\displaystyle\\int_0^af(x)\\,dx=0$; (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "expression",
+            "expected": "6x^2-2x"
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "\\frac{1}{27}"
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Το ολοκλήρωμα είναι σταθερός αριθμός, έστω $c$. Τότε $f(x)=6x^2-2cx$ και $c=\\displaystyle\\int_0^1(6x^2-2cx)dx=2-c$, άρα $c=1$."
+          },
+          {
+            "markdown": "β) Για $c=1$: $f(x)=6x^2-2x$."
+          },
+          {
+            "markdown": "γ) $f(x)=2x(3x-1)$ με ρίζες $0$ και $\\dfrac13$ και $f(x)\\le0$ ανάμεσά τους. $E=\\displaystyle\\int_0^{1/3}(2x-6x^2)dx=\\left[x^2-2x^3\\right]_0^{1/3}=\\dfrac19-\\dfrac2{27}=\\dfrac1{27}$."
+          },
+          {
+            "markdown": "δ) $\\displaystyle\\int_0^af(x)dx=2a^3-a^2=a^2(2a-1)=0$ και $a>0$, άρα $a=\\dfrac12$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "integrate(f(x),(x,0,1))"
+        },
+        "b": {
+          "py": "f(x)",
+          "support": ["simplify(f(x)-6*x**2+2*x*integrate(f(t),(t,0,1)))==0"]
+        },
+        "c": {
+          "py": "-integrate(f(x),(x,0,S(1)/3))"
+        },
+        "d": {
+          "py": "S(1)/2",
+          "support": ["integrate(f(x),(x,0,S(1)/2))==0"]
+        }
+      }
+    }
+  ]
+}

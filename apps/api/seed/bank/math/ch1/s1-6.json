@@ -3,646 +3,103 @@
   "section": "1.6",
   "exercises": [
     {
-      "slug": "mg-1-6-01",
-      "title": "Άπειρο όριο στο 0",
-      "level": "A",
-      "difficulty": 1,
-      "objectives": ["1.6.1"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Θεωρούμε τη συνάρτηση $f(x)=\\dfrac{1}{x^2}$, $x\\neq0$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Ποιο είναι το $\\lim_{x\\to0}f(x)$;",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 0
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Για $x\\neq0$ είναι $x^2>0$ και $x^2\\to0$, άρα $\\dfrac{1}{x^2}\\to+\\infty$ (και από τις δύο πλευρές)."
-          },
-          {
-            "markdown": "Το όριο είναι $+\\infty$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": [
-            "L(1/x**2,0)==oo",
-            "L(1/x**2,0)==-oo",
-            "L(1/x**2,0)==0",
-            "L(1/x**2,0,'+')!=L(1/x**2,0,'-')"
-          ]
-        }
-      }
-    },
-    {
-      "slug": "mg-1-6-02",
-      "title": "Πλευρικό όριο της μορφής k/0",
-      "level": "B",
-      "difficulty": 2,
-      "objectives": ["1.6.1"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to2^-}\\dfrac{x+1}{x-2}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Η τιμή του ορίου είναι:",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 1
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Όταν $x\\to2^-$: $x+1\\to3>0$ και $x-2\\to0$ με $x-2<0$."
-          },
-          {
-            "markdown": "Άρα $\\dfrac{x+1}{x-2}\\to-\\infty$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": [
-            "L((x+1)/(x-2),2,'-')==oo",
-            "L((x+1)/(x-2),2,'-')==-oo",
-            "L((x+1)/(x-2),2,'-')==0",
-            "False==True"
-          ]
-        }
-      }
-    },
-    {
-      "slug": "mg-1-6-03",
-      "title": "Όριο στο 1 με τετράγωνο στον παρονομαστή",
-      "level": "B",
-      "difficulty": 2,
-      "objectives": ["1.6.1"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to1}\\dfrac{2-x}{(x-1)^2}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Η τιμή του ορίου είναι:",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 0
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Όταν $x\\to1$: $2-x\\to1>0$ και $(x-1)^2\\to0$ με $(x-1)^2>0$ για $x\\neq1$."
-          },
-          {
-            "markdown": "Άρα το κλάσμα τείνει στο $+\\infty$ και από τις δύο πλευρές: $\\lim_{x\\to1}\\dfrac{2-x}{(x-1)^2}=+\\infty$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": [
-            "L((2-x)/(x-1)**2,1)==oo",
-            "L((2-x)/(x-1)**2,1)==-oo",
-            "L((2-x)/(x-1)**2,1)==0",
-            "L((2-x)/(x-1)**2,1,'+')!=L((2-x)/(x-1)**2,1,'-')"
-          ]
-        }
-      }
-    },
-    {
-      "slug": "mg-1-6-04",
-      "title": "Όριο με διαφορά κλασμάτων",
-      "level": "B",
-      "difficulty": 3,
-      "objectives": ["1.6.2"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to0}\\left(\\dfrac{1}{x^2}-\\dfrac{1}{|x|}\\right)$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Η τιμή του ορίου είναι:",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 0
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Η μορφή είναι $+\\infty-\\infty$, άρα ενώνουμε τα κλάσματα: $\\dfrac{1}{x^2}-\\dfrac{1}{|x|}=\\dfrac{1-|x|}{x^2}$ (αφού $x^2=|x|^2$)."
-          },
-          {
-            "markdown": "Όταν $x\\to0$: $1-|x|\\to1>0$ και $x^2\\to0^+$. Άρα το όριο είναι $+\\infty$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": [
-            "L(1/x**2-1/Abs(x),0)==oo",
-            "L(1/x**2-1/Abs(x),0)==-oo",
-            "L(1/x**2-1/Abs(x),0)==0",
-            "L(1/x**2-1/Abs(x),0,'+')!=L(1/x**2-1/Abs(x),0,'-')"
-          ]
-        }
-      }
-    },
-    {
-      "slug": "mg-1-6-05",
-      "title": "Κατακόρυφες ασύμπτωτες ρητής",
-      "level": "G",
-      "difficulty": 3,
-      "objectives": ["1.6.3", "1.6.1", "1.4.2"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x^2-x-2}{x^2-3x+2}$, με πεδίο ορισμού $\\mathbb{R}\\setminus\\{1,2\\}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Να υπολογίσετε το $\\lim_{x\\to2}f(x)$.",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "Ποιο είναι το $\\lim_{x\\to1^+}f(x)$;",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "Η ευθεία $x=2$ είναι κατακόρυφη ασύμπτωτη της $C_f$.",
-            "answerRef": "c"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": 3,
-            "tolerance": 0.001
-          },
-          "b": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 0
-          },
-          "c": {
-            "kind": "true_false",
-            "correct": false
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Παραγοντοποιούμε: $x^2-x-2=(x-2)(x+1)$ και $x^2-3x+2=(x-1)(x-2)$. Άρα $f(x)=\\dfrac{x+1}{x-1}$ για $x\\neq1,2$."
-          },
-          {
-            "markdown": "α) $\\lim_{x\\to2}f(x)=\\dfrac{3}{1}=3$."
-          },
-          {
-            "markdown": "β) Όταν $x\\to1^+$: $x+1\\to2>0$ και $x-1\\to0^+$, άρα $\\lim_{x\\to1^+}f(x)=+\\infty$."
-          },
-          {
-            "markdown": "γ) Το όριο στο $2$ είναι πεπερασμένο, άρα η $x=2$ **δεν** είναι κατακόρυφη ασύμπτωτη (η πρόταση είναι **Λάθος**). Ασύμπτωτη είναι η $x=1$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L((x**2-x-2)/(x**2-3*x+2),2)"
-        },
-        "b": {
-          "py": [
-            "L((x+1)/(x-1),1,'+')==oo",
-            "L((x+1)/(x-1),1,'+')==-oo",
-            "L((x+1)/(x-1),1,'+')==0",
-            "False==True"
-          ]
-        },
-        "c": {
-          "py": "Abs(L((x**2-x-2)/(x**2-3*x+2),2,'+'))==oo"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-6-06",
-      "title": "Παράμετρος και μη πεπερασμένο όριο",
+      "slug": "ex-1-6-01",
+      "title": "Ρητή συνάρτηση με δύο παραμέτρους",
       "level": "G",
       "difficulty": 4,
-      "objectives": ["1.6.1", "1.6.2"],
+      "objectives": ["1.6.3", "1.6.2", "1.3.3"],
       "defs": {
-        "sol": "solveset(3+a>0,a,S.Reals)"
+        "f": "Lambda(x,(2*x**2-x-1)/(x**2-3*x+2))"
       },
       "body": {
         "blocks": [
           {
             "type": "text",
-            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x^2+\\lambda x+2}{(x-1)^2}$, $x\\neq1$, $\\lambda\\in\\mathbb{R}$."
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{2x^2+ax+b}{x^2-3x+2}$ με $a,b\\in\\mathbb{R}$, για την οποία ισχύει $\\displaystyle\\lim_{x\\to1}f(x)=-3$."
           },
           {
             "type": "part",
             "label": "α",
-            "prompt": "Για ποιες τιμές του $\\lambda$ ισχύει $\\lim_{x\\to1}f(x)=+\\infty$;",
+            "prompt": "Να βρείτε τα $a$ και $b$: $a=$ ___ , $b=$ ___ .",
             "answerRef": "a"
           },
           {
             "type": "part",
             "label": "β",
-            "prompt": "Για $\\lambda=-3$ υπάρχει το $\\lim_{x\\to1}f(x)$.",
+            "prompt": "Να βρείτε ποιες από τις παρακάτω ευθείες είναι ασύμπτωτες της $C_f$.",
             "answerRef": "b"
           },
           {
             "type": "part",
             "label": "γ",
-            "prompt": "Για $\\lambda=-3$, να υπολογίσετε το $\\displaystyle\\lim_{x\\to1^+}\\big((x-1)f(x)\\big)$.",
-            "answerRef": "c"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "mcq",
-            "options": ["$\\lambda>-3$", "$\\lambda<-3$", "$\\lambda=-3$", "για κάθε $\\lambda$"],
-            "correct": 0
-          },
-          "b": {
-            "kind": "true_false",
-            "correct": false
-          },
-          "c": {
-            "kind": "numeric",
-            "value": -1,
-            "tolerance": 0.001
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "α) Όταν $x\\to1$: $(x-1)^2\\to0^+$ και ο αριθμητής τείνει στο $3+\\lambda$. Αν $3+\\lambda>0$ το όριο είναι $+\\infty$. Αν $3+\\lambda<0$ είναι $-\\infty$."
-          },
-          {
-            "markdown": "Αν $\\lambda=-3$ ο αριθμητής είναι $x^2-3x+2=(x-1)(x-2)$ και το όριο πρέπει να μελετηθεί χωριστά. Άρα $\\lambda>-3$."
-          },
-          {
-            "markdown": "β) Για $\\lambda=-3$: $f(x)=\\dfrac{(x-1)(x-2)}{(x-1)^2}=\\dfrac{x-2}{x-1}$. Όταν $x\\to1^+$: $\\dfrac{-1}{0^+}\\to-\\infty$. Όταν $x\\to1^-$: $\\dfrac{-1}{0^-}\\to+\\infty$. Τα πλευρικά όρια διαφέρουν, άρα το όριο δεν υπάρχει (**Λάθος**)."
-          },
-          {
-            "markdown": "γ) $(x-1)f(x)=x-2\\to-1$ καθώς $x\\to1^+$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": [
-            "sol==Interval.open(-3,oo)",
-            "sol==Interval.open(-oo,-3)",
-            "sol==FiniteSet(-3)",
-            "sol==S.Reals"
-          ]
-        },
-        "b": {
-          "py": "L((x**2-3*x+2)/(x-1)**2,1,'+')==L((x**2-3*x+2)/(x-1)**2,1,'-')"
-        },
-        "c": {
-          "py": "L((x-1)*(x**2-3*x+2)/(x-1)**2,1,'+')"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-6-07",
-      "title": "Διαφορές κλασμάτων και αόριστες μορφές",
-      "level": "G",
-      "difficulty": 4,
-      "objectives": ["1.6.2"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Να υπολογίσετε τα παρακάτω όρια."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "$\\displaystyle\\lim_{x\\to1}\\left(\\dfrac{1}{1-x}-\\dfrac{2}{1-x^2}\\right)$",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "$\\displaystyle\\lim_{x\\to0}\\left(\\dfrac{1}{x^2}-\\dfrac{1}{x^2+x}\\right)$",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "$\\displaystyle\\lim_{x\\to0^+}\\left(\\dfrac{1}{x}-\\dfrac{1}{\\sqrt x}\\right)$",
-            "answerRef": "c"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": -0.5,
-            "tolerance": 0.001
-          },
-          "b": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 0
-          },
-          "c": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 0
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "α) $\\dfrac{1}{1-x}-\\dfrac{2}{1-x^2}=\\dfrac{(1+x)-2}{1-x^2}=\\dfrac{x-1}{(1-x)(1+x)}=-\\dfrac{1}{1+x}\\to-\\dfrac12$."
-          },
-          {
-            "markdown": "β) $\\dfrac{1}{x^2}-\\dfrac{1}{x^2+x}=\\dfrac{x^2+x-x^2}{x^2(x^2+x)}=\\dfrac{x}{x^3(x+1)}=\\dfrac{1}{x^2(x+1)}$. Όταν $x\\to0$: $x^2(x+1)\\to0^+$ (κοντά στο $0$ ο $x+1>0$), άρα το όριο είναι $+\\infty$."
-          },
-          {
-            "markdown": "γ) $\\dfrac1x-\\dfrac1{\\sqrt x}=\\dfrac{1-\\sqrt x}{x}$. Όταν $x\\to0^+$: αριθμητής $\\to1>0$, παρονομαστής $\\to0^+$. Άρα $+\\infty$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L(1/(1-x)-2/(1-x**2),1)"
-        },
-        "b": {
-          "py": [
-            "L(1/x**2-1/(x**2+x),0)==oo",
-            "L(1/x**2-1/(x**2+x),0)==-oo",
-            "L(1/x**2-1/(x**2+x),0)==0",
-            "L(1/x**2-1/(x**2+x),0,'+')!=L(1/x**2-1/(x**2+x),0,'-')"
-          ]
-        },
-        "c": {
-          "py": [
-            "L(1/x-1/sqrt(x),0,'+')==oo",
-            "L(1/x-1/sqrt(x),0,'+')==-oo",
-            "L(1/x-1/sqrt(x),0,'+')==0",
-            "False==True"
-          ]
-        }
-      }
-    },
-    {
-      "slug": "mg-1-6-08",
-      "title": "Δύο παράμετροι και κατακόρυφη ασύμπτωτη",
-      "level": "D",
-      "difficulty": 4,
-      "objectives": ["1.6.3", "1.6.1", "1.5.4"],
-      "defs": {
-        "sol": "solve([4-2*a+b,(a-4)/(-5)+1],[a,b],dict=True)[0]"
-      },
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x^2+ax+b}{x^2-x-6}$, $x\\neq-2,3$. Ισχύει $\\displaystyle\\lim_{x\\to-2}f(x)=-1$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Να βρείτε το $a$ (δεδομένου ότι ο αριθμητής μηδενίζεται στο $x=-2$).",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "Να βρείτε το $b$.",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "Ποιο είναι το $\\lim_{x\\to3^+}f(x)$;",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}x\\left(f(x)-2\\right)$.",
             "answerRef": "c"
           },
           {
             "type": "part",
             "label": "δ",
-            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to3^-}\\big((x-3)f(x)\\big)$.",
+            "prompt": "Έστω $g$ η συνάρτηση με τύπο τον απλοποιημένο τύπο της $f$ και πεδίο ορισμού το $\\mathbb{R}\\setminus\\{2\\}$. Να βρείτε το $g^{-1}(x)$.",
             "answerRef": "d"
           }
         ],
         "answers": {
           "a": {
-            "kind": "numeric",
-            "value": 9,
-            "tolerance": 0.001
+            "kind": "fill_blank",
+            "blanks": [
+              ["-1", "−1"],
+              ["-1", "−1"]
+            ]
           },
           "b": {
-            "kind": "numeric",
-            "value": 14,
-            "tolerance": 0.001
+            "kind": "multi_select",
+            "options": ["$x=1$", "$x=2$", "$y=2$", "$y=0$"],
+            "correct": [1, 2]
           },
           "c": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 0
+            "kind": "numeric",
+            "value": 5,
+            "tolerance": 0.001
           },
           "d": {
-            "kind": "numeric",
-            "value": 10,
-            "tolerance": 0.001
+            "kind": "expression",
+            "expected": "\\frac{2x+1}{x-2}"
           }
         }
       },
       "solution": {
         "steps": [
           {
-            "markdown": "α, β) Ο παρονομαστής $x^2-x-6=(x-3)(x+2)$ μηδενίζεται στο $-2$ και το όριο είναι πεπερασμένο, άρα και ο αριθμητής μηδενίζεται: $4-2a+b=0$, δηλαδή $b=2a-4$."
+            "markdown": "α) Ο παρονομαστής μηδενίζεται στο $1$ και το όριο είναι πραγματικός αριθμός, άρα $2x^2+ax+b=f(x)(x^2-3x+2)\\to0$, δηλαδή $2+a+b=0$. Τότε $2x^2+ax-(a+2)=(x-1)(2x+a+2)$ και $f(x)=\\dfrac{2x+a+2}{x-2}\\to-(a+4)=-3$. Άρα $a=-1$, $b=-1$."
           },
           {
-            "markdown": "Τότε $x^2+ax+2a-4=(x+2)(x+a-2)$ (έλεγχος: $(x+2)(x+a-2)=x^2+ax+2a-4$). Άρα για $x\\neq-2,3$: $f(x)=\\dfrac{x+a-2}{x-3}$ και $\\lim_{x\\to-2}f(x)=\\dfrac{a-4}{-5}$."
+            "markdown": "β) $f(x)=\\dfrac{2x+1}{x-2}$, $x\\neq1,2$. Στο $1$ το όριο είναι πεπερασμένο, άρα η $x=1$ δεν είναι ασύμπτωτη. Στο $2$ τα πλευρικά όρια είναι $\\pm\\infty$, άρα η $x=2$ είναι κατακόρυφη. Στο $\\pm\\infty$ το όριο είναι $2$, άρα η $y=2$ είναι οριζόντια."
           },
           {
-            "markdown": "Από $\\dfrac{a-4}{-5}=-1$ προκύπτει $a=9$ και $b=14$. Άρα $f(x)=\\dfrac{x+7}{x-3}$."
+            "markdown": "γ) $f(x)-2=\\dfrac{2x+1-2x+4}{x-2}=\\dfrac{5}{x-2}$, άρα $x(f(x)-2)=\\dfrac{5x}{x-2}\\to5$."
           },
           {
-            "markdown": "γ) Όταν $x\\to3^+$: $x+7\\to10>0$, $x-3\\to0^+$, άρα $\\lim_{x\\to3^+}f(x)=+\\infty$. (Η $x=3$ είναι κατακόρυφη ασύμπτωτη.)"
-          },
-          {
-            "markdown": "δ) $(x-3)f(x)=x+7\\to10$."
+            "markdown": "δ) $y=\\dfrac{2x+1}{x-2}\\iff x(y-2)=2y+1$. Για $y\\neq2$: $x=\\dfrac{2y+1}{y-2}$. Άρα $g^{-1}(x)=\\dfrac{2x+1}{x-2}$, δηλαδή $g^{-1}=g$."
           }
         ]
       },
       "checks": {
         "a": {
-          "py": "sol[a]"
+          "support": ["L(f(x),1)==-3"]
         },
         "b": {
-          "py": "sol[b]"
-        },
-        "c": {
           "py": [
-            "L((x+7)/(x-3),3,'+')==oo",
-            "L((x+7)/(x-3),3,'+')==-oo",
-            "L((x+7)/(x-3),3,'+')==0",
-            "False==True"
+            "Abs(L(f(x),1,\"+\"))==oo",
+            "Abs(L(f(x),2,\"+\"))==oo",
+            "L(f(x),oo)==2",
+            "L(f(x),oo)==0"
           ]
         },
-        "d": {
-          "py": "L((x-3)*(x+7)/(x-3),3,'-')"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-6-09",
-      "title": "Απαλοιφή ∞·0 με παράμετρο",
-      "level": "D",
-      "difficulty": 5,
-      "objectives": ["1.6.2", "1.5.1", "1.5.4"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{\\sqrt{x+3}-2}{(x-1)^2}-\\dfrac{\\lambda}{x-1}$, $x>1$, με $\\lambda\\in\\mathbb{R}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Για $\\lambda=0$ ισχύει $\\lim_{x\\to1^+}f(x)=+\\infty$.",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "Να βρείτε την τιμή του $\\lambda$ για την οποία το $\\lim_{x\\to1^+}f(x)$ είναι πραγματικός αριθμός.",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "Για την τιμή αυτή του $\\lambda$, να υπολογίσετε το $\\lim_{x\\to1^+}f(x)$ (δεκαδικός αριθμός).",
-            "answerRef": "c"
-          },
-          {
-            "type": "part",
-            "label": "δ",
-            "prompt": "Για $\\lambda=0$ και $x<1$ κοντά στο $1$ (με $x>-3$) το όριο $\\lim_{x\\to1^-}f(x)$ είναι:",
-            "answerRef": "d"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "true_false",
-            "correct": true
-          },
-          "b": {
-            "kind": "numeric",
-            "value": 0.25,
-            "tolerance": 0.001
-          },
-          "c": {
-            "kind": "numeric",
-            "value": -0.015625,
-            "tolerance": 0.0001
-          },
-          "d": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 1
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Πρώτα απλοποιούμε: $\\sqrt{x+3}-2=\\dfrac{(x+3)-4}{\\sqrt{x+3}+2}=\\dfrac{x-1}{\\sqrt{x+3}+2}$. Άρα $\\dfrac{\\sqrt{x+3}-2}{(x-1)^2}=\\dfrac{1}{(x-1)(\\sqrt{x+3}+2)}$ και $f(x)=\\dfrac{1}{x-1}\\left(\\dfrac{1}{\\sqrt{x+3}+2}-\\lambda\\right)$."
-          },
-          {
-            "markdown": "α) Για $\\lambda=0$ και $x\\to1^+$: $\\dfrac{1}{\\sqrt{x+3}+2}\\to\\dfrac14>0$ και $\\dfrac1{x-1}\\to+\\infty$, άρα $f\\to+\\infty$ (**Σωστό**)."
-          },
-          {
-            "markdown": "β) Η παρένθεση τείνει στο $\\dfrac14-\\lambda$. Αν $\\lambda\\neq\\dfrac14$ το γινόμενο με το $\\dfrac{1}{x-1}$ τείνει σε $\\pm\\infty$. Άρα πρέπει $\\lambda=\\dfrac14$."
-          },
-          {
-            "markdown": "γ) Για $\\lambda=\\dfrac14$: $\\dfrac{1}{\\sqrt{x+3}+2}-\\dfrac14=\\dfrac{4-\\sqrt{x+3}-2}{4(\\sqrt{x+3}+2)}=\\dfrac{2-\\sqrt{x+3}}{4(\\sqrt{x+3}+2)}=\\dfrac{4-(x+3)}{4(\\sqrt{x+3}+2)^2}=\\dfrac{1-x}{4(\\sqrt{x+3}+2)^2}$."
-          },
-          {
-            "markdown": "Άρα $f(x)=-\\dfrac{1}{4(\\sqrt{x+3}+2)^2}\\to-\\dfrac{1}{4\\cdot16}=-\\dfrac{1}{64}$."
-          },
-          {
-            "markdown": "δ) Για $\\lambda=0$ και $x\\to1^-$: ο όρος $\\dfrac{1}{\\sqrt{x+3}+2}\\to\\dfrac14>0$ και $\\dfrac{1}{x-1}\\to-\\infty$, άρα $\\lim_{x\\to1^-}f(x)=-\\infty$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L((sqrt(x+3)-2)/(x-1)**2,1,'+')==oo"
-        },
-        "b": {
-          "py": "solve(Rational(1,4)-lam,lam)[0]"
-        },
         "c": {
-          "py": "L((sqrt(x+3)-2)/(x-1)**2-Rational(1,4)/(x-1),1,'+')"
+          "py": "L(x*(f(x)-2),oo)"
         },
         "d": {
-          "py": [
-            "L((sqrt(x+3)-2)/(x-1)**2,1,'-')==oo",
-            "L((sqrt(x+3)-2)/(x-1)**2,1,'-')==-oo",
-            "L((sqrt(x+3)-2)/(x-1)**2,1,'-')==0",
-            "False==True"
-          ]
+          "py": "(2*x+1)/(x-2)",
+          "support": ["simplify((2*((2*x+1)/(x-2))+1)/((2*x+1)/(x-2)-2)-x)==0"]
         }
       }
     }

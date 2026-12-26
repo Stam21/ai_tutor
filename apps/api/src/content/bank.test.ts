@@ -77,7 +77,7 @@ describe('math roadmap seed', () => {
 describe('importBank', () => {
   it('imports every bank exercise as review (never published), linked to objectives, and is idempotent', async () => {
     const first = await importBank(db);
-    expect(first.imported).toBeGreaterThanOrEqual(80);
+    expect(first.imported).toBeGreaterThanOrEqual(30);
     const rows = await db.select().from(exercise).where(eq(exercise.subject, 'math'));
     expect(rows).toHaveLength(first.imported);
     expect(

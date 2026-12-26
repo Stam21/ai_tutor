@@ -18,10 +18,12 @@ export type Input =
 export type Value = string[];
 export type SelfAssess = 'Σωστό' | 'Μερικώς' | 'Λάθος';
 
-/** Accepts `1,5`, `1.5`, `-0,25`, `−2`, and `1.234,5`; null for anything else. */
+/** Accepts `1,5`, `1.5`, `-0,25`, `−2`, `1.234,5` and `7/8`; null for anything else. */
 export function parseNum(t: string): number | null {
   let s = t.trim().replace(/−/g, '-').replace(/\s/g, '');
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const [, n, d] = /^(-?\d+)\/([1-9]\d*)$/.exec(s) ?? [];
+  if (d) return Number(n) / Number(d);
   return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
 }
 
