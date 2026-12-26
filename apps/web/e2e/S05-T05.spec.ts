@@ -112,6 +112,8 @@ test('two browsers play a full match through a friend link, then review it', asy
   // First question by keyboard only; the focus follows the battle.
   await question(a, 1);
   await expect(a.locator('h1')).toBeFocused();
+  await expect(a.getByTestId('lock')).toBeInViewport({ ratio: 1 });
+  await expect(a.locator('nav.tabs')).toBeHidden();
   await accessible(a, 'question');
   const text = a.locator('.battle-form input[type=text]');
   await a.keyboard.press('Tab');
@@ -123,6 +125,7 @@ test('two browsers play a full match through a friend link, then review it', asy
   await expect(b.getByText(T.opponentLocked)).toBeVisible();
   await answer(b);
   await expect(a.getByTestId('round-result')).toContainText(T.correctAnswer);
+  await expect(a.getByTestId('round-result')).toBeInViewport({ ratio: 1 });
   await accessible(a, 'answer');
   for (let n = 2; n <= 7; n++)
     await Promise.all([a, b].map(async (p) => (await question(p, n), answer(p))));

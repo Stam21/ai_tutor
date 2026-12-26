@@ -33,7 +33,7 @@ function Scoreboard({ s }: { s: Play }) {
         return (
           <li key={i} className="card" data-testid={i === s.me ? 'score-me' : 'score-opponent'}>
             <strong>{i === s.me ? T.you : p?.bot ? T.bot : T.opponent}</strong>
-            {p?.label && <small>{p.label}</small>}
+            {p?.label && <small className="battle-label">{p.label}</small>}
             {p?.rating != null && <small>{T.rating(p.rating)}</small>}
             <span className="pd-big">{s.scores[i]}</span>
             <small className="state">{s.locked[i] && !s.round ? `✓ ${T.lockedMark}` : ' '}</small>
@@ -67,6 +67,27 @@ function Question({ s, onAnswer }: { s: Play; onAnswer: (n: number, a: AnswerPay
       <FocusHeading>{T.question(q.n + 1, s.total)}</FocusHeading>
       {!round && <Timer endsAt={q.endsAt} round={q.round} />}
       <ExerciseRenderer body={q} />
+      <div role="status" id={`fb-${part}`}>
+        {locked && !round && <p className="hint">{T.locked}</p>}
+        {!locked && !round && s.locked[1 - s.me] && <p className="hint">{T.opponentLocked}</p>}
+        {round && mine && theirs && (
+          <div className="card battle-result" data-testid="round-result">
+            <strong className={mine.correct ? 'ok' : 'err'}>{verdictOf(mine)}</strong>
+            {round.correct && (
+              <span>
+                {T.correctAnswer}:{' '}
+                <strong>
+                  <AnswerText input={input} answer={round.correct} />
+                </strong>
+              </span>
+            )}
+            <span>
+              {T.opponentAnswer}: {verdictOf(theirs)}
+            </span>
+          </div>
+        )}
+      </div>
+      {round && <Seconds at={round.nextAt} text={T.nextIn} />}
       <form onSubmit={submit} className="battle-form">
         <AnswerSlot
           part={part}
@@ -91,27 +112,6 @@ function Question({ s, onAnswer }: { s: Play; onAnswer: (n: number, a: AnswerPay
           </button>
         )}
       </form>
-      <div role="status" id={`fb-${part}`}>
-        {locked && !round && <p className="hint">{T.locked}</p>}
-        {!locked && !round && s.locked[1 - s.me] && <p className="hint">{T.opponentLocked}</p>}
-        {round && mine && theirs && (
-          <div className="card battle-result" data-testid="round-result">
-            <strong className={mine.correct ? 'ok' : 'err'}>{verdictOf(mine)}</strong>
-            {round.correct && (
-              <span>
-                {T.correctAnswer}:{' '}
-                <strong>
-                  <AnswerText input={input} answer={round.correct} />
-                </strong>
-              </span>
-            )}
-            <span>
-              {T.opponentAnswer}: {verdictOf(theirs)}
-            </span>
-          </div>
-        )}
-      </div>
-      {round && <Seconds at={round.nextAt} text={T.nextIn} />}
     </>
   );
 }
@@ -124,7 +124,7 @@ export function Arena({
   onAnswer: (n: number, a: AnswerPayload) => void;
 }) {
   return (
-    <div className="battle" data-testid="arena">
+    <div className="battle battle-arena" data-testid="arena">
       <Scoreboard s={s} />
       {s.dropped && (
         <p role="alert" className="notice">

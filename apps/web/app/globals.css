@@ -2270,3 +2270,29 @@ html {
   cursor: pointer;
   color: var(--accent);
 }
+.rank-wrap > .battle-setup {
+  margin-bottom: var(--s4);
+}
+/* 20 seconds per question: on a phone, only the battle is on the screen and the button is always in reach. */
+@media (max-width: 767px) {
+  body:has(.battle-arena) {
+    --tab-h: 0px;
+  }
+  body:has(.battle-arena) :is(.tabs, .footer) {
+    display: none;
+  }
+  .battle-arena {
+    gap: var(--s3);
+  }
+  .battle-arena .battle-score li {
+    padding: var(--s2) var(--s3);
+  }
+  .battle-arena .battle-label {
+    display: none;
+  }
+  .battle-form .btn {
+    position: sticky;
+    bottom: var(--s2);
+    justify-self: stretch;
+  }
+}

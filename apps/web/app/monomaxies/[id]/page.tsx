@@ -93,10 +93,12 @@ export default function MatchReview() {
                             {/* a bot has points but no written answer */}
                             {a.answer && (
                               <>
-                                <AnswerText input={input} answer={a.answer} />{' '}
+                                «<AnswerText input={input} answer={a.answer} />»{' '}
                               </>
                             )}
-                            <span className={a.correct ? 'ok' : 'err'}>{verdictOf(a)}</span>
+                            <span className={a.correct ? 'ok' : 'err'}>
+                              {a.correct ? '✓' : '✗'} {verdictOf(a)}
+                            </span>
                             {(a.answer || a.correct) && (
                               <small>
                                 {' '}
