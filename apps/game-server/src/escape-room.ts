@@ -29,7 +29,7 @@ export class EscapeRoom extends Room {
     const room = await api.escape(p.data.room).catch((e: Error) => {
       throw new ServerError(ErrorCode.APPLICATION_ERROR, e.message);
     });
-    this.roomId = newCode();
+    this.roomId = await newCode();
     this.game = new EscapeGame(room);
     this.onMessage('action', (client, msg) => this.action(client, msg));
     this.clock.setInterval(() => this.game.tick(Date.now()) && this.show(), 500);

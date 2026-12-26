@@ -12,6 +12,7 @@ import {
 } from '@ai-tutor/content-schema';
 import { ESCAPE_ROOMS } from '@ai-tutor/content-schema/escape-rooms';
 import { config, QUESTIONS, timing } from './config.ts';
+import { newCode } from './battle-room.ts';
 import { band, pairUp } from './queue-room.ts';
 import { startServer } from './server.ts';
 
@@ -342,6 +343,13 @@ describe('access', () => {
     await until(() => !matchMaker.getLocalRoomById(ra.roomId));
     await expect((await client('b')).joinById(ra.roomId)).rejects.toThrow();
   });
+});
+
+it('a new room never gets the code of an open one', async () => {
+  const ra = await (await client('a')).create('friend');
+  const codes = [ra.roomId, 'FREE22'];
+  expect(await newCode(() => codes.shift()!)).toBe('FREE22');
+  await ra.leave();
 });
 
 it('the host of a friend battle may drop while waiting, and is back when the friend comes', async () => {

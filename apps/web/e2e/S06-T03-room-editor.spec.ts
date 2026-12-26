@@ -7,6 +7,7 @@ const signIn = async (page: Page, user: 'author' | 'reviewer') =>
 
 test('an author builds a room in the CMS, another publishes it, and students can pick it', async ({
   page,
+  baseURL,
 }) => {
   const title = `Δωμάτιο ${Date.now()}`;
   await signIn(page, 'author');
@@ -54,6 +55,12 @@ test('an author builds a room in the CMS, another publishes it, and students can
   await expect(page.locator('.badge')).toHaveText(el.cms.statusPublished);
   await page.goto('/cms/apodraseis');
   await expect(page.getByRole('link', { name: title })).toBeVisible();
+  // the game needs a student with a school class
+  const student = await page.request.post('/api/auth/sign-in/email', {
+    data: { email: 'test@example.com', password: 'test' },
+    headers: { origin: baseURL! },
+  });
+  expect(student.ok()).toBe(true);
   await page.goto('/apodrasi');
   await page.getByRole('radio', { name: title }).check();
   await page.getByRole('button', { name: el.escape.create }).click();
