@@ -22,6 +22,8 @@ export default defineConfig({
     outDir: at('./dist'),
     emptyOutDir: true,
     chunkSizeWarningLimit: 2000,
+    // Every client component starts with 'use client', which means nothing in a browser build.
+    rolldownOptions: { checks: { moduleLevelDirective: false } },
   },
   plugins: [
     {

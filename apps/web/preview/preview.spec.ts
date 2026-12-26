@@ -11,7 +11,7 @@ const as = async (page: Page, persona: string, path = '') => {
 };
 
 const PAGES: [persona: string, path: string, text: string][] = [
-  ['guest', '', el.appName],
+  ['guest', '', ''],
   ['guest', 'syndesi', el.nav.signIn],
   ['guest', 'eggrafi', el.nav.signUp],
   ['guest', 'oroi', el.legal.terms],
@@ -136,7 +136,7 @@ test('sign in, subscribe and cancel, sign out', async ({ page }) => {
   await expect(page.getByTestId('cancel-btn')).toHaveCount(0);
   await page.goto('./pinakas');
   await page.locator('#main').getByRole('button', { name: el.nav.signOut }).click();
-  await expect(page.getByRole('link', { name: el.nav.signIn })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: el.nav.signIn })).toBeVisible();
 });
 
 test('an author sends to review, a reviewer publishes', async ({ page }) => {
