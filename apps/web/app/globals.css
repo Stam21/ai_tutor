@@ -2518,10 +2518,10 @@ html {
 }
 @media (min-width: 768px) {
   .doors {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .door {
-    min-height: 320px;
+    min-height: 220px;
     padding-right: var(--s5);
   }
   .door .letter {

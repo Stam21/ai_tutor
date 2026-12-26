@@ -104,6 +104,14 @@ main > .lc {
   .problems-head {
     display: none;
   }
+  .ex-row {
+    border: 0;
+    border-radius: 0;
+  }
+  .ex-row:hover {
+    transform: none;
+    box-shadow: none;
+  }
   .ex-row a {
     display: grid;
     grid-template-columns: 20px minmax(0, 1fr) auto;

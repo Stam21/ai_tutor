@@ -57,6 +57,7 @@ function TryOne() {
           <button
             key={o}
             type="button"
+            aria-label={o.replace(/[${}]/g, '').replace('\\neq', '≠')} // browsers take no name for a button from MathML
             aria-pressed={picked === i}
             className={picked === i ? (right ? 'yes' : 'no') : undefined}
             onClick={() => setPicked(i)}
@@ -186,7 +187,9 @@ export function Landing() {
             {TEAM.map(([name, tone, clue], i) => (
               <div key={name} className="team-side">
                 <span className="team-clue">
-                  <Rich src={clue} />
+                  <span>
+                    <Rich src={clue} />
+                  </span>
                 </span>
                 <Letter name={name} tone={tone} className={`bob b${i + 1}`} />
               </div>

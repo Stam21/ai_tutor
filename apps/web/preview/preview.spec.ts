@@ -185,8 +185,11 @@ test('an escape with two simulated team mates, up to the open door', async ({ pa
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.setViewportSize({ width, height: 800 });
         await page.emulateMedia({ colorScheme });
-        const { scrollWidth, clientWidth } = await page.evaluate(() => document.documentElement);
-        expect(scrollWidth, `${name} ${width}`).toBeLessThanOrEqual(clientWidth);
+        const over = await page.evaluate(() => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          return scrollWidth - clientWidth;
+        });
+        expect(over, `${name} ${width}`).toBeLessThanOrEqual(0);
         await page.evaluate(AXE);
         const bad = await page.evaluate(async () =>
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axe on an untyped window

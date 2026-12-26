@@ -43,7 +43,7 @@
           "a": {
             "kind": "matching",
             "left": ["$A$", "$B$", "$\\Gamma$"],
-            "right": ["$CH_3CH=CHCH_3$", "$CH_3COCH_2CH_3$", "$CH_3CH(OH)CH_2CH_3$"],
+            "right": ["$CH_3CH=CHCH_3$", "$CH_3COCH_2CH_3$", "$CH_3CH(OH)C_2H_5$"],
             "pairs": [
               [0, 0],
               [1, 2],
