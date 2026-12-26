@@ -24,7 +24,7 @@ export function Problems({
   label?: string;
 }) {
   return (
-    <div className="problems">
+    <div className={solved.length ? 'problems' : 'problems no-state'}>
       <div className="problems-head" aria-hidden="true">
         <span />
         <span>{T.colTitle}</span>

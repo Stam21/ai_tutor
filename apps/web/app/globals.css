@@ -864,7 +864,8 @@ details[open] > summary .chev {
   padding: 0 var(--s3);
   border-radius: var(--radius-sm);
   font-size: 15px;
-  background: var(--card);
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--fg);
   text-decoration: none;
 }
@@ -966,6 +967,35 @@ details[open] > summary .chev {
 }
 .subject-tabs a:focus-visible {
   outline-offset: -3px;
+}
+@media (max-width: 767px) {
+  .no-state .ex-row a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .no-state .ex-state {
+    display: none;
+  }
+  .no-state .ex-tags {
+    grid-column: 1;
+  }
+  .no-state .ex-row .lvl {
+    grid-column: 2;
+  }
+  /* the chosen subject next to «Όλα», not somewhere off the screen */
+  .subject-tabs a:not(:first-child, [aria-current='page']) {
+    order: 1;
+  }
+  /* problems before the chapters */
+  .browse:has(.chapters) > aside {
+    display: contents;
+  }
+  .browse #chapters-h,
+  .browse .chapters {
+    order: 1;
+  }
+  .browse #chapters-h {
+    margin: var(--s3) 0 0;
+  }
 }
 @media (min-width: 768px) {
   .problems-head,
@@ -1944,7 +1974,6 @@ html {
   margin-bottom: 0;
 }
 .pd .chip {
-  border: 0;
   font: inherit;
   cursor: pointer;
 }
