@@ -12,15 +12,15 @@ const CURVE = 'M-20 470C70 470 90 300 180 300S290 420 360 420 430 130 520 130H66
 
 /** A function graph as a climb: the letters on its extrema, the 20 on the plateau. */
 const Climb = () => (
-  <svg className="climb" viewBox="0 0 640 520" role="img" aria-label={T.pictureAlt}>
+  <svg className="climb" viewBox="0 -50 640 570" role="img" aria-label={T.pictureAlt}>
     <path className="climb-back" d="M-20 380C120 380 150 210 280 230S430 60 660 40V520H-20Z" />
     <path className="climb-hill" d={`${CURVE}V520H-20Z`} />
     <path className="climb-line" d={CURVE} pathLength={1} />
     <path className="climb-tangent" d="M96 300H264M286 420H434" />
     <g className="flag">
-      <path d="M612 130V22" />
-      <path className="flag-cloth" d="M612 24H532l16 25-16 25h80Z" />
-      <text x="584" y="60">
+      <path d="M612 130V-46" />
+      <path className="flag-cloth" d="M612 -44H532l16 25-16 25h80Z" />
+      <text x="584" y="-8">
         20
       </text>
     </g>
@@ -38,7 +38,7 @@ const Climb = () => (
     </g>
     <Letter name="omega" tone="mint" x="308" y="319" width="104" height="104" className="bob b2" />
     <Letter name="sigma" tone="coral" x="126" y="197" width="106" height="106" className="bob b1" />
-    <Letter name="pi" tone="sun" x="470" y="12" width="124" height="124" className="bob b3" />
+    <Letter name="pi" tone="sun" x="466" y="12" width="124" height="124" className="bob b3" />
   </svg>
 );
 
@@ -65,7 +65,12 @@ function TryOne() {
         ))}
       </div>
       <div role="status">
-        {picked !== null && (
+        {picked === null ? (
+          <div className="try-out try-hint">
+            <Letter name="phi" tone="sky" className="bob" />
+            {T.try.hint}
+          </div>
+        ) : (
           <div key={picked} className={`try-out pop ${right ? 'yes' : 'no'}`}>
             <strong>{right ? T.try.right : T.try.wrong}</strong>
             {right && (

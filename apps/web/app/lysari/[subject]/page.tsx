@@ -7,6 +7,7 @@ import { api, signedIn, subjects, type Card } from '../../../lib/lysari';
 import { Filters, SetChooser, SETS, SOURCES, hrefOf, type F } from './filters';
 import { Breadcrumb } from '../breadcrumb';
 import { ChevronIcon } from '../../icons';
+import { PageHead, subjectHead } from '../../letters';
 
 const PAGE = 10;
 type Tree = { books: { chapters: { id: number; title: string }[] }[] };
@@ -84,11 +85,11 @@ export default async function Page({
   return (
     <>
       <Breadcrumb items={[{ label: el.lysari.title, href: '/lysari' }, { label: s.name }]} />
-      <h1>{s.name}</h1>
-      <p className="hint">{el.lysari.count(res.total)}</p>
-      <Link href={`${base}/tree`} className="btn secondary">
-        {el.tree.link}
-      </Link>
+      <PageHead title={s.name} text={el.lysari.count(res.total)} {...subjectHead(slug)}>
+        <Link href={`${base}/tree`} className="btn ink">
+          {el.tree.link}
+        </Link>
+      </PageHead>
       <div className="browse">
         <aside aria-label={el.lysari.filters}>
           <SetChooser base={base} f={eff} />
@@ -152,7 +153,7 @@ export default async function Page({
                   <Link href={`/lysari/askisi/${x.id}?from=${encodeURIComponent(from)}`}>
                     <span className="ex-main">
                       <strong>{x.title}</strong>
-                      {x.source && <small>{x.source}</small>}
+                      {x.source && <small>{el.lysari.sourceName(x.source)}</small>}
                     </span>
                     <span className="dots" aria-hidden="true">
                       {[1, 2, 3, 4, 5].map((n) => (

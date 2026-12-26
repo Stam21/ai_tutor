@@ -177,6 +177,17 @@ main:has(.landing) {
   border-radius: 18px;
   background: var(--card);
 }
+.try-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 116px;
+  font-size: 18px;
+}
+.try-hint .letter {
+  flex: none;
+  width: 72px;
+}
 .try-out ol {
   margin: var(--s2) 0 0;
   padding-left: 1.3em;
@@ -184,6 +195,9 @@ main:has(.landing) {
 .duel-band {
   background-color: var(--coral);
   color: var(--ink);
+}
+.duel-band .btn {
+  margin-top: var(--s5);
 }
 .duel {
   display: grid;
@@ -363,7 +377,7 @@ main:has(.landing) {
     animation-delay: -3s;
   }
   .flag-cloth {
-    transform-origin: 612px 49px;
+    transform-origin: 612px -19px;
     animation: wave 2.4s ease-in-out infinite;
   }
   .duel-time span {

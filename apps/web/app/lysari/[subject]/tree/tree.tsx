@@ -73,7 +73,7 @@ export function SectionDetails({
                   <Link href={`/lysari/askisi/${x.id}?from=${encodeURIComponent(from)}`}>
                     <span className="ex-main">
                       <strong>{x.title}</strong>
-                      {x.source && <small>{x.source}</small>}
+                      {x.source && <small>{el.lysari.sourceName(x.source)}</small>}
                     </span>
                     <span className="dots" aria-hidden="true">
                       {[1, 2, 3, 4, 5].map((n) => (

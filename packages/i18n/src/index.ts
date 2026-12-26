@@ -4,7 +4,7 @@ export const el = {
   tagline: 'Εξάσκηση, μονομαχίες και escape rooms για τις Πανελλαδικές.',
   nav: {
     home: 'Αρχική',
-    dashboard: 'Ο πίνακάς μου',
+    dashboard: 'Πίνακας',
     leaderboard: 'Κατάταξη',
     battles: 'Μονομαχίες',
     signIn: 'Σύνδεση',
@@ -62,6 +62,7 @@ export const el = {
       correct: 1,
       right: 'Σωστό!',
       wrong: 'Όχι ακόμα. Δοκίμασε άλλη απάντηση.',
+      hint: 'Διάλεξε μια απάντηση.',
       steps: ['Κανόνας της δύναμης: (xⁿ)′ = n·xⁿ⁻¹', 'Για n = 2: (x²)′ = 2x'],
     },
     battleTitle: 'Προκάλεσε έναν συμμαθητή σου',

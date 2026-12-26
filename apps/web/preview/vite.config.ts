@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const at = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+// stands in for every uploaded picture: an <img> address does not go through the mock API
+const graph = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#fff"/><path d="M160 10V190M20 170H300" stroke="#50567c" stroke-width="2"/><path d="M80 18Q160 322 240 18" fill="none" stroke="#2b3fe0" stroke-width="4"/></svg>')}`;
 let base = '/'; // set with --base, e.g. /ai_tutor/ on GitHub Pages
 
 export default defineConfig({
@@ -34,6 +36,7 @@ export default defineConfig({
         if (!id.startsWith(at('../app/')) || !/\.tsx?$/.test(id)) return;
         return code
           .replaceAll('window.location.assign(', 'window.__previewAssign(')
+          .replaceAll('`/api/media/${encodeURIComponent(id)}`', JSON.stringify(graph))
           .replaceAll("'/mathlive-fonts'", `'${base}mathlive-fonts'`);
       },
     },

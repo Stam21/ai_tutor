@@ -38,17 +38,17 @@ export function Letter({
   );
 }
 
-const LOOKS: Record<string, [Tone, string]> = {
-  ngl: ['coral', 'Αα'],
-  math: ['sun', '√x'],
-  physics: ['sky', 'F⃗'],
-  chemistry: ['mint', 'H₂O'],
-  biology: ['mint', 'DNA'],
-  'ancient-greek': ['sun', 'ᾦ'],
-  history: ['coral', '1821'],
-  latin: ['sky', 'Qq'],
-  economics: ['mint', '€'],
-  informatics: ['sky', '{ }'],
+const LOOKS: Record<string, [Tone, string, LetterName]> = {
+  ngl: ['coral', 'Αα', 'omega'],
+  math: ['sun', '√x', 'sigma'],
+  physics: ['sky', 'F⃗', 'phi'],
+  chemistry: ['mint', 'H₂O', 'delta'],
+  biology: ['mint', 'DNA', 'omega'],
+  'ancient-greek': ['sun', 'ᾦ', 'omega'],
+  history: ['coral', '1821', 'phi'],
+  latin: ['sky', 'Qq', 'delta'],
+  economics: ['mint', '€', 'sigma'],
+  informatics: ['sky', '{ }', 'pi'],
 };
 /** Colour and sign of a subject; unknown ones get their first letter. */
 export function SubjectTile({ slug, name }: { slug: string; name: string }) {
@@ -60,18 +60,26 @@ export function SubjectTile({ slug, name }: { slug: string; name: string }) {
   );
 }
 
+/** Tone and letter of a subject's own pages. */
+export const subjectHead = (slug: string): { tone: Tone; letter: LetterName } => {
+  const [tone, , letter] = LOOKS[slug] ?? ['sun', '', 'pi'];
+  return { tone, letter };
+};
+
 /** Coloured head of a page, on graph paper, with one of the letters. */
 export function PageHead({
   title,
   text,
   tone,
   letter,
+  h1,
   children,
 }: {
   title: string;
   text?: string;
   tone: Tone;
   letter: LetterName;
+  h1?: React.Ref<HTMLHeadingElement>; // for pages that move the focus to their title
   children?: React.ReactNode;
 }) {
   // on its own colour a letter would disappear
@@ -79,7 +87,9 @@ export function PageHead({
   return (
     <div className={`page-head graph tone-${tone}`}>
       <div>
-        <h1>{title}</h1>
+        <h1 ref={h1} tabIndex={h1 ? -1 : undefined}>
+          {title}
+        </h1>
         {text && <p>{text}</p>}
         {children}
       </div>

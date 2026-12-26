@@ -652,7 +652,7 @@ textarea {
   }
 }
 .skip {
-  position: absolute;
+  position: fixed;
   left: var(--s2);
   top: -100px;
   z-index: 30;
@@ -946,7 +946,6 @@ details[open] > summary .chev {
   display: grid;
   gap: var(--s3);
   justify-items: start;
-  max-width: 44rem;
 }
 .tree-wrap > * {
   max-width: 100%;
@@ -1115,10 +1114,6 @@ details[open] > summary .chev {
     align-items: start;
     gap: var(--s5);
   }
-  .browse aside {
-    position: sticky;
-    top: 80px;
-  }
   .chapters .chev {
     display: none;
   }
@@ -1205,10 +1200,6 @@ details[open] > summary .chev {
   outline-offset: 2px;
 }
 @media (min-width: 768px) {
-  .browse aside {
-    max-height: calc(100vh - 96px);
-    overflow-y: auto;
-  }
   .filters summary {
     pointer-events: none;
     cursor: default;
@@ -1714,9 +1705,6 @@ html {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.lib {
-  max-width: 44rem;
-}
 .lib-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1764,6 +1752,7 @@ html {
 }
 .title-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
@@ -1953,10 +1942,8 @@ html {
 }
 .heat-cell {
   min-height: 64px;
-  padding: var(--s2);
+  padding: var(--s3);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  border-left-width: 4px;
   color: var(--fg);
   display: grid;
   gap: 2px;
@@ -1981,23 +1968,19 @@ html {
 }
 .heat-1 {
   background: var(--heat-1);
-  border-left-color: var(--err);
 }
 .heat-2 {
   background: var(--heat-2);
-  border-left-color: var(--warn-fg);
 }
 .heat-3 {
   background: var(--heat-3);
-  border-left-color: var(--ok);
 }
 .heat-4 {
   background: var(--heat-4);
-  border-left-color: var(--ok);
 }
 .heat-none {
   background: var(--card);
-  border-style: dashed;
+  border: 1px dashed var(--border);
 }
 .heat-legend {
   list-style: none;
@@ -2039,7 +2022,6 @@ html {
 }
 .pd .list {
   margin: var(--s2) 0 0;
-  max-width: 44rem;
 }
 .pd-practice {
   display: inline-flex;
@@ -2051,7 +2033,6 @@ html {
 @media (min-width: 768px) {
   .pd-top {
     grid-template-columns: 1.2fr 2fr;
-    align-items: start;
   }
   .pd-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2064,6 +2045,7 @@ html {
 /* /katataxi */
 .rank-wrap {
   max-width: 44rem;
+  margin-inline: auto;
 }
 .rank-list,
 .badge-grid {
@@ -2149,9 +2131,6 @@ html {
   }
 }
 @media (min-width: 768px) {
-  .browse aside {
-    max-height: calc(100vh - 80px);
-  }
   .browse aside form,
   .filters-body {
     gap: var(--s2);
@@ -2225,6 +2204,7 @@ html {
 }
 .battle {
   max-width: 44rem;
+  margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s4);
@@ -2559,8 +2539,61 @@ html {
   background: var(--heat-3);
   border-color: transparent;
 }
+.pd-stats .card:nth-child(4) {
+  background: var(--accent-soft);
+  border-color: transparent;
+}
 .pd-stats .pd-lbl {
   color: var(--fg);
+}
+.account-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+}
+.account-card > * {
+  margin: 0;
+}
+.cms-list > .row {
+  margin-bottom: var(--s4);
+}
+/* the radio shows the choice, and a tick does not fit next to it on a phone */
+.segopt:has(input:checked) > span::before {
+  content: none;
+}
+@media (max-width: 767px) {
+  .pd-stats .card:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 479px) {
+  .account.parent .account-btn > :last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 768px) {
+  .player {
+    grid-template-rows: auto 1fr;
+  }
+  .player-answer {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .lobby {
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lobby
+    > :is(.page-head, .error, .notice, .player-error, .skeleton-card, [data-testid='invited']) {
+    grid-column: 1 / -1;
+  }
+  .lobby > .card {
+    align-content: start;
+  }
 }
 .rank-list > .rank-row:not(.me):nth-child(1) {
   background: var(--sun);

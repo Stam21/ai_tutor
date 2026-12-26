@@ -5,6 +5,7 @@ import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 import { StarIcon } from '../icons';
 import { SignInPrompt } from './signin-prompt';
+import { PageHead } from '../letters';
 
 type Kind = 'bookmarks' | 'mistakes';
 type Item = { id: number; title: string | null; subject: string };
@@ -145,12 +146,13 @@ export function LibraryList({ kind }: { kind: Kind }) {
 
   return (
     <div className="lib" data-testid={`library-${kind}`}>
-      <h1 ref={h1} tabIndex={-1}>
-        {t}
-      </h1>
-      <p className="hint">
-        {kind === 'bookmarks' ? el.library.bookmarksIntro : el.library.mistakesIntro}
-      </p>
+      <PageHead
+        h1={h1}
+        title={t}
+        text={kind === 'bookmarks' ? el.library.bookmarksIntro : el.library.mistakesIntro}
+        tone={kind === 'bookmarks' ? 'sky' : 'coral'}
+        letter={kind === 'bookmarks' ? 'phi' : 'omega'}
+      />
       <div role="status" className="sr" data-testid="library-status">
         {status}
       </div>

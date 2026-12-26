@@ -134,7 +134,7 @@ function Setup({
         </form>
       )}
       <form
-        className="battle-setup"
+        className="card battle-setup"
         onSubmit={(e) => {
           e.preventDefault();
           const c = parseCode(code);
@@ -329,7 +329,7 @@ export function Battles({ code: raw }: { code?: string }) {
       );
     case 'setup':
       return (
-        <div className="battle">
+        <div className="battle lobby">
           <PageHead title={T.title} text={T.intro} tone="coral" letter="sigma" />
           {invited && (
             <section className="card battle-setup" data-testid="invited">

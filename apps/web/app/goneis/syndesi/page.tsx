@@ -1,5 +1,6 @@
 import { el } from '@ai-tutor/i18n';
 import { AcceptLink } from './accept-link';
+import { PageHead } from '../../letters';
 
 export default async function AcceptParentLink({
   searchParams,
@@ -9,7 +10,7 @@ export default async function AcceptParentLink({
   const { token } = await searchParams;
   return (
     <div className="pd">
-      <h1>{el.parent.acceptTitle}</h1>
+      <PageHead title={el.parent.acceptTitle} tone="cobalt" letter="omega" />
       {token ? (
         <AcceptLink token={token} />
       ) : (

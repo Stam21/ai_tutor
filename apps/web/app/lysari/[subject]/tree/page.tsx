@@ -5,6 +5,7 @@ import { el } from '@ai-tutor/i18n';
 import { api, subjects } from '../../../../lib/lysari';
 import { Breadcrumb } from '../../breadcrumb';
 import { ChevronIcon } from '../../../icons';
+import { PageHead, subjectHead } from '../../../letters';
 import { SectionDetails } from './tree';
 
 type Tree = {
@@ -50,12 +51,12 @@ export default async function Page({
           { label: el.tree.title },
         ]}
       />
-      <h1>{s.name}</h1>
-      <p className="hint">{el.tree.intro}</p>
-      <div className="tree-wrap">
-        <Link href={`/lysari/${slug}`} className="btn secondary">
+      <PageHead title={s.name} text={el.tree.intro} {...subjectHead(slug)}>
+        <Link href={`/lysari/${slug}`} className="btn ink">
           {el.tree.back}
         </Link>
+      </PageHead>
+      <div className="tree-wrap">
         {chapters.length === 0 ? (
           <p className="notice">{el.tree.empty}</p>
         ) : (
