@@ -25,7 +25,14 @@ for (const [persona, path] of PAGES)
           ...(
             await page.evaluate(() => {
               const { scrollWidth, clientWidth } = document.documentElement;
-              if (scrollWidth <= clientWidth) return [];
+              const spills = [...document.querySelectorAll('button .katex')]
+                .filter(
+                  (e) =>
+                    e.getBoundingClientRect().right >
+                    e.closest('button')!.getBoundingClientRect().right,
+                )
+                .map((e) => `spills out of its button: ${e.textContent}`);
+              if (scrollWidth <= clientWidth) return spills;
               return [...document.querySelectorAll('body *')]
                 .filter((e) => e.getBoundingClientRect().right > clientWidth + 0.5)
                 .slice(0, 5)

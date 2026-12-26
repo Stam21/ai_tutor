@@ -1612,7 +1612,7 @@ html {
 /* S03-T18 matching input */
 .match-cols {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(6.75rem, 1fr) minmax(min-content, 1fr); /* a formula cannot wrap */
   gap: var(--s2);
 }
 .match-col {
@@ -1650,6 +1650,12 @@ html {
   overflow-wrap: anywhere;
   cursor: pointer;
   box-sizing: border-box;
+}
+@media (max-width: 479px) {
+  .match-btn {
+    padding: 12px 8px;
+    font-size: 15px;
+  }
 }
 .match-btn[aria-pressed='true'] {
   border-color: var(--accent);
@@ -2366,7 +2372,7 @@ html {
   .battle-arena .battle-label {
     display: none;
   }
-  .battle-form .btn {
+  .battle-form > .btn {
     position: sticky;
     bottom: var(--s2);
     justify-self: stretch;
@@ -2522,7 +2528,7 @@ html {
   }
   .door {
     min-height: 220px;
-    padding-right: var(--s5);
+    padding-right: 164px; /* clear of the letter */
   }
   .door .letter {
     width: 150px;

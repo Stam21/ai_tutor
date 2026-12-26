@@ -190,6 +190,7 @@ test('an escape with two simulated team mates, up to the open door', async ({ pa
           return scrollWidth - clientWidth;
         });
         expect(over, `${name} ${width}`).toBeLessThanOrEqual(0);
+        if (name === 'play') await page.getByTestId('submit').click({ trial: true }); // nothing covers it
         await page.evaluate(AXE);
         const bad = await page.evaluate(async () =>
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- axe on an untyped window

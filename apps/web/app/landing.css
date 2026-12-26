@@ -143,7 +143,7 @@ main:has(.landing) {
 }
 .try-opts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
   gap: var(--s3);
 }
 .try-opts button {
