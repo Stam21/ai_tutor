@@ -36,7 +36,14 @@ import {
   removeBookmark,
 } from './library';
 import { dueReviews } from './reviews';
-import { attemptInput, recordAttempt, revealFor, revealInput, startSession } from './practice';
+import {
+  attemptInput,
+  maySee,
+  recordAttempt,
+  revealFor,
+  revealInput,
+  startSession,
+} from './practice';
 
 @Controller('practice')
 export class PracticeController {
@@ -74,14 +81,16 @@ export class PracticeController {
   @UseGuards(EntitlementGuard)
   @HttpCode(200)
   async check(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
-    await this.userId(headers);
+    const userId = await this.userId(headers);
     const p = checkInput.safeParse(raw);
     if (!p.success)
       throw new BadRequestException({
         message: 'Validation failed',
         errors: z.flattenError(p.error),
       });
-    const specs = await getPublishedAnswers(this.db, p.data.exerciseId);
+    const id = p.data.exerciseId;
+    const specs =
+      (await maySee(this.db, userId, { id })) && (await getPublishedAnswers(this.db, id, true));
     if (!specs) throw new NotFoundException();
     const results = await checkAnswers(specs, p.data.answers);
     if (!results) throw new BadRequestException('Unknown sub-question');
@@ -127,9 +136,10 @@ export class PracticeController {
     return p.data;
   }
 
-  private async published(raw: unknown) {
+  private async published(raw: unknown, userId: string) {
     const id = this.parse(exerciseIdParam, raw);
-    if (!(await getPublished(this.db, id))) throw new NotFoundException();
+    if (!(await maySee(this.db, userId, { id })) || !(await getPublished(this.db, id, true)))
+      throw new NotFoundException();
     return id;
   }
 
@@ -140,7 +150,7 @@ export class PracticeController {
     await addBookmark(
       this.db,
       userId,
-      await this.published(this.parse(bookmarkInput, raw).exerciseId),
+      await this.published(this.parse(bookmarkInput, raw).exerciseId, userId),
     );
   }
 
@@ -176,7 +186,7 @@ export class PracticeController {
   ) {
     const userId = await this.userId(headers);
     const { body } = this.parse(noteInput, raw);
-    await putNote(this.db, userId, await this.published(id), body);
+    await putNote(this.db, userId, await this.published(id, userId), body);
     return { body };
   }
 

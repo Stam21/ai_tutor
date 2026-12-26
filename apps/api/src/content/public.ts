@@ -6,12 +6,13 @@ import {
   inArray,
   isNotNull,
   ne,
+  not,
   notInArray,
   sql,
   type SQL,
 } from 'drizzle-orm';
 import { z } from 'zod';
-import type { AnswerSpec } from '@ai-tutor/content-schema';
+import { BATTLE_TAG, isBattleBody, type AnswerSpec, type Block } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
 import { normalizeGreek } from '../text/greek';
 import { exercise, exerciseObjective, exerciseVersion } from './schema';
@@ -45,7 +46,11 @@ export const publicQuery = z
 export type PublicQuery = z.infer<typeof publicQuery>;
 
 // Visible = has a published version and was not archived. A draft/review edit keeps showing the old published version.
-const visible = and(isNotNull(exercise.currentVersionId), ne(exercise.status, 'archived'))!;
+const live = and(isNotNull(exercise.currentVersionId), ne(exercise.status, 'archived'))!;
+const isBattle = arrayContains(exercise.tags, [BATTLE_TAG]);
+// Battle questions are a separate pool that the Λυσάρι never lists.
+const visible = and(live, not(isBattle))!;
+const battlePool = and(live, isBattle)!;
 
 // Statement only: answers (answer spec) and solution are never selected into the response.
 const card = {
@@ -175,7 +180,8 @@ export function publicInputs(spec: Record<string, AnswerSpec>) {
   );
 }
 
-export async function getPublished(db: Db, id: number) {
+/** `battle` also finds battle questions: pass it only for a student who has already met this one. */
+export async function getPublished(db: Db, id: number, battle = false) {
   const [row] = await db
     .select({
       ...card,
@@ -187,7 +193,9 @@ export async function getPublished(db: Db, id: number) {
     })
     .from(exercise)
     .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
-    .where(and(eq(exercise.id, id), visible, isNotNull(exerciseVersion.publishedAt)));
+    .where(
+      and(eq(exercise.id, id), battle ? live : visible, isNotNull(exerciseVersion.publishedAt)),
+    );
   if (!row) return null;
   const { body, spec, ...rest } = row;
   return {
@@ -198,12 +206,14 @@ export async function getPublished(db: Db, id: number) {
 }
 
 /** Server-side only: answer specs (keyed by answerRef) of the published version. Never return this to clients. */
-export async function getPublishedAnswers(db: Db, id: number) {
+export async function getPublishedAnswers(db: Db, id: number, battle = false) {
   const [row] = await db
     .select({ spec: exerciseVersion.answerSpec })
     .from(exercise)
     .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
-    .where(and(eq(exercise.id, id), visible, isNotNull(exerciseVersion.publishedAt)));
+    .where(
+      and(eq(exercise.id, id), battle ? live : visible, isNotNull(exerciseVersion.publishedAt)),
+    );
   return row ? (row.spec as Record<string, AnswerSpec>) : null;
 }
 
@@ -256,7 +266,7 @@ export async function exerciseIdForVersion(db: Db, versionId: number) {
 
 /** Published, visible exercises of a subject slug with their objective ids (for the adaptive picker). */
 // shortcut: loads every published exercise of the subject; push the candidate filter into SQL when subjects exceed a few thousand exercises.
-export async function publishedForSubject(db: Db, subject: string) {
+export async function publishedForSubject(db: Db, subject: string, battle = false) {
   const rows = await db
     .select({
       id: exercise.id,
@@ -265,7 +275,7 @@ export async function publishedForSubject(db: Db, subject: string) {
       difficulty: exercise.difficulty,
     })
     .from(exercise)
-    .where(and(visible, eq(exercise.subject, subject)));
+    .where(and(battle ? battlePool : visible, eq(exercise.subject, subject)));
   const links = rows.length
     ? await db
         .select()
@@ -281,4 +291,91 @@ export async function publishedForSubject(db: Db, subject: string) {
     ...r,
     objectiveIds: links.filter((l) => l.exerciseId === r.id).map((l) => l.objectiveId),
   }));
+}
+
+/** Whether this version belongs to a battle question, and all versions of the same exercise. */
+export async function battleVersionInfo(db: Db, where: { versionId: number } | { id: number }) {
+  const [ex] =
+    'id' in where
+      ? await db.select().from(exercise).where(eq(exercise.id, where.id))
+      : (
+          await db
+            .select({ exercise })
+            .from(exerciseVersion)
+            .innerJoin(exercise, eq(exercise.id, exerciseVersion.exerciseId))
+            .where(eq(exerciseVersion.id, where.versionId))
+        ).map((r) => r.exercise);
+  if (!ex) return null;
+  const versions = await db
+    .select({ id: exerciseVersion.id })
+    .from(exerciseVersion)
+    .where(eq(exerciseVersion.exerciseId, ex.id));
+  return { battle: ex.tags.includes(BATTLE_TAG), versionIds: versions.map((v) => v.id) };
+}
+
+/** Number of battle questions per subject slug. */
+export async function battlePoolSizes(db: Db) {
+  const rows = await db
+    .select({ subject: exercise.subject, n: sql<number>`count(*)::int` })
+    .from(exercise)
+    .where(battlePool)
+    .groupBy(exercise.subject);
+  return new Map(rows.map((r) => [r.subject, r.n]));
+}
+
+export type BattleQuestion = {
+  exerciseId: number;
+  versionId: number;
+  title: string;
+  difficulty: number;
+  blocks: Block[];
+  spec: Record<string, AnswerSpec>;
+};
+
+/**
+ * Server-side only (includes the answer key): `n` battle questions, easiest first.
+ * `seen` lists recently met exercise ids, latest first: they are used only when the pool runs out, oldest first.
+ */
+// shortcut: loads the subject's whole battle pool; pick in SQL when a subject has more than a few thousand questions.
+export async function pickBattleQuestions(
+  db: Db,
+  q: { subject: string; objectiveIds?: number[]; difficulty: number; seen: number[]; n: number },
+): Promise<BattleQuestion[]> {
+  const rows = await db
+    .select({
+      exerciseId: exercise.id,
+      versionId: exerciseVersion.id,
+      title: exercise.title,
+      difficulty: exercise.difficulty,
+      body: exerciseVersion.body,
+    })
+    .from(exercise)
+    .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
+    .where(
+      and(
+        battlePool,
+        eq(exercise.subject, q.subject),
+        q.objectiveIds ? inObjectives(db, q.objectiveIds) : undefined,
+      ),
+    );
+  // 0 = not seen; otherwise the more recent, the higher
+  const recency = (id: number) => {
+    const i = q.seen.indexOf(id);
+    return i < 0 ? 0 : q.seen.length - i;
+  };
+  return rows
+    .map(({ body, ...r }) => {
+      const b = body as { blocks: Block[]; answers: Record<string, AnswerSpec> };
+      return { q: { ...r, blocks: b.blocks, spec: b.answers }, rnd: Math.random() };
+    })
+    .filter((r) => isBattleBody({ blocks: r.q.blocks, answers: r.q.spec }))
+    .sort(
+      (a, b) =>
+        recency(a.q.exerciseId) - recency(b.q.exerciseId) ||
+        Math.abs(a.q.difficulty - q.difficulty) - Math.abs(b.q.difficulty - q.difficulty) ||
+        a.rnd - b.rnd,
+    )
+    .slice(0, q.n)
+    .map((r) => r.q)
+    .sort((a, b) => a.difficulty - b.difficulty);
 }

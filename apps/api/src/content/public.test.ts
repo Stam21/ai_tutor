@@ -213,7 +213,7 @@ describe('public content', () => {
 
     const ctl = new PublicContentController(db, auth as never);
     const res = { setHeader: () => undefined } as never;
-    const detail = JSON.stringify(await ctl.get(pubId, res));
+    const detail = JSON.stringify(await ctl.get(pubId, res, {}));
     const list = JSON.stringify(await ctl.list({ limit: '50' }, {}, res));
     expect(detail).toContain('leak-pub');
     expect(list).toContain('leak-pub');
@@ -222,7 +222,7 @@ describe('public content', () => {
       expect(out).not.toContain('"solution"');
       expect(out).not.toContain('"answerSpec"');
     }
-    await expect(ctl.get(draftId, res)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(ctl.get(draftId, res, {})).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('subject tree route returns 404 for an unknown subject', async () => {

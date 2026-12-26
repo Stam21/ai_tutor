@@ -2,7 +2,7 @@
 
 A Greek-language learning platform for students in Α', Β' and Γ' Λυκείου (ΓΕΛ first, ΕΠΑΛ later) preparing for the Πανελλαδικές Εξετάσεις.
 
-**Active sprint:** [sprint-03-exercise-arena.md](sprint-03-exercise-arena.md) (sprint 02 has open tasks, tracked in Trello)
+**Active sprint:** [sprint-05-quiz-battles.md](sprint-05-quiz-battles.md) (open tasks of earlier sprints are tracked in Trello)
 
 Task status is tracked in each sprint's `## Task Tracker` section (format in `/CLAUDE.md`).
 

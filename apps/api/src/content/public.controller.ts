@@ -17,7 +17,7 @@ import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
-import { solvedVersionIds } from '../practice/practice';
+import { maySee, solvedVersionIds } from '../practice/practice';
 import {
   currentSyllabusObjectiveIds,
   objectiveIdsForChapter,
@@ -98,9 +98,18 @@ export class PublicContentController {
   @Get('exercises/:id') async get(
     @Param('id', ParseIntPipe) id: number,
     @Res({ passthrough: true }) res: Response,
+    @HeadersParam() headers: Record<string, string>,
   ) {
-    const ex = await getPublished(this.db, id);
-    if (!ex) throw new NotFoundException();
+    let ex = await getPublished(this.db, id);
+    if (!ex) {
+      // A battle question: only for a student who has met it, and never in a shared cache.
+      const session = await this.auth.api.getSession({ headers: new Headers(headers) });
+      if (session && (await maySee(this.db, session.user.id, { id })))
+        ex = await getPublished(this.db, id, true);
+      if (!ex) throw new NotFoundException();
+      res.setHeader('Cache-Control', 'private, no-store');
+      return ex;
+    }
     // Keyed by version: a new published version changes the ETag, so revalidation fetches it.
     res.setHeader('ETag', `"ex-${ex.id}-v${ex.version}"`);
     pub(res, 300);

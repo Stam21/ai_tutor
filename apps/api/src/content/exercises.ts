@@ -1,4 +1,4 @@
-import { exerciseBody, solution } from '@ai-tutor/content-schema';
+import { BATTLE_TAG, exerciseBody, isBattleBody, solution } from '@ai-tutor/content-schema';
 import { and, arrayContains, desc, eq, isNull, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../db';
@@ -59,6 +59,22 @@ const bad = (e: z.ZodError): Result<never> => ({
   error: z.flattenError(e),
 });
 
+const battleError = (tags: string[], body: unknown): Result<never> | null =>
+  tags.includes(BATTLE_TAG) && !isBattleBody(body as z.infer<typeof exerciseBody>)
+    ? {
+        ok: false,
+        status: 400,
+        error: {
+          formErrors: [],
+          fieldErrors: {
+            tags: [
+              `Για «${BATTLE_TAG}» χρειάζεται ακριβώς ένα ερώτημα: πολλαπλής επιλογής, Σωστό/Λάθος, αριθμητικό ή έως 2 κενά.`,
+            ],
+          },
+        },
+      }
+    : null;
+
 const insertVersion = (
   db: Db,
   exerciseId: number,
@@ -93,6 +109,8 @@ export async function createExercise(
 ): Promise<Result<unknown>> {
   const p = createInput.safeParse(raw);
   if (!p.success) return bad(p.error);
+  const unfit = battleError(p.data.tags, p.data.body);
+  if (unfit) return unfit;
   const { objectiveIds, ...cols } = p.data;
   if (await db.query.exercise.findFirst({ where: eq(exercise.slug, cols.slug) }))
     return { ok: false, status: 409, error: 'slug exists' };
@@ -119,6 +137,8 @@ export async function updateExercise(
     .where(eq(exerciseVersion.exerciseId, id))
     .orderBy(desc(exerciseVersion.version))
     .limit(1);
+  const unfit = battleError(cols.tags ?? ex.tags, body ?? latest.body);
+  if (unfit) return unfit;
   if (body || sol) {
     const next = {
       body: body ?? (latest.body as typeof body)!,
@@ -222,6 +242,8 @@ export async function transitionExercise(
       .limit(1);
     if (latest.createdBy === userId)
       return { ok: false, status: 403, error: 'creator cannot approve own version' };
+    const unfit = battleError(ex.tags, latest.body);
+    if (unfit) return unfit;
     await db
       .update(exerciseVersion)
       .set({ publishedAt: new Date() })
