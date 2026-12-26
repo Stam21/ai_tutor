@@ -428,6 +428,7 @@ describe('API contract', () => {
       ).status,
     ).toBe(401);
     expect((await hit('GET', '/practice/mistakes', '/practice/mistakes')).status).toBe(401);
+    expect((await hit('GET', '/practice/solved', '/practice/solved')).status).toBe(401);
     expect(
       (await call('POST', '/practice/bookmarks', { ...sc, json: { exerciseId: pubId } })).status,
     ).toBe(204);
@@ -441,6 +442,7 @@ describe('API contract', () => {
     ).toBe(200);
     expect((await call('GET', `/practice/notes/${pubId}`, sc)).body).toMatchObject({ body: 'hi' });
     expect((await call('GET', '/practice/mistakes', sc)).body).toEqual({ exerciseIds: [] });
+    expect((await call('GET', '/practice/solved', sc)).body).toEqual({ exerciseIds: [] });
     expect((await hit('GET', '/practice/reviews/due', '/practice/reviews/due')).status).toBe(401);
     expect((await call('GET', '/practice/reviews/due', sc)).body).toEqual({ reviews: [] });
     expect((await call('DELETE', `/practice/bookmarks/${pubId}`, sc)).status).toBe(204);
