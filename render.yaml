@@ -21,6 +21,8 @@ services:
       - { key: GOOGLE_CLIENT_SECRET, sync: false }
       - { key: APPLE_CLIENT_ID, sync: false }
       - { key: APPLE_CLIENT_SECRET, sync: false }
+      - { key: GAME_SERVER_URL, sync: false }
+      - { key: GAME_SERVER_SECRET, sync: false }
       - { key: STRIPE_SECRET_KEY, sync: false }
       - { key: STRIPE_WEBHOOK_SECRET, sync: false }
       - { key: STRIPE_PRICE_ID, sync: false }
@@ -33,6 +35,18 @@ services:
       - { key: S3_REGION, sync: false }
       - { key: AWS_ACCESS_KEY_ID, sync: false }
       - { key: AWS_SECRET_ACCESS_KEY, sync: false }
+  # One instance. For more, each process needs its own public address: see docs/deploy.md.
+  - type: web
+    name: ai-tutor-game-server
+    runtime: docker
+    dockerfilePath: ./apps/game-server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - { key: API_URL, sync: false }
+      - { key: GAME_SERVER_SECRET, sync: false }
+      - { key: REDIS_URL, sync: false }
+      - { key: PUBLIC_ADDRESS, sync: false }
   - type: web
     name: ai-tutor-math-grader
     runtime: docker

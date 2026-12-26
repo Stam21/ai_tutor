@@ -4,6 +4,7 @@ Greek exam-prep platform (Α'–Γ' Λυκείου). Plan: `sprints/`. Architect
 
 - npm workspaces + Turborepo:
   - `apps/api`: NestJS + Drizzle, embedded PGlite when `DATABASE_URL` is unset.
+  - `apps/game-server`: Colyseus quiz battles, run by Node from TypeScript (no build). Talks to the API only.
   - `apps/web`: Next.js, proxies `/api/*` to the API.
   - `packages/i18n`: Greek strings.
 - Checks: `npx turbo run typecheck test build --filter=<api|web>` (cached, so unchanged work is free).

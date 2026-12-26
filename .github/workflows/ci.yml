@@ -45,6 +45,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker build -f apps/api/Dockerfile -t api .
       - run: docker build -t math-grader apps/math-grader
+      - run: docker build -f apps/game-server/Dockerfile -t game-server .
       - run: pip install pyyaml && python -c "import yaml; yaml.safe_load(open('render.yaml'))"
       - run: "! git grep -nE 'sk_live|sk_test_[A-Za-z0-9]{10}|re_[A-Za-z0-9]{20}' -- ':!.github/workflows/ci.yml'"
       # The built image must boot in production mode with only the names from .env.example (dummy values) and a real Postgres.
@@ -52,9 +53,19 @@ jobs:
         run: |
           docker run -d --name api --network host --env-file apps/api/.env.example \
             -e NODE_ENV=production -e PORT=4000 -e RESEND_API_KEY=dummy -e EMAIL_FROM=ci@example.com \
+            -e GAME_SERVER_SECRET=ci-only-secret-ci-only-secret-ci-only \
             -e DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres api
           for i in $(seq 1 30); do curl -fsS localhost:4000/api/health && exit 0; sleep 2; done
           docker logs api; exit 1
+      # In production mode with Redis, and the API accepts its shared secret.
+      - name: boot game server image in production
+        run: |
+          docker run -d --name redis --network host redis:8
+          docker run -d --name game --network host -e API_URL=http://localhost:4000 \
+            -e REDIS_URL=redis://localhost:6379 -e GAME_SERVER_SECRET=ci-only-secret-ci-only-secret-ci-only game-server
+          for i in $(seq 1 15); do curl -fsS localhost:2567/health && ok=1 && break; sleep 1; done
+          sleep 7; docker logs game
+          [ "$ok" = 1 ] && ! docker logs game 2>&1 | grep -iE 'failed|error'
   e2e-answer-types:
     runs-on: ubuntu-latest
     timeout-minutes: 15

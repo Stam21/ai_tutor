@@ -1,7 +1,7 @@
 # Deploy (free tiers)
 
-Stack: Supabase Postgres, Upstash Redis, Render (api + math-grader), Vercel (web), Resend, Cloudflare DNS, Stripe, Sentry.
-Variable names, meaning and required/optional: `apps/api/.env.example`, `apps/web/.env.example`, `apps/math-grader/.env.example`. Never commit values.
+Stack: Supabase Postgres, Upstash Redis, Render (api + game-server + math-grader), Vercel (web), Resend, Cloudflare DNS, Stripe, Sentry.
+Variable names, meaning and required/optional: `apps/api/.env.example`, `apps/web/.env.example`, `apps/math-grader/.env.example`, `apps/game-server/.env.example`. Never commit values.
 
 ## How a change reaches users
 
@@ -36,11 +36,19 @@ Staging and production each need their own Supabase project, Upstash database an
 
 ## Render
 
-- New > Blueprint, pick this repo and the branch `staging` (a second Blueprint on `production` for production): `render.yaml` creates `ai-tutor-api` and `ai-tutor-math-grader` (Docker). Health check: `/api/health`.
+- New > Blueprint, pick this repo and the branch `staging` (a second Blueprint on `production` for production): `render.yaml` creates `ai-tutor-api`, `ai-tutor-game-server` and `ai-tutor-math-grader` (Docker). Health checks: `/api/health`, `/health`.
 - Fill every `sync: false` variable in the dashboard (see `apps/api/.env.example`).
 - `MATH_GRADER_TOKEN`: same random value on both services. `MATH_GRADER_URL`: the grader's public `https://...onrender.com` URL (free tier has no private network).
 - A free instance sleeps when idle, which pauses the in-process outbox workers and the weekly digest timer: fine for staging, use a paid instance for production.
 - Media: set `S3_BUCKET` and AWS keys (for Supabase Storage also `S3_ENDPOINT`, `S3_PUBLIC_URL` (required whenever `S3_ENDPOINT` is set), `S3_REGION`; keys are the Supabase S3 access keys); otherwise files go to the instance's ephemeral disk.
+
+### Game server (quiz battles)
+
+- Browsers connect to it directly, not through Vercel. On the API set `GAME_SERVER_URL` to its public `https://` address. On the game server set `API_URL` to the API's address. `GAME_SERVER_SECRET` has the same random value (32+ characters) on both.
+- Without these variables battles answer 503 and the rest of the app works.
+- A free instance sleeps when idle and takes about a minute to wake: the first player of the day waits.
+- A deploy or restart ends running matches: they become void, players are told, ratings do not change.
+- **One process is enough at first** (load test: 1,000 concurrent battles, `npm run loadtest -w game-server`). For more, run several services with the same `REDIS_URL`, each with its own hostname in `PUBLIC_ADDRESS` (no scheme): a player must reach the process that holds their room. Not tried yet with real services.
 
 ## Vercel
 
