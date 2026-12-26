@@ -8,7 +8,7 @@ import type { AnswerSpec } from './index.ts';
 export const ESCAPE = {
   minPlayers: 2,
   maxPlayers: 4,
-  timeMs: 25 * 60_000,
+  minutes: { 2: 30, 3: 27, 4: 25 } as Record<number, number>, // a smaller team gets more time
   wrongMs: 30_000,
   shareMs: 15_000,
   hintMs: 60_000,
@@ -16,17 +16,28 @@ export const ESCAPE = {
   log: 6,
 };
 
+export const ESCAPE_OBJECTS = [
+  'board',
+  'bench',
+  'chest',
+  'shelf',
+  'map',
+  'clock',
+  'screen',
+] as const;
+
 type Spec = Extract<AnswerSpec, { kind: 'mcq' | 'numeric' | 'fill_blank' }>;
 export type EscapePuzzle = {
   id: string;
   title: string;
-  object: 'board' | 'bench' | 'chest' | 'shelf' | 'map' | 'clock' | 'screen' | 'door';
+  object: (typeof ESCAPE_OBJECTS)[number] | 'door';
   needs: string[]; // puzzles that open this one
   clues: string[]; // at least two, dealt to different players; none is enough alone
   question: string;
   spec: Spec;
   hint: string;
   solution: string[];
+  section?: string; // "subject/section" of the curriculum that a solution counts for
   digit?: number; // of the door code
   digitFrom?: string;
 };
@@ -95,7 +106,7 @@ export class EscapeGame {
   private finishedAt = 0;
   private wrong = 0;
   private seq = 0;
-  private solved = new Map<string, number>(); // puzzle -> player
+  private solved = new Map<string, { n: number; ms: number }>(); // puzzle -> player, time since the start
   private hinted = new Set<string>();
   private shared = new Set<string>();
   private holder = new Map<string, number>(); // clue "puzzle:index" -> player
@@ -206,7 +217,7 @@ export class EscapeGame {
       for (const p of this.players) if (p.at === 'away') p.at = 'gone';
       this.phase = 'play';
       this.startedAt = now;
-      this.endsAt = now + ESCAPE.timeMs;
+      this.endsAt = now + ESCAPE.minutes[here.length] * 60_000;
       this.deal(this.room.puzzles);
       return true;
     }
@@ -231,7 +242,7 @@ export class EscapeGame {
       this.endsAt -= ESCAPE.hintMs;
       this.note({ n: me.n, kind: 'hint', puzzle: p.id });
     } else if (checkLocal(p.spec, a.answer) === true) {
-      this.solved.set(p.id, me.n);
+      this.solved.set(p.id, { n: me.n, ms: now - this.startedAt });
       me.solved++;
       this.note({ n: me.n, kind: 'solved', puzzle: p.id });
       if (this.solved.size === this.room.puzzles.length) {
@@ -245,6 +256,25 @@ export class EscapeGame {
     }
     this.tick(now);
     return true;
+  }
+
+  /** What to store about a finished run. `ms` of a solution counts from the moment its puzzle opened. */
+  result() {
+    const at = (id: string) => this.solved.get(id)?.ms ?? 0;
+    return {
+      room: this.room.id,
+      won: this.phase === 'won',
+      ms: this.finishedAt - this.startedAt,
+      hints: this.hinted.size,
+      wrong: this.wrong,
+      players: this.players.map((p) => ({
+        id: p.id,
+        shared: p.shared,
+        solved: this.room.puzzles
+          .filter((x) => this.solved.get(x.id)?.n === p.n)
+          .map((x) => ({ puzzle: x.id, ms: at(x.id) - Math.max(0, ...x.needs.map(at)) })),
+      })),
+    };
   }
 
   /** What one player may see. Clues of others stay hidden until shared; answers until solved or over. */
@@ -266,7 +296,7 @@ export class EscapeGame {
       },
       log: this.log,
       puzzles: this.room.puzzles.map((p): EscapePuzzleView => {
-        const by = this.solved.get(p.id);
+        const by = this.solved.get(p.id)?.n;
         const base = { id: p.id, title: p.title, object: p.object };
         if (this.phase === 'lobby' || (!this.over && !this.open(p)))
           return { ...base, state: 'closed' };

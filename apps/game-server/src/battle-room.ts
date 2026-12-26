@@ -248,8 +248,14 @@ export class BattleRoom extends Room {
 }
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I
-export const newCode = () =>
+const randomCode = () =>
   Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+/** A code no open room has: with a taken one Colyseus would seat the creator in the other room. */
+export async function newCode(draw = randomCode) {
+  let code = draw();
+  while (await matchMaker.getRoomById(code)) code = draw();
+  return code;
+}
 
 /** A duel by invitation: the room id is the code. The first to join (its creator) has chosen the subject. */
 export class FriendRoom extends BattleRoom {
@@ -257,8 +263,8 @@ export class FriendRoom extends BattleRoom {
 
   static onAuth = verifyToken;
 
-  onCreate() {
-    this.roomId = newCode();
+  async onCreate() {
+    this.roomId = await newCode();
     void this.setPrivate(true); // reachable by code only
     super.onCreate(undefined as never);
   }

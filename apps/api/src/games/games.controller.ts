@@ -11,16 +11,33 @@ import {
   NotFoundException,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
+  Req,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
 import { z } from 'zod';
 import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
+import { unwrap } from '../content/exercises.controller';
+import { AuthorGuard } from '../identity/author.guard';
 import { gameServerUrl, isGameServer } from './config';
+import {
+  escapeRooms,
+  getRoom,
+  listRooms,
+  moveRoom,
+  myEscapes,
+  openEscape,
+  openInput,
+  runInput,
+  saveRoom,
+  storeRun,
+} from './escape';
 import {
   battleLeaderboard,
   battleOptions,
@@ -77,6 +94,16 @@ export class GamesController {
     return { token, url };
   }
 
+  @Get('escape/rooms')
+  escapeRooms() {
+    return escapeRooms(this.db);
+  }
+
+  @Get('escape/me')
+  async myEscapes(@HeadersParam() headers: Record<string, string>) {
+    return myEscapes(this.db, await this.user(headers));
+  }
+
   @Get('me')
   async me(@HeadersParam() headers: Record<string, string>) {
     return myGames(this.db, await this.user(headers));
@@ -114,6 +141,22 @@ export class InternalGamesController {
     await heartbeat(this.db, parse(heartbeatInput, raw).serverId);
   }
 
+  @Post('escape/open')
+  @HttpCode(200)
+  async openEscape(@Body() raw: unknown, @HeadersParam('authorization') a?: string) {
+    this.check(a);
+    const r = await openEscape(this.db, parse(openInput, raw).room);
+    if (!r) throw new NotFoundException();
+    return r;
+  }
+
+  @Post('escape/runs')
+  @HttpCode(204)
+  async storeRun(@Body() raw: unknown, @HeadersParam('authorization') a?: string) {
+    this.check(a);
+    await storeRun(this.db, parse(runInput, raw));
+  }
+
   @Post('matches')
   async start(@Body() raw: unknown, @HeadersParam('authorization') a?: string) {
     this.check(a);
@@ -142,3 +185,36 @@ export class InternalGamesController {
     await voidMatch(this.db, id);
   }
 }
+
+@Controller('cms/escape-rooms')
+@UseGuards(AuthorGuard)
+export class EscapeRoomsController {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  @Get()
+  list() {
+    return listRooms(this.db);
+  }
+
+  @Get(':id')
+  async get(@Param('id') id: string) {
+    return unwrap(await getRoom(this.db, id));
+  }
+
+  @Post()
+  async create(@Body() raw: unknown, @Req() req: Author) {
+    return unwrap(await saveRoom(this.db, null, raw, req.user.id));
+  }
+
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() raw: unknown, @Req() req: Author) {
+    return unwrap(await saveRoom(this.db, id, raw, req.user.id));
+  }
+
+  @Post(':id/transition')
+  @HttpCode(200)
+  async move(@Param('id') id: string, @Body() raw: unknown, @Req() req: Author) {
+    return unwrap(await moveRoom(this.db, id, raw, req.user.id));
+  }
+}
+type Author = { user: { id: string } };

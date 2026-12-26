@@ -529,6 +529,7 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
           <div
             className="card cms-preview"
             aria-label={el.cms.tabPreview}
+            tabIndex={0}
             aria-live="off"
             role="region"
           >

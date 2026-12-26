@@ -33,3 +33,33 @@
 
 ## Risks
 - Puzzle design is a game-design skill, not just exercise writing. Involve a designer and playtest with students.
+
+## Design decisions
+
+- **Puzzles are written for the room**, not linked to exercises: a co-op puzzle needs clues that are useless alone. Each puzzle names a section of the syllabus, and that is what a solution counts for.
+- **The door code** follows from the authors' rules. A room can only be submitted when its rules leave exactly one order.
+- **Room copies:** authors edit a draft; players get the copy that another author last published.
+- **Mastery:** only for the player who solved the puzzle, in their first run of the room (the end screen shows all solutions).
+- **Team size:** 30, 27 or 25 minutes for 2, 3 or 4 players.
+- Free-text chat waits for the moderation filter of Sprint 7. Uploaded background art per room is not built.
+
+## Task Tracker
+
+### S06-T01 — Co-op escape room game, lobby and four rooms
+- Owner: backend + frontend. Merged in #28.
+
+### S06-T02 — Rooms in the database, results and mastery
+- Owner: backend. Depends on: S06-T01.
+- Acceptance Criteria:
+  - [ ] A draft is refused for review unless it can be finished and the door has exactly one code.
+  - [ ] Nobody publishes a room they edited last.
+  - [ ] A run is stored once, also when it is reported twice.
+  - [ ] A puzzle counts toward mastery only for its solver, and only in that player's first run of the room.
+  - [ ] Account erasure removes the player from the runs.
+
+### S06-T03 — CMS editor for escape rooms, run history
+- Owner: frontend. Depends on: S06-T02.
+- Acceptance Criteria:
+  - [ ] An author builds a room without code changes, another publishes it, and students can pick it (Playwright).
+  - [ ] Mistakes are shown next to the puzzle or the door rules they belong to.
+  - [ ] The setup screen lists the student's last runs.

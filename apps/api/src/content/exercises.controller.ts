@@ -46,7 +46,7 @@ async function readUpload(req: IncomingMessage) {
 
 const uid = (req: { user: { id: string } }) => req.user.id;
 
-function unwrap<T>(r: Result<T>): T {
+export function unwrap<T>(r: Result<T>): T {
   if (r.ok) return r.value;
   if (r.status === 403) throw new ForbiddenException(r.error);
   if (r.status === 404) throw new NotFoundException();

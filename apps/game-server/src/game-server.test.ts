@@ -12,6 +12,7 @@ import {
 } from '@ai-tutor/content-schema';
 import { ESCAPE_ROOMS } from '@ai-tutor/content-schema/escape-rooms';
 import { config, QUESTIONS, timing } from './config.ts';
+import { newCode } from './battle-room.ts';
 import { band, pairUp } from './queue-room.ts';
 import { startServer } from './server.ts';
 
@@ -47,6 +48,10 @@ const stub = http.createServer(async (req, res) => {
       })),
       bot: body.kind === 'bot' ? Array(QUESTIONS).fill({ ms: 20, correct: true }) : null,
     });
+  if (path === 'escape/open') {
+    const room = ESCAPE_ROOMS.find((r) => r.id === body.room);
+    return json(room ? 200 : 404, room ?? {});
+  }
   if (path.endsWith('/result')) return json(resultStatus, { scores: [1, 0], deltas: [24, -24] });
   res.writeHead(204).end();
 });
@@ -147,6 +152,18 @@ describe('escape room', () => {
       await until(() => cards(logs[0], id).state === 'solved');
     }
     expect(last(logs[0])!.phase).toBe('won');
+    await until(() => called('escape/runs').length);
+    await rooms[0].leave();
+    const runs = called('escape/runs');
+    expect(runs).toHaveLength(1);
+    expect(runs[0].body).toMatchObject({ room: 'analysi', won: true });
+    expect(
+      runs[0].body.players.map((p: { id: string; solved: unknown[] }) => [p.id, p.solved.length]),
+    ).toEqual([
+      ['x', 0],
+      ['y', 6],
+      ['z', 0],
+    ]);
   });
 
   it('gives a dropped player the same place and clues back', async () => {
@@ -326,6 +343,13 @@ describe('access', () => {
     await until(() => !matchMaker.getLocalRoomById(ra.roomId));
     await expect((await client('b')).joinById(ra.roomId)).rejects.toThrow();
   });
+});
+
+it('a new room never gets the code of an open one', async () => {
+  const ra = await (await client('a')).create('friend');
+  const codes = [ra.roomId, 'FREE22'];
+  expect(await newCode(() => codes.shift()!)).toBe('FREE22');
+  await ra.leave();
 });
 
 it('the host of a friend battle may drop while waiting, and is back when the friend comes', async () => {

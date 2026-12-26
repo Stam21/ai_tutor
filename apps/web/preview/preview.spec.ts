@@ -235,4 +235,6 @@ test('an escape with two simulated team mates, up to the open door', async ({ pa
   }
   await expect(page.getByRole('heading', { level: 1, name: el.escape.won })).toBeVisible();
   await looks('end');
+  await page.getByRole('button', { name: el.escape.again }).click();
+  await expect(page.getByTestId('past')).toContainText(room.title);
 });

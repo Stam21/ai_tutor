@@ -20,6 +20,7 @@ const payloadSchema = z.object({
   exercise_id: z.number().int().optional(),
 });
 const CONSUMER = 'mastery';
+const COUNTED = ['exercise_attempted', 'battle_answered', 'escape_solved'];
 const STUDENT_RATING = 1500; // shortcut: no per-student Elo yet, items are rated against a fixed 1500 student; add a student rating when adaptive selection needs it
 
 /** Processes one batch; update and ack share a transaction so a crash never double-counts. Returns events read. */
@@ -28,8 +29,7 @@ export async function processMasteryBatch(db: Db, size = 100): Promise<number> {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('progress.mastery-worker'))`);
     const batch = await readBatch(tx, CONSUMER, size);
     for (const row of batch) {
-      if (!['exercise_attempted', 'battle_answered'].includes(row.type) || row.version !== 1)
-        continue;
+      if (!COUNTED.includes(row.type) || row.version !== 1) continue;
       const parsed = payloadSchema.safeParse(row.payload);
       if (!parsed.success) {
         new Logger('MasteryWorker').warn(`skipping malformed outbox row ${row.id}`);

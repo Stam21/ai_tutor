@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "exports": {
     ".": "./src/index.ts",
+    "./escape-draft": "./src/escape-draft.ts",
     "./escape-rooms": "./src/escape-rooms.ts",
     "./sentry-scrub": "./src/sentry-scrub.ts"
   },

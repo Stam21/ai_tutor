@@ -48,7 +48,7 @@ export function ExerciseList() {
         }}
       >
         <h1>{el.cms.title}</h1>
-        <div className="row" style={{ gap: '0.5rem' }}>
+        <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             ref={toggle}
             type="button"
@@ -60,6 +60,9 @@ export function ExerciseList() {
           >
             {el.cms.import}
           </button>
+          <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/apodraseis">
+            {el.cmsRooms.title}
+          </Link>
           <Link className="btn" style={{ minHeight: 44 }} href="/cms/neo">
             {el.cms.new}
           </Link>
