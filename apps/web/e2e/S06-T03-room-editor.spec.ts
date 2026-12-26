@@ -20,7 +20,7 @@ test('an author builds a room in the CMS, another publishes it, and students can
     await card.getByLabel(T.puzzleTitle).fill(name);
     await card.getByLabel(T.clues).fill('Ισχύει $x+y=5$.\n\nΙσχύει $x-y=1$.\n');
     await card.getByLabel(T.question).fill('Βρείτε το $x$.');
-    await card.getByLabel(el.cms.numValue).fill('3');
+    await card.getByRole('spinbutton', { name: el.cms.numValue }).fill('3');
     await card.getByLabel(T.hint).fill('Πρόσθεσε κατά μέλη.');
     await card.getByLabel(T.digit, { exact: true }).fill('3');
     await card.getByLabel(T.digitFrom).fill('η απάντηση');
