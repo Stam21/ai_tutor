@@ -1,48 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { el } from '@ai-tutor/i18n';
+import { as, PAGES } from './pages';
 
-const as = async (page: Page, persona: string, path = '') => {
-  await page.goto('./');
-  if (persona !== 'guest') {
-    await page.getByTestId('persona').selectOption(persona);
-    await expect(page.getByRole('link', { name: el.nav.signIn })).toHaveCount(0);
-  }
-  if (path) await page.goto(`./${path}`);
-};
-
-const PAGES: [persona: string, path: string, text: string][] = [
-  ['guest', '', ''],
-  ['guest', 'syndesi', el.nav.signIn],
-  ['guest', 'eggrafi', el.nav.signUp],
-  ['guest', 'oroi', el.legal.terms],
-  ['guest', 'aporrito', el.legal.privacy],
-  ['guest', 'goneis/epivevaiosi?token=abc', ''],
-  ['guest', 'goneis/syndesi?token=abc', ''],
-  ['guest', 'lysari', el.lysari.title],
-  ['guest', 'lysari/math', 'Μαθηματικά'],
-  ['guest', 'lysari/math/tree', 'Μαθηματικά'],
-  ['student', 'lysari/askisi/1', 'Παράγωγος'],
-  ['student', 'lysari/anazitisi?q=παραγωγος', el.search.title],
-  ['student', 'lysari/gia-mena?subject=math', el.adaptive.title],
-  ['student', 'lysari/apothikevmena', el.library.bookmarksTitle],
-  ['student', 'lysari/lathi', el.library.mistakesTitle],
-  ['student', 'pinakas?subject=math', 'Μαρία'],
-  ['guest', 'monomaxies?kodikos=ABC234', el.battle.invitedTitle],
-  ['student', 'monomaxies', el.battle.title],
-  ['student', 'monomaxies/katataxi', el.battle.leaderboard],
-  ['parent', 'monomaxies', el.battle.title],
-  ['student', 'katataxi', el.gamification.title],
-  ['student', 'logariasmos', el.account.title],
-  ['student', 'syndromi', el.billing.title],
-  ['student', 'syndesi-gonea', el.parent.requestTitle],
-  ['profile', 'sinexeia-profilou', ''],
-  ['parent', 'goneis/paidia', el.parent.homeTitle],
-  ['parent', 'goneis/paidia/child-anna', 'Άννα'],
-  ['parent', 'syndromi', el.billing.title],
-  ['author', 'cms', el.cms.title],
-  ['author', 'cms/neo', el.cms.new],
-  ['author', 'cms/1', el.cms.edit],
-];
 for (const [persona, path, text] of PAGES)
   test(`page /${path} as ${persona}`, async ({ page }) => {
     const errors: string[] = [];
@@ -157,6 +116,7 @@ test('sign in, subscribe and cancel, sign out', async ({ page }) => {
   await page.goto('./pinakas');
   await page.locator('#main').getByRole('button', { name: el.nav.signOut }).click();
   await expect(page.getByRole('banner').getByRole('link', { name: el.nav.signIn })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: el.landing.title })).toBeVisible();
 });
 
 test('an author sends to review, a reviewer publishes', async ({ page }) => {
@@ -180,10 +140,13 @@ test('an author sends to review, a reviewer publishes', async ({ page }) => {
   expect(await move('published')).toBe(200);
 });
 
-test('a full battle against the bot, then its review', async ({ page }) => {
+test('a full battle against the bot, then its review', async ({ page }, info) => {
   test.setTimeout(150_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
   await as(page, 'student', 'monomaxies');
   await page.getByRole('button', { name: el.battle.find }).click();
+  await shot('waiting');
   for (let n = 1; n <= 7; n++) {
     await expect(page.getByRole('heading', { name: el.battle.question(n, 7) })).toBeVisible({
       timeout: 15_000,
@@ -191,10 +154,13 @@ test('a full battle against the bot, then its review', async ({ page }) => {
     const text = page.locator('.battle-form input[type=text]');
     if (await text.count()) await text.first().fill('5');
     else await page.locator('.battle-form input').first().check();
+    if (n === 1) await shot('question');
     await page.getByTestId('lock').click();
     await expect(page.getByTestId('round-result')).toBeVisible({ timeout: 15_000 });
+    if (n === 1) await shot('result');
   }
   await expect(page.getByTestId('end')).toBeVisible({ timeout: 15_000 });
+  await shot('end');
   await page.getByRole('link', { name: el.battle.review }).click();
   await expect(page.getByTestId('review-question')).toHaveCount(7);
   await page.goto('./monomaxies');

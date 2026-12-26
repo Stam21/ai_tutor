@@ -10,6 +10,7 @@ import type { Asked, Option, Played, Summary } from '@/lib/battle';
 import { ExerciseRenderer, Rich } from '../../exercise-renderer';
 import { Breadcrumb } from '../../lysari/breadcrumb';
 import { AnswerText, LoadError, opponentName, subjectName, useJson, verdictOf } from '../parts';
+import { PageHead } from '../../letters';
 
 const T = el.battle;
 type Review = Summary & {
@@ -42,7 +43,7 @@ export default function MatchReview() {
   return (
     <div className="battle">
       <Breadcrumb items={[{ label: T.title, href: '/monomaxies' }, { label: T.reviewTitle }]} />
-      <h1>{T.reviewTitle}</h1>
+      <PageHead title={T.reviewTitle} tone="coral" letter="sigma" />
       {!valid || error === '404' || error === '403' ? (
         <p className="notice">{T.notFound}</p>
       ) : error ? (

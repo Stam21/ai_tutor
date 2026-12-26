@@ -19,7 +19,7 @@ export const loadExercise = (id: string | number, cookie?: string) =>
 export function ExerciseView({ ex, h2 }: { ex: Detail; h2?: boolean }) {
   const meta = [
     el.lysari.difficultyOf(ex.difficulty),
-    ex.source && `${el.lysari.source}: ${ex.source}`,
+    ex.source && `${el.lysari.source}: ${el.lysari.sourceName(ex.source)}`,
     ex.tags.length && `${el.lysari.tags}: ${ex.tags.join(', ')}`,
   ].filter(Boolean);
   const Title = h2 ? 'h2' : 'h1';

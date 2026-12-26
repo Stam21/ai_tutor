@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
+import { PageHead } from '../letters';
 
 const p = el.parent;
 const email = z.email();
@@ -68,7 +69,7 @@ export default function RequestParent() {
 
   return (
     <div className="pd">
-      <h1>{p.requestTitle}</h1>
+      <PageHead title={p.requestTitle} tone="cobalt" letter="omega" />
       {tooYoung ? (
         <p className="error" role="alert">
           {p.requestTooYoung}

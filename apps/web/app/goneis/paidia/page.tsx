@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { el } from '@ai-tutor/i18n';
+import { PageHead } from '../../letters';
 import { authClient } from '@/lib/auth-client';
 
 type Child = { id: string; name: string };
@@ -73,7 +74,7 @@ export default function ParentHome() {
 
   return (
     <div className="pd">
-      <h1>{el.parent.homeTitle}</h1>
+      <PageHead title={el.parent.homeTitle} tone="cobalt" letter="omega" />
       <section style={{ minHeight: '4rem' }}>
         {loadError ? (
           <>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { el } from '@ai-tutor/i18n';
+import { AuthShell } from '../auth-shell';
 import { SocialButtons } from '../social-buttons';
 import { takeReturn } from '@/lib/return-to';
 import { authClient } from '@/lib/auth-client';
@@ -25,8 +26,7 @@ export default function SignIn() {
   }
 
   return (
-    <>
-      <h1>{el.nav.signIn}</h1>
+    <AuthShell title={el.nav.signIn}>
       <SocialButtons />
       <form onSubmit={onSubmit}>
         <label>
@@ -46,6 +46,6 @@ export default function SignIn() {
           {el.form.submitSignIn}
         </button>
       </form>
-    </>
+    </AuthShell>
   );
 }

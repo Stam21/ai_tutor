@@ -6,9 +6,8 @@ import { ProgressDashboard } from './progress-dashboard';
 import { el } from '@ai-tutor/i18n';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
+import { PageHead } from '../letters';
 import { AlertCircleIcon, StarIcon } from '../icons';
-
-const FEATURES = ['lysari', 'battles', 'escape', 'community', 'market'] as const;
 
 export default function Dashboard() {
   const router = useRouter();
@@ -23,7 +22,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1>{el.dashboard.hello(user.name)}</h1>
+      <PageHead title={el.dashboard.hello(user.name)} tone="cobalt" letter="pi" />
       {user.consentStatus === 'pending' && <p className="notice">{el.dashboard.consentPending}</p>}
       <div className="lib-chips">
         <Link href="/lysari/apothikevmena" className="chip">
@@ -41,19 +40,10 @@ export default function Dashboard() {
       <Suspense fallback={null}>
         <ProgressDashboard />
       </Suspense>
-      <div className="grid">
-        {FEATURES.map((f) => (
-          <div key={f} className="card">
-            <strong>{el.features[f]}</strong>
-            <br />
-            <small>{el.features.soon}</small>
-          </div>
-        ))}
-      </div>
       <p>
         <button
           className="btn secondary"
-          onClick={() => authClient.signOut().then(() => router.push('/'))}
+          onClick={() => authClient.signOut().then(() => window.location.assign('/'))}
         >
           {el.nav.signOut}
         </button>

@@ -8,14 +8,14 @@ export function SocialButtons() {
   const go = (provider: 'google' | 'apple') =>
     authClient.signIn.social({ provider, callbackURL: '/pinakas' });
   return (
-    <div>
+    <div className="social">
       <button type="button" className="btn secondary" onClick={() => go('google')}>
         {el.form.continueGoogle}
-      </button>{' '}
+      </button>
       <button type="button" className="btn secondary" onClick={() => go('apple')}>
         {el.form.continueApple}
       </button>
-      <p className="hint">{el.form.or}</p>
+      <p className="hint or">{el.form.or}</p>
     </div>
   );
 }

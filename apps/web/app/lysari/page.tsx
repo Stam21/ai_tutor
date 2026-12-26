@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { el } from '@ai-tutor/i18n';
 import { subjects } from '../../lib/lysari';
 import { Breadcrumb } from './breadcrumb';
+import { PageHead, SubjectTile } from '../letters';
 import { AlertCircleIcon, ChevronIcon, StarIcon } from '../icons';
 
 export const metadata: Metadata = { title: `${el.lysari.title} | ${el.appName}` };
@@ -12,11 +13,11 @@ export default async function Page() {
   return (
     <>
       <Breadcrumb items={[{ label: el.lysari.title }]} />
-      <h1>{el.lysari.title}</h1>
-      <p className="hint">{el.lysari.intro}</p>
-      <Link href="/lysari/anazitisi" className="btn secondary">
-        {el.search.link}
-      </Link>
+      <PageHead title={el.lysari.title} text={el.lysari.intro} tone="sun" letter="phi">
+        <Link href="/lysari/anazitisi" className="btn ink">
+          {el.search.link}
+        </Link>
+      </PageHead>
       <div className="lib-chips">
         <Link href="/lysari/gia-mena" className="chip">
           <StarIcon />
@@ -37,9 +38,7 @@ export default async function Page() {
         <div className="grid">
           {list.map((s) => (
             <Link key={s.id} href={`/lysari/${s.slug}`} className="card card-link subject">
-              <span className="tile" aria-hidden="true">
-                {s.name.charAt(0)}
-              </span>
+              <SubjectTile slug={s.slug} name={s.name} />
               <h3>{s.name}</h3>
               <ChevronIcon />
             </Link>

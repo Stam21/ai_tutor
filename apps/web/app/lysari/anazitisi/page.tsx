@@ -5,6 +5,7 @@ import { api, subjects, type Card } from '../../../lib/lysari';
 import { SOURCES } from '../[subject]/filters';
 import { Breadcrumb } from '../breadcrumb';
 import { ChevronIcon } from '../../icons';
+import { PageHead } from '../../letters';
 
 export const metadata: Metadata = { title: `${el.search.title} | ${el.appName}` };
 
@@ -59,7 +60,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
       <Breadcrumb
         items={[{ label: el.lysari.title, href: '/lysari' }, { label: el.search.link }]}
       />
-      <h1>{el.search.title}</h1>
+      <PageHead title={el.search.title} tone="sky" letter="phi" />
       <div className="browse">
         <aside aria-label={el.lysari.filters}>
           <form role="search" method="get" action="/lysari/anazitisi" className="search-form">
@@ -200,7 +201,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
                       <Link href={`/lysari/askisi/${x.id}?from=${encodeURIComponent(here)}`}>
                         <span className="ex-main">
                           <strong>{x.title}</strong>
-                          {x.source && <small>{x.source}</small>}
+                          {x.source && <small>{el.lysari.sourceName(x.source)}</small>}
                         </span>
                         <span className="dots" aria-hidden="true">
                           {[1, 2, 3, 4, 5].map((n) => (

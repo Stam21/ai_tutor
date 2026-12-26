@@ -1,0 +1,45 @@
+import { expect, type Page } from '@playwright/test';
+import { el } from '@ai-tutor/i18n';
+
+export const as = async (page: Page, persona: string, path = '') => {
+  await page.goto('./');
+  if (persona !== 'guest') {
+    await page.getByTestId('persona').selectOption(persona);
+    await expect(page.getByRole('link', { name: el.nav.signIn })).toHaveCount(0);
+  }
+  if (path) await page.goto(`./${path}`);
+};
+
+export const PAGES: [persona: string, path: string, text: string][] = [
+  ['guest', '', ''],
+  ['guest', 'syndesi', el.nav.signIn],
+  ['guest', 'eggrafi', el.nav.signUp],
+  ['guest', 'oroi', el.legal.terms],
+  ['guest', 'aporrito', el.legal.privacy],
+  ['guest', 'goneis/epivevaiosi?token=abc', ''],
+  ['guest', 'goneis/syndesi?token=abc', ''],
+  ['guest', 'lysari', el.lysari.title],
+  ['guest', 'lysari/math', 'Μαθηματικά'],
+  ['guest', 'lysari/math/tree', 'Μαθηματικά'],
+  ['student', 'lysari/askisi/1', 'Παράγωγος'],
+  ['student', 'lysari/anazitisi?q=παραγωγος', el.search.title],
+  ['student', 'lysari/gia-mena?subject=math', el.adaptive.title],
+  ['student', 'lysari/apothikevmena', el.library.bookmarksTitle],
+  ['student', 'lysari/lathi', el.library.mistakesTitle],
+  ['student', 'pinakas?subject=math', 'Μαρία'],
+  ['guest', 'monomaxies?kodikos=ABC234', el.battle.invitedTitle],
+  ['student', 'monomaxies', el.battle.title],
+  ['student', 'monomaxies/katataxi', el.battle.leaderboard],
+  ['parent', 'monomaxies', el.battle.title],
+  ['student', 'katataxi', el.gamification.title],
+  ['student', 'logariasmos', el.account.title],
+  ['student', 'syndromi', el.billing.title],
+  ['student', 'syndesi-gonea', el.parent.requestTitle],
+  ['profile', 'sinexeia-profilou', ''],
+  ['parent', 'goneis/paidia', el.parent.homeTitle],
+  ['parent', 'goneis/paidia/child-anna', 'Άννα'],
+  ['parent', 'syndromi', el.billing.title],
+  ['author', 'cms', el.cms.title],
+  ['author', 'cms/neo', el.cms.new],
+  ['author', 'cms/1', el.cms.edit],
+];

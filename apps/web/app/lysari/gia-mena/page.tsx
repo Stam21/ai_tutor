@@ -7,6 +7,7 @@ import { Breadcrumb } from '../breadcrumb';
 import { SignInPrompt } from '../signin-prompt';
 import { ExerciseView, loadExercise } from '../askisi/[id]/exercise-view';
 import { ChevronIcon } from '../../icons';
+import { PageHead } from '../../letters';
 
 export const metadata: Metadata = { title: `${el.adaptive.title} | ${el.appName}` };
 
@@ -44,7 +45,7 @@ export default async function Page({
       <Breadcrumb
         items={[{ label: el.lysari.title, href: '/lysari' }, { label: el.adaptive.title }]}
       />
-      <h1>{el.adaptive.title}</h1>
+      <PageHead title={el.adaptive.title} text={el.home.forMe} tone="mint" letter="delta" />
     </>
   );
   if (!(await signedIn(cookie)))
