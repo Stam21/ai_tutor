@@ -66,7 +66,6 @@ test('the home page leads to the next exercise, and its hint opens after an atte
 
 test('an author can write a hint', async ({ page }) => {
   await as(page, 'author', 'cms/1');
-  await page.getByRole('tab', { name: el.cms.tabAnswer }).click();
   await expect(page.getByTestId('cms-hint')).toHaveValue(/^Στο α\)/);
   await page.getByTestId('cms-hint').fill('Νέα υπόδειξη');
   await page.getByRole('button', { name: el.cms.save, exact: true }).click();
