@@ -107,10 +107,10 @@ export function checkText(...texts: (string | null | undefined)[]): TextVerdict 
   if (DISTRESS.test(text)) reasons.add('distress');
 
   const numbers = text.replace(/\p{L}+/gu, (w) => DIGITS[w] ?? w);
-  if (/(?<!\d)(?:(?:\+|00) ?30[ .\-]*)?6[ .\-/]*9(?:[ .\-/()]*\d){8}(?!\d)/.test(numbers))
+  if (/(?<!\d)(?:(?:\+|00) ?30[ .-]*)?6[ .\-/]*9(?:[ .\-/()]*\d){8}(?!\d)/.test(numbers))
     reasons.add('phone');
   else if (
-    /(?<!\d)(?:\+|00) ?30[ .\-]*2(?:[ .\-/()]*\d){9}(?!\d)|(?:τηλ|κινητο|σταθερο|til|thl|kinito)\S* .{0,20}?2(?:[ .\-/()]*\d){9}(?!\d)/u.test(
+    /(?<!\d)(?:\+|00) ?30[ .-]*2(?:[ .\-/()]*\d){9}(?!\d)|(?:τηλ|κινητο|σταθερο|til|thl|kinito)\S* .{0,20}?2(?:[ .\-/()]*\d){9}(?!\d)/u.test(
       numbers,
     )
   )
