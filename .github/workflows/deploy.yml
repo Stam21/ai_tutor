@@ -1,0 +1,48 @@
+name: Deploy
+# Render and Vercel follow two branches (docs/deploy.md). `staging` moves here only after CI passed on main;
+# `production` moves only when someone runs this workflow by hand.
+on:
+  workflow_run: { workflows: [CI], types: [completed], branches: [main] }
+  workflow_dispatch:
+    inputs:
+      sha:
+        {
+          description: 'Full commit id to promote (empty = what staging runs now)',
+          required: false,
+          type: string,
+        }
+permissions: { contents: write }
+concurrency: { group: 'deploy-${{ github.event_name }}' }
+jobs:
+  staging:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    env: { SHA: '${{ github.event.workflow_run.head_sha }}', URL: '${{ vars.STAGING_URL }}' }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, fetch-depth: 0 }
+      - name: move the staging branch forward
+        run: |
+          if git fetch origin staging && git merge-base --is-ancestor "$SHA" FETCH_HEAD; then echo "staging already has $SHA"; exit 0; fi
+          git push origin "$SHA:refs/heads/staging"
+      - run: scripts/wait-for-deploy.sh "$URL" "$SHA"
+  production:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    env: { INPUT: '${{ inputs.sha }}', URL: '${{ vars.PRODUCTION_URL }}' }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, fetch-depth: 0 }
+      - name: move the production branch forward
+        run: |
+          git fetch origin staging
+          SHA="${INPUT:-$(git rev-parse FETCH_HEAD)}"
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "not a full commit id"; exit 1; }
+          git merge-base --is-ancestor "$SHA" FETCH_HEAD || { echo "$SHA has not been on staging"; exit 1; }
+          git push origin "$SHA:refs/heads/production"
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+      - run: scripts/wait-for-deploy.sh "$URL" "$SHA"

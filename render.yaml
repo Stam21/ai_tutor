@@ -12,6 +12,7 @@ services:
       - { key: BETTER_AUTH_SECRET, sync: false }
       - { key: LEADERBOARD_SECRET, sync: false }
       - { key: WEB_URL, sync: false }
+      - { key: REDIS_URL, sync: false }
       - { key: RESEND_API_KEY, sync: false }
       - { key: EMAIL_FROM, sync: false }
       - { key: MATH_GRADER_URL, sync: false }

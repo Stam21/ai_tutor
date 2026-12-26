@@ -1,0 +1,19 @@
+name: E2E setup
+description: Node dependencies, Chromium and a running math grader on port 8099 (the API's default).
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with: { node-version: 24, cache: npm }
+    - uses: actions/setup-python@v7
+      with: { python-version: '3.12' }
+    - run: npm ci
+      shell: bash
+    - run: npx playwright install --with-deps chromium
+      shell: bash
+      working-directory: apps/web
+    - run: |
+        pip install -r requirements.txt
+        nohup python -m uvicorn service:app --port 8099 > /tmp/grader.log 2>&1 &
+      shell: bash
+      working-directory: apps/math-grader

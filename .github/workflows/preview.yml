@@ -2,8 +2,10 @@ name: Preview
 # Static build of apps/web with mock data (apps/web/preview). Publishes to GitHub Pages from main once the repository
 # variable PAGES_ENABLED is "true"; until then it only builds and tests.
 on:
-  push:
-    paths: ['apps/web/**', 'packages/**', 'package-lock.json', '.github/workflows/preview.yml']
+  pull_request:
+    paths:
+      &paths ['apps/web/**', 'packages/**', 'package-lock.json', '.github/workflows/preview.yml']
+  push: { branches: [main], paths: *paths }
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: 'preview-${{ github.ref }}', cancel-in-progress: true }
@@ -12,19 +14,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web
       - run: npx playwright test -c playwright.preview.config.ts --trace off
         working-directory: apps/web
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: preview-screenshots, path: apps/web/test-results, retention-days: 7 }
       # The folder the tests just ran against, so what is published is what was tested.
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: { path: apps/web/preview/dist }
   deploy:
     needs: build
@@ -34,4 +36,4 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - id: d
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

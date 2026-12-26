@@ -1,20 +1,39 @@
 name: CI
-on: [push, pull_request]
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: { contents: read }
+# A new push to a PR replaces its running checks; every commit on main is checked to the end.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
-      - run: npm test
+      - run: npx turbo run test --filter=!api
       - run: npm run build
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { shard: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test -w api -- --shard=${{ matrix.shard }}/3
   docker-and-config:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17
@@ -23,9 +42,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm }
+      - uses: actions/checkout@v7
       - run: docker build -f apps/api/Dockerfile -t api .
       - run: docker build -t math-grader apps/math-grader
       - run: pip install pyyaml && python -c "import yaml; yaml.safe_load(open('render.yaml'))"
@@ -40,18 +57,15 @@ jobs:
           docker logs api; exit 1
   e2e-answer-types:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm }
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-        working-directory: apps/web
-      # The math tests need the grader (the API defaults to 127.0.0.1:8099); the playwright config starts the API and web.
-      - run: pip install -r requirements.txt
-        working-directory: apps/math-grader
-      - run: nohup python -m uvicorn service:app --port 8099 &
-        working-directory: apps/math-grader
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/e2e-setup
       - run: npm run test:e2e -w web -- answer-types S04-T25
+  # The one check that protects main: a skipped or failed job above fails it, and jobs can be renamed freely.
+  ci-ok:
+    if: always()
+    needs: [check, api-tests, docker-and-config, e2e-answer-types]
+    runs-on: ubuntu-latest
+    steps:
+      - run: "[ '${{ join(needs.*.result, ' ') }}' = 'success success success success' ]"
