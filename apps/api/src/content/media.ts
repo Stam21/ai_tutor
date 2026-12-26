@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -28,8 +28,8 @@ export const localDir = () => process.env.MEDIA_DIR ?? path.join(process.cwd(), 
 
 const s3Region = () => process.env.S3_REGION ?? process.env.AWS_REGION ?? 'eu-central-1';
 
-// Minimal SigV4 query-presigned PUT so no AWS SDK dependency; credentials come from the environment only.
-export function presignPut(key: string, now = new Date()) {
+// Minimal SigV4 query-presigned PUT (or DELETE) so no AWS SDK dependency; credentials come from the environment only.
+export function presignPut(key: string, now = new Date(), method = 'PUT') {
   const bucket = process.env.S3_BUCKET!;
   const region = s3Region();
   const ak = process.env.AWS_ACCESS_KEY_ID ?? '';
@@ -51,7 +51,7 @@ export function presignPut(key: string, now = new Date()) {
   })
     .map(([k, v]) => `${enc(k)}=${enc(v)}`)
     .join('&');
-  const canonical = ['PUT', uri, q, `host:${host}\n`, 'host', 'UNSIGNED-PAYLOAD'].join('\n');
+  const canonical = [method, uri, q, `host:${host}\n`, 'host', 'UNSIGNED-PAYLOAD'].join('\n');
   const toSign = [
     'AWS4-HMAC-SHA256',
     amz,
@@ -107,4 +107,16 @@ export async function storeLocal(
   await mkdir(localDir(), { recursive: true });
   await writeFile(path.join(localDir(), `${id}.${EXT[row.mimeType]}`), data);
   return { ok: true };
+}
+
+/** Removes a stored file and its record, by address. */
+export async function deleteMedia(db: Db, url: string) {
+  const [row] = await db.select().from(media).where(eq(media.url, url));
+  if (!row) return;
+  const file = `${row.id}.${EXT[row.mimeType]}`;
+  if (process.env.S3_BUCKET) {
+    const r = await fetch(presignPut(file, new Date(), 'DELETE').url, { method: 'DELETE' });
+    if (!r.ok && r.status !== 404) throw new Error(`storage answered ${r.status}`); // the erasure is retried
+  } else await rm(path.join(localDir(), file), { force: true });
+  await db.delete(media).where(eq(media.id, row.id));
 }

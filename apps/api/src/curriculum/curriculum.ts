@@ -176,3 +176,18 @@ export async function subjectSlugById(db: Db, id: number): Promise<string | null
   const [r] = await db.select({ slug: subject.slug }).from(subject).where(eq(subject.id, id));
   return r?.slug ?? null;
 }
+
+/** Title of a chapter and the slug of its subject. */
+export async function chapterInfo(db: Db, chapterId: number) {
+  const [r] = await db
+    .select({ title: chapter.title, subject: subject.slug })
+    .from(chapter)
+    .innerJoin(book, eq(book.id, chapter.bookId))
+    .innerJoin(subject, eq(subject.id, book.subjectId))
+    .where(eq(chapter.id, chapterId));
+  return r ?? null;
+}
+
+export async function subjectSlugs(db: Db): Promise<string[]> {
+  return (await db.select({ slug: subject.slug }).from(subject)).map((r) => r.slug);
+}

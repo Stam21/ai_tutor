@@ -11,6 +11,7 @@ export default defineConfig({
     './src/marketplace/schema.ts',
     './src/events/schema.ts',
     './src/games/schema.ts',
+    './src/community/schema.ts',
   ],
   out: './drizzle',
   schemaFilter: [
@@ -22,5 +23,6 @@ export default defineConfig({
     'marketplace',
     'events',
     'games',
+    'community',
   ],
 });

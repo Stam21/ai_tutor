@@ -34,3 +34,18 @@ export const usersInClass = (db: Db, schoolClass: string) =>
     .select({ id: user.id })
     .from(user)
     .where(and(isNotNull(user.schoolClass), eq(user.schoolClass, schoolClass)));
+
+export type Person = Pick<
+  typeof user.$inferSelect,
+  'id' | 'name' | 'role' | 'birthDate' | 'schoolClass' | 'consentStatus'
+>;
+/** Identity's read API for the community: what decides who may take part. Never send these fields to other members. */
+export async function peopleOf(db: Db, userIds: string[]): Promise<Map<string, Person>> {
+  if (!userIds.length) return new Map();
+  const { id, name, role, birthDate, schoolClass, consentStatus } = user;
+  const rows = await db
+    .select({ id, name, role, birthDate, schoolClass, consentStatus })
+    .from(user)
+    .where(inArray(id, userIds));
+  return new Map(rows.map((r) => [r.id, r]));
+}

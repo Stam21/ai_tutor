@@ -9,6 +9,7 @@ import { PracticeModule } from './practice/practice.module';
 import { EventsModule } from './events/events.module';
 import { ProgressModule } from './progress/progress.module';
 import { GamesModule } from './games/games.module';
+import { CommunityModule } from './community/community.module';
 import { AccountModule } from './account/account.module';
 
 @Module({
@@ -22,6 +23,7 @@ import { AccountModule } from './account/account.module';
     MarketplaceModule,
     EventsModule,
     GamesModule,
+    CommunityModule,
     AccountModule,
   ],
   controllers: [HealthController],
