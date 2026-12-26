@@ -34,6 +34,7 @@ import {
   noteInput,
   putNote,
   removeBookmark,
+  solved,
 } from './library';
 import { dueReviews } from './reviews';
 import {
@@ -198,5 +199,10 @@ export class PracticeController {
   @Get('mistakes')
   async mistakes(@HeadersParam() headers: Record<string, string>) {
     return { exerciseIds: await mistakes(this.db, await this.userId(headers)) };
+  }
+
+  @Get('solved')
+  async solved(@HeadersParam() headers: Record<string, string>) {
+    return { exerciseIds: await solved(this.db, await this.userId(headers)) };
   }
 }

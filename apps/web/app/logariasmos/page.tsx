@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 import { DeleteAccountDialog } from './delete-dialog';
-import { PageHead } from '../letters';
+import { PageHead } from '../page-head';
 
 const canRequestParent = (b: unknown) => {
   if (!b) return false;
@@ -29,7 +29,7 @@ export default function Account() {
   const a = el.account;
   return (
     <>
-      <PageHead title={a.title} tone="sky" letter="phi" />
+      <PageHead title={a.title} />
       <div className="card account-card">
         <h2>{a.deleteHeading}</h2>
         <p className="hint">{a.deleteIntro}</p>

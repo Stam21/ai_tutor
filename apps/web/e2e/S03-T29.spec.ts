@@ -88,13 +88,12 @@ for (const scheme of ['light', 'dark'] as const) {
             .getByRole('group', { name: el.lysari.difficulty })
             .getByRole('link', { name: el.lysari.allDifficulties, exact: true }),
         ).toHaveAttribute('aria-current', 'true');
-        await page.getByRole('link', { name: '3', exact: true }).click();
+        await page.getByRole('link', { name: el.lysari.level(3), exact: true }).click();
         await expect(page).toHaveURL(/difficulty=3/);
         await openF();
-        await expect(page.getByRole('link', { name: '3', exact: true })).toHaveAttribute(
-          'aria-current',
-          'true',
-        );
+        await expect(
+          page.getByRole('link', { name: el.lysari.level(3), exact: true }),
+        ).toHaveAttribute('aria-current', 'true');
         await expect(page.getByRole('button', { name: el.lysari.apply })).toHaveCount(0);
         await openF();
         await page

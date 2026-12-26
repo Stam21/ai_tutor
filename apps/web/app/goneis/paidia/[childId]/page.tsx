@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
-import { PageHead } from '../../../letters';
+import { PageHead } from '../../../page-head';
 
 type Summary = {
   minutesStudied: number;
@@ -87,7 +87,7 @@ export default function ChildSummary() {
       )}
       {state === 'ok' && s && (
         <>
-          <PageHead title={name} text={p.summaryPeriod} tone="cobalt" letter="pi" />
+          <PageHead title={name} text={p.summaryPeriod} />
           <div className="pd-stats">
             <div className="card">
               <small>{p.statTime}</small>

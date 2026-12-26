@@ -109,10 +109,17 @@ export function Player({
     }
   }
 
-  async function submitFree(ref: string, text: string, key = crypto.randomUUID(), prev?: Free) {
+  async function submitFree(
+    ref: string,
+    text: string,
+    answers?: Free['answers'],
+    key = crypto.randomUUID(),
+    prev?: Free,
+  ) {
     patch(ref, {
       key,
       text,
+      answers,
       loading: true,
       failed: false,
       save: prev?.save ?? 'idle',
@@ -125,6 +132,7 @@ export function Player({
         idempotencyKey: key,
         exerciseVersionId,
         answer: { type: 'free_text', text },
+        answers,
         ...(await extras()),
       });
       if (!a.ok) throw new Error();
@@ -155,6 +163,7 @@ export function Player({
         idempotencyKey: f.key,
         exerciseVersionId,
         answer: { type: 'free_text', text: f.text },
+        answers: f.answers,
         ...(await extras()),
         selfAssessment: v,
       });
@@ -214,13 +223,18 @@ export function Player({
       focusSoon(() =>
         multi ? summaryRef.current : document.getElementById(`fb-${sendable[0].ref}`),
       );
-      // One attempt per click (shortcut: the attempt holds one answer, so multi-part checks store the first free-text part, else the first part; upgrade when attempts get a per-part answer).
+      // One attempt per click. All answers go with it once they decide the exercise: everything answered, or something wrong.
+      // Some right answers alone are progress, not a mistake.
+      const decided =
+        multi && (sendable.length === parts.length || Object.values(next).includes('incorrect'))
+          ? answers
+          : undefined;
       const key = crypto.randomUUID();
       const changed = sendable.filter(
         (p) => inputs[p.ref]?.kind === 'free_text' && free[p.ref]?.text !== vals[p.ref][0],
       );
       for (const p of changed)
-        void submitFree(p.ref, vals[p.ref][0], p === changed[0] ? key : undefined);
+        void submitFree(p.ref, vals[p.ref][0], decided, p === changed[0] ? key : undefined);
       if (!changed.length) {
         const rep = sendable.find((p) => inputs[p.ref]?.kind === 'free_text') ?? sendable[0];
         const correct =
@@ -233,6 +247,7 @@ export function Player({
               idempotencyKey: key,
               exerciseVersionId,
               answer: answers[rep.ref],
+              answers: decided,
               correct,
               ...(await extras()),
             });
@@ -288,7 +303,15 @@ export function Player({
             <RevealPanel
               part={p.ref}
               f={free[p.ref]}
-              onRetry={() => submitFree(p.ref, free[p.ref].text, free[p.ref].key, free[p.ref])}
+              onRetry={() =>
+                submitFree(
+                  p.ref,
+                  free[p.ref].text,
+                  free[p.ref].answers,
+                  free[p.ref].key,
+                  free[p.ref],
+                )
+              }
             />
           )}
           {free[p.ref]?.reveal && (

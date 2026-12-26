@@ -91,7 +91,11 @@ describe('bookmarks, notes, mistakes', () => {
     user = 'b';
     expect(await ctl.mistakes({})).toEqual({ exerciseIds: [] });
     user = 'a';
+    expect(await ctl.solved({})).toEqual({ exerciseIds: [] });
     await attempt(true);
     expect(await ctl.mistakes({})).toEqual({ exerciseIds: [] });
+    expect(await ctl.solved({})).toEqual({ exerciseIds: [exId] });
+    user = 'b';
+    expect(await ctl.solved({})).toEqual({ exerciseIds: [] });
   });
 });

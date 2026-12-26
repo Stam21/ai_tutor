@@ -73,6 +73,26 @@ describe('multi-part grading and free-text events', () => {
     expect(await send(multi, { answers: { a: tf('Σωστό') } })).toBe(false);
   });
 
+  it('multi-part with a written part: decided by the self-assessment, unless another part is wrong', async () => {
+    const v = await make('mixed', {
+      blocks: [
+        { type: 'part', label: 'a', prompt: 'p', answerRef: 'a' },
+        { type: 'part', label: 'b', prompt: 'p', answerRef: 'b' },
+      ],
+      answers: {
+        a: { kind: 'true_false', correct: true },
+        b: { kind: 'free_text', modelAnswer: 'm', rubric: ['r'] },
+      },
+    });
+    const b = { type: 'free_text', text: 'x' };
+    const idempotencyKey = 'mixed-late';
+    const body = { idempotencyKey, answers: { a: tf('Σωστό'), b } };
+    expect(await send(v, body)).toBe(null);
+    expect(await send(v, { ...body, selfAssessment: 'Σωστό' })).toBe(true);
+    const wrong = { answers: { a: tf('Λάθος'), b }, selfAssessment: 'Σωστό' };
+    expect(await send(v, wrong)).toBe(false);
+  });
+
   it('free text: no event until the self-assessment, then exactly one with non-null correct; mastery counts it', async () => {
     const before = (await events()).length;
     const key = 'ft-late';

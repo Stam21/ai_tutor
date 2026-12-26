@@ -37,7 +37,7 @@ test('dashboard, leaderboard, library and parent pages show their data', async (
 
 test('filters, paging, exercise and back link work on client navigation', async ({ page }) => {
   await as(page, 'student', 'lysari/math');
-  await expect(page.locator('.ex-row')).toHaveCount(10);
+  await expect(page.locator('.ex-row')).toHaveCount(20);
   await page.getByRole('link', { name: el.lysari.next }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.getByText(el.lysari.page(2))).toBeVisible();

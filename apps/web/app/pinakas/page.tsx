@@ -6,7 +6,7 @@ import { ProgressDashboard } from './progress-dashboard';
 import { el } from '@ai-tutor/i18n';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
-import { PageHead } from '../letters';
+import { PageHead } from '../page-head';
 import { AlertCircleIcon, StarIcon } from '../icons';
 
 export default function Dashboard() {
@@ -22,7 +22,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHead title={el.dashboard.hello(user.name)} tone="cobalt" letter="pi" />
+      <PageHead title={el.dashboard.hello(user.name)} />
       {user.consentStatus === 'pending' && <p className="notice">{el.dashboard.consentPending}</p>}
       <div className="lib-chips">
         <Link href="/lysari/apothikevmena" className="chip">

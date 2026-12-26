@@ -31,4 +31,14 @@ export async function sessionUser(cookie: string): Promise<{ name: string } | nu
 }
 export const signedIn = async (cookie: string) => (await sessionUser(cookie)) !== null;
 
+/** Exercises the student has solved; empty for visitors, and a failure only hides the ticks. */
+export const solvedIds = async (cookie: string): Promise<number[]> => {
+  if (!cookie) return [];
+  const r = await fetch(`${API}/api/practice/solved`, {
+    cache: 'no-store',
+    headers: { cookie },
+  }).catch(() => null);
+  return r?.ok ? ((await r.json()) as { exerciseIds: number[] }).exerciseIds : [];
+};
+
 export const subjects = () => api<Subject[]>('/subjects');

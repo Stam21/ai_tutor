@@ -1,28 +1,33 @@
-'use client';
-
 import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
-import { Letter, PageHead, type LetterName, type Tone } from './letters';
+import type { Card } from '@/lib/lysari';
+import { Problems } from './lysari/problems';
+import { PageHead } from './page-head';
 
-const DOORS: [href: string, title: string, text: string, letter: LetterName, tone: Tone][] = [
-  ['/lysari', el.home.continue, el.lysari.intro, 'phi', 'sun'],
-  ['/monomaxies', el.battle.title, el.battle.intro, 'sigma', 'coral'],
-  ['/lysari/gia-mena', el.adaptive.title, el.home.forMe, 'delta', 'mint'],
-];
+const DOORS = [
+  ['/lysari', el.home.continue, el.lysari.intro],
+  ['/lysari/gia-mena', el.adaptive.title, el.home.forMe],
+  ['/monomaxies', el.battle.title, el.home.battles],
+] as const;
 
-export function Home({ name }: { name: string }) {
+export function Home({ name, items, solved }: { name: string; items: Card[]; solved: number[] }) {
   return (
     <>
-      <PageHead title={el.dashboard.hello(name)} text={el.home.lead} tone="cobalt" letter="pi" />
+      <PageHead title={el.dashboard.hello(name)} text={el.home.lead} />
       <div className="doors">
-        {DOORS.map(([href, title, text, letter, tone]) => (
-          <Link key={href} href={href} className={`door tone-${tone}`}>
+        {DOORS.map(([href, title, text]) => (
+          <Link key={href} href={href} className="card card-link">
             <h2>{title}</h2>
             <p>{text}</p>
-            <Letter name={letter} tone={tone === 'sun' ? 'cobalt' : 'sun'} />
           </Link>
         ))}
       </div>
+      {items.length > 0 && (
+        <>
+          <h2>{el.landing.listTitle}</h2>
+          <Problems items={items} from="/lysari" solved={solved} />
+        </>
+      )}
     </>
   );
 }

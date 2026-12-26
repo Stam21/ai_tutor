@@ -395,6 +395,8 @@ function practice(method: string, path: string, body: Json): Reply {
   switch (kind) {
     case 'sessions':
       return [201, { id: 1 }];
+    case 'solved':
+      return [200, { exerciseIds: state.solved }];
     case 'mistakes':
       return [200, { exerciseIds: state.mistakes }];
     case 'bookmarks':
@@ -422,6 +424,17 @@ function practice(method: string, path: string, body: Json): Reply {
     }
     case 'attempts': {
       const old = state.attempts.find((a) => a.key === body.idempotencyKey);
+      const x = state.exercises.find((e) =>
+        e.versions.some((v) => v.id === body.exerciseVersionId),
+      );
+      if (x && body.selfAssessment === 'Σωστό') {
+        // a written answer the student marked as right, and nothing else wrong
+        const sent = (body.answers ?? { a: body.answer }) as Record<string, AnswerPayload>;
+        const right = Object.entries(live(x).body.answers).every(
+          ([k, s]) => sent[k] && grade(s, sent[k]) !== false,
+        );
+        if (right) state.solved = [...drop(state.solved, x.id), x.id];
+      }
       if (old) return [201, { id: old.id }];
       const attempt: Attempt = {
         id: state.attempts.length + 1,

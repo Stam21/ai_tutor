@@ -23,8 +23,10 @@ const chip = (page: Page, group: string, name: string) =>
   page.getByRole('group', { name: group }).getByRole('link', { name, exact: true });
 const noHScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-const dots = (page: Page) =>
-  page.locator('.ex-row .dots').evaluateAll((l) => l.map((d) => d.querySelectorAll('i.on').length));
+const levels = (page: Page) =>
+  page
+    .locator('.ex-row .lvl')
+    .evaluateAll((l) => l.map((d) => Number((d as HTMLElement).dataset.level)));
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [w, size] of Object.entries(SIZES)) {
@@ -34,18 +36,21 @@ for (const scheme of ['light', 'dark'] as const) {
       test('difficulty filter updates URL and list; reload restores it', async ({ page }) => {
         await open(page, B);
         await panel(page);
-        await chip(page, el.lysari.difficulty, '2').click();
+        await chip(page, el.lysari.difficulty, el.lysari.level(2)).click();
         await expect(page).toHaveURL(/difficulty=2/);
-        const rows = await dots(page);
+        const rows = await levels(page);
         expect(rows.length).toBeGreaterThan(0);
         expect(rows.every((n) => n === 2)).toBe(true);
         await page.reload();
         await panel(page);
-        await expect(chip(page, el.lysari.difficulty, '2')).toHaveAttribute('aria-current', 'true');
-        expect(await dots(page)).toEqual(rows);
+        await expect(chip(page, el.lysari.difficulty, el.lysari.level(2))).toHaveAttribute(
+          'aria-current',
+          'true',
+        );
+        expect(await levels(page)).toEqual(rows);
         await expect(page.locator('.filters .badge')).toHaveText(el.lysari.activeCount(1));
         // another difficulty changes the list (the seed has one difficulty-2 exercise only)
-        await chip(page, el.lysari.difficulty, '4').click();
+        await chip(page, el.lysari.difficulty, el.lysari.level(4)).click();
         await expect(page).toHaveURL(/difficulty=4/);
         await expect(page.locator('.ex-row')).toHaveCount(0);
         await expect(page.getByText(el.lysari.empty)).toBeVisible();

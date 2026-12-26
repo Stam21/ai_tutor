@@ -7,7 +7,7 @@ import { Breadcrumb } from '../breadcrumb';
 import { SignInPrompt } from '../signin-prompt';
 import { ExerciseView, loadExercise } from '../askisi/[id]/exercise-view';
 import { ChevronIcon } from '../../icons';
-import { PageHead } from '../../letters';
+import { PageHead } from '../../page-head';
 
 export const metadata: Metadata = { title: `${el.adaptive.title} | ${el.appName}` };
 
@@ -45,7 +45,7 @@ export default async function Page({
       <Breadcrumb
         items={[{ label: el.lysari.title, href: '/lysari' }, { label: el.adaptive.title }]}
       />
-      <PageHead title={el.adaptive.title} text={el.home.forMe} tone="mint" letter="delta" />
+      <PageHead title={el.adaptive.title} text={el.home.forMe} />
     </>
   );
   if (!(await signedIn(cookie)))
@@ -81,9 +81,6 @@ export default async function Page({
                 href={`/lysari/gia-mena?subject=${s.slug}`}
                 className="card card-link subject"
               >
-                <span className="tile" aria-hidden="true">
-                  {s.name.charAt(0)}
-                </span>
                 <h3>{s.name}</h3>
                 <ChevronIcon />
               </Link>

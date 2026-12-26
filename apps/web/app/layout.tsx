@@ -4,12 +4,11 @@ import { el } from '@ai-tutor/i18n';
 import { ProfileGate } from './profile-gate';
 import { SiteHeader } from './site-header';
 import { CookieNotice } from './cookie-notice';
-import '@fontsource-variable/geologica';
 import '@fontsource-variable/noto-sans'; // has polytonic Greek, needed for Αρχαία
 import './globals.css';
 
 export const metadata: Metadata = { title: el.appName, description: el.tagline };
-export const viewport: Viewport = { themeColor: '#2b3fe0' };
+export const viewport: Viewport = { themeColor: '#1c1f24' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

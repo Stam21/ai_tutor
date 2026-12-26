@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 import { AccountTypeChoice, AdultConfirm, type AccountType } from '../account-type-choice';
-import { PageHead } from '../letters';
+import { PageHead } from '../page-head';
 
 // Display-only: the API re-validates everything (apps/api/src/identity/profile.ts).
 const GROUPS: Record<string, (keyof typeof el.groups)[]> = {
@@ -79,7 +79,7 @@ export default function CompleteProfile() {
 
   return (
     <>
-      <PageHead title={el.profile.title} text={el.profile.intro} tone="cobalt" letter="pi" />
+      <PageHead title={el.profile.title} text={el.profile.intro} />
       <form onSubmit={onSubmit}>
         <AccountTypeChoice value={acct} onChange={setAcct} />
         {parent ? (

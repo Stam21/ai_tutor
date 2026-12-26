@@ -279,6 +279,7 @@ export type Reveal = { modelAnswer: string; rubric: string[] };
 export type Free = {
   key: string;
   text: string;
+  answers?: Record<string, AnswerPayload | null>; // of all questions, when they decide the exercise
   attemptId?: number;
   reveal?: Reveal;
   loading: boolean;

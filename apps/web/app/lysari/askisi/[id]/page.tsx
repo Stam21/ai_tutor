@@ -41,20 +41,20 @@ export default async function Page({
       ? from
       : subjectHref;
   return (
-    <>
-      <Breadcrumb
-        items={[
-          { label: el.lysari.title, href: '/lysari' },
-          { label: subject?.name ?? ex.subject, href: subjectHref },
-          { label: ex.title },
-        ]}
-      />
-      <ExerciseView ex={ex} />
-      <p>
+    <div className="solve">
+      <div className="solve-bar">
+        <Breadcrumb
+          items={[
+            { label: el.lysari.title, href: '/lysari' },
+            { label: subject?.name ?? ex.subject, href: subjectHref },
+            { label: ex.title },
+          ]}
+        />
         <Link href={back} className="btn secondary">
           {el.lysari.back}
         </Link>
-      </p>
-    </>
+      </div>
+      <ExerciseView ex={ex} />
+    </div>
   );
 }

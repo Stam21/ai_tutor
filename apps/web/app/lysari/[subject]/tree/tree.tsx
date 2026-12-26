@@ -1,10 +1,16 @@
 'use client';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { ChevronIcon } from '../../../icons';
+import { Problems } from '../../problems';
 
-type Item = { id: number; title: string; source: string | null; difficulty: number };
+type Item = {
+  id: number;
+  title: string;
+  source: string | null;
+  difficulty: number;
+  tags: string[];
+};
 
 // shortcut: first 50 exercises of a section, no paging; add paging when a section outgrows that.
 export function SectionDetails({
@@ -67,24 +73,7 @@ export function SectionDetails({
           ) : items.length === 0 ? (
             <p className="notice">{el.tree.sectionEmpty}</p>
           ) : (
-            <ul className="list" aria-label={title}>
-              {items.map((x) => (
-                <li key={x.id} className="ex-row">
-                  <Link href={`/lysari/askisi/${x.id}?from=${encodeURIComponent(from)}`}>
-                    <span className="ex-main">
-                      <strong>{x.title}</strong>
-                      {x.source && <small>{el.lysari.sourceName(x.source)}</small>}
-                    </span>
-                    <span className="dots" aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <i key={n} className={n <= x.difficulty ? 'on' : undefined} />
-                      ))}
-                    </span>
-                    <span className="sr">{el.lysari.difficultyOf(x.difficulty)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Problems items={items} from={from} label={title} />
           )}
         </div>
       )}
