@@ -34,3 +34,28 @@ export const usersInClass = (db: Db, schoolClass: string) =>
     .select({ id: user.id })
     .from(user)
     .where(and(isNotNull(user.schoolClass), eq(user.schoolClass, schoolClass)));
+
+/** Confirmed addresses to write to; everyone else is omitted. */
+export async function emailsOf(db: Db, userIds: string[]): Promise<Map<string, string>> {
+  if (!userIds.length) return new Map();
+  const rows = await db
+    .select({ id: user.id, email: user.email })
+    .from(user)
+    .where(and(inArray(user.id, userIds), eq(user.emailVerified, true)));
+  return new Map(rows.map((r) => [r.id, r.email]));
+}
+
+export type Person = Pick<
+  typeof user.$inferSelect,
+  'id' | 'name' | 'role' | 'birthDate' | 'schoolClass' | 'consentStatus'
+>;
+/** Identity's read API for the community: what decides who may take part. Never send these fields to other members. */
+export async function peopleOf(db: Db, userIds: string[]): Promise<Map<string, Person>> {
+  if (!userIds.length) return new Map();
+  const { id, name, role, birthDate, schoolClass, consentStatus } = user;
+  const rows = await db
+    .select({ id, name, role, birthDate, schoolClass, consentStatus })
+    .from(user)
+    .where(inArray(id, userIds));
+  return new Map(rows.map((r) => [r.id, r]));
+}

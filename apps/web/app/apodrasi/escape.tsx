@@ -7,13 +7,14 @@ import type { EscapeAction, EscapeRoomInfo } from '@ai-tutor/content-schema';
 import { authClient } from '@/lib/auth-client';
 import { parseCode } from '@/lib/battle';
 import { clearReturn, setReturn } from '@/lib/return-to';
-import { useEscape, type Run } from '@/lib/use-escape';
+import { useEscape, type Run, type TeamChat as Chat } from '@/lib/use-escape';
 import { GameTabs } from '../game-tabs';
 import { Letter, PageHead } from '../letters';
 import { FocusHeading, ShareCode } from '../monomaxies/parts';
 import { End } from './end';
 import { clock, FACES, nameOf } from './names';
 import { Play } from './play';
+import { TeamChat } from './team-chat';
 import './escape.css';
 
 const T = el.escape;
@@ -159,10 +160,12 @@ function Setup({
 
 function Lobby({
   run,
+  chat,
   send,
   onLeave,
 }: {
   run: Run;
+  chat: Chat | null;
   send: (a: EscapeAction) => void;
   onLeave: () => void;
 }) {
@@ -175,7 +178,7 @@ function Lobby({
         <strong>{state.room.title}</strong> · {state.room.subjects}
       </p>
       <p>{T.lobbyText}</p>
-      <ShareCode code={run.code} text={T.shareText} dropped={run.dropped} />
+      <ShareCode game="escape" code={run.code} text={T.shareText} dropped={run.dropped} />
       <ul className="esc-team" aria-label={T.players} aria-live="polite">
         {state.players.map((p) => (
           <li key={p.n} data-testid="player">
@@ -185,6 +188,7 @@ function Lobby({
           </li>
         ))}
       </ul>
+      {chat && <TeamChat chat={chat} me={state.me} />}
       {!ready && <p>{T.needTwo}</p>}
       <div className="row stack-sm">
         <button
@@ -205,7 +209,7 @@ function Lobby({
 
 export function Escape({ code: raw }: { code?: string }) {
   const { data: session, isPending } = authClient.useSession();
-  const { view, create, quick, join, send, stop } = useEscape();
+  const { view, chat, create, quick, join, send, stop } = useEscape();
   const [invited, setInvited] = useState(parseCode(raw ?? ''));
   const [rooms, setRooms] = useState<EscapeRoomInfo[] | 'error' | null>(null);
   const load = useCallback(() => {
@@ -280,8 +284,10 @@ export function Escape({ code: raw }: { code?: string }) {
       </div>
     );
   if (view.at === 'room') {
-    if (view.state.phase === 'lobby') return <Lobby run={view} send={send} onLeave={stop} />;
-    if (view.state.phase === 'play') return <Play run={view} send={send} onLeave={stop} />;
+    if (view.state.phase === 'lobby')
+      return <Lobby run={view} chat={chat} send={send} onLeave={stop} />;
+    if (view.state.phase === 'play')
+      return <Play run={view} chat={chat} send={send} onLeave={stop} />;
     return <End state={view.state} onAgain={stop} />;
   }
   return (

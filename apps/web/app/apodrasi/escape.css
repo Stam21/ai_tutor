@@ -350,3 +350,18 @@ label.esc-pick {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+.esc-chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  width: 100%;
+  text-align: left;
+}
+.esc-chat h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.esc-chat .com-chat {
+  min-height: 0;
+  max-height: 15rem;
+}

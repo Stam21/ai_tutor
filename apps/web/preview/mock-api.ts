@@ -16,6 +16,7 @@ import { ESCAPE_DRAFTS } from '@ai-tutor/content-schema/escape-rooms';
 import { DEV_BATTLE } from '../../api/src/content/seed-battle';
 import type { Played } from '../lib/battle';
 import fixtures from './fixtures.json';
+import { community, communityStart, type Community } from './mock-community';
 import { sameFormula } from './latex';
 
 type Json = Record<string, unknown>;
@@ -60,6 +61,7 @@ type State = {
   matches: Match[];
   rooms: EscapeRow[];
   runs: Json[];
+  community: Community;
 };
 type EscapeRow = {
   id: string;
@@ -113,6 +115,10 @@ export const PERSONAS: Record<string, { label: string; user: Json | null }> = {
   author: {
     label: 'CMS author',
     user: { ...student, id: 'dev-author', name: 'Συντάκτης Δοκιμαστικός', role: 'author' },
+  },
+  moderator: {
+    label: 'Community moderator',
+    user: { ...student, id: 'moderator', name: 'Συντονιστής Δοκιμαστικός', role: 'moderator' },
   },
   reviewer: {
     label: 'CMS reviewer',
@@ -219,7 +225,7 @@ export const battleExercises = DEV_BATTLE.map(
   },
 );
 
-const KEY = 'preview-state-5'; // new name whenever State or the exercises change
+const KEY = 'preview-state-7'; // new name whenever State or the exercises change
 const initial = (p: string): State => ({
   persona: p,
   user: PERSONAS[p].user,
@@ -237,6 +243,7 @@ const initial = (p: string): State => ({
     updatedAt: '2026-12-26T10:00:00.000Z',
   })),
   runs: [],
+  community: communityStart(),
 });
 const load = (): State => {
   try {
@@ -534,6 +541,8 @@ export function storeMatch(kind: Match['kind'], questions: number[], answers: Pl
 /** For the fake escape room (colyseus.ts): the room as it is played, and what to remember of a run. */
 export const escapeContent = (id = ESCAPE_DRAFTS[0].id) =>
   buildRoom(id, state.rooms.find((r) => r.id === id)!.live!);
+/** Community members may write free text to their team. */
+export const mayChat = () => state.community.members.some((m) => m.id === state.user?.id);
 export function storeRun(r: ReturnType<EscapeGame['result']>, me: string) {
   state.runs.unshift({
     ...{ id: crypto.randomUUID(), title: escapeContent(r.room).title, won: r.won, ms: r.ms },
@@ -825,6 +834,8 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   if (path.startsWith('/games/')) return games(path.slice(6), q);
   if (path === '/consent/confirm') return [200, { ok: true }];
   if (!state.user) return fail(401);
+  if (path.startsWith('/community/'))
+    return community(state.community, state.user, method, path.slice('/community'.length), q, body);
   if (path.startsWith('/practice/')) return practice(method, path.slice(9), body);
   if (path.startsWith('/progress/')) return progress(path.slice(9), q);
   if (path.startsWith('/billing/')) return billing(method, path.slice(8), q, body);

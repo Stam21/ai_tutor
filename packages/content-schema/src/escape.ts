@@ -67,6 +67,12 @@ export const escapeAction = z.discriminatedUnion('type', [
 ]);
 export type EscapeAction = z.infer<typeof escapeAction>;
 
+// Free text between friends in a team. The game server checks and keeps the lines; the rules above never see them.
+export const ESCAPE_CHAT = { max: 200, keep: 50, perTenSeconds: 6 };
+export const chatText = z.string().trim().min(1).max(ESCAPE_CHAT.max);
+/** `n` is 0 for someone who left before the start. */
+export type ChatLine = { id: number; n: number; text: string };
+
 type Player = {
   id: string;
   n: number;
@@ -194,6 +200,11 @@ export class EscapeGame {
     for (const [k, n] of this.holder) if (n === p.n) this.holder.delete(k);
     this.deal(this.room.puzzles);
     this.note({ n: p.n, kind: 'left' });
+  }
+
+  /** The number of this player in the team, 0 for nobody. */
+  numberOf(id: string) {
+    return this.player(id)?.n ?? 0;
   }
 
   tick(now: number) {

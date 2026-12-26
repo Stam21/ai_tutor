@@ -744,6 +744,31 @@ textarea {
 .tabs:not(.on) {
   display: none;
 }
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--coral);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1;
+}
+.tabs-menu .count {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+}
+.sheet .count {
+  margin-left: var(--s2);
+}
+@media (max-width: 767px) {
+  .tabs-wide {
+    display: none;
+  }
+}
 .sheet {
   width: min(100%, 24rem);
   margin: auto auto 0;
@@ -1138,6 +1163,10 @@ details[open] > summary .chev {
   .tabs-menu,
   .sheet {
     display: none;
+  }
+  .tabs > ul .tabs-wide a {
+    flex-direction: row;
+    gap: var(--s2);
   }
   .tabs a[aria-current='page'] {
     background: var(--accent-soft);
@@ -2477,6 +2506,9 @@ html {
 .door p {
   margin: 0;
 }
+.door:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .door .letter {
   position: absolute;
   right: 4px;
@@ -2742,8 +2774,8 @@ html {
 .waiting :is(.hint, .card small) {
   color: inherit;
 }
-.waiting .battle-code {
-  color: var(--fg);
+.waiting .card {
+  color: var(--fg); /* the page around it is a bright colour in both themes */
 }
 .battle.waiting > .btn {
   justify-self: center;

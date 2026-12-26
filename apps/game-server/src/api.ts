@@ -27,6 +27,15 @@ export type Played = {
 };
 export type Result = { scores: number[]; deltas: (number | null)[] };
 
+export type ChatReport = {
+  target: string;
+  author: string;
+  reporter: string | null; // null: the filter
+  reason: string;
+  note: string;
+  quote: string;
+};
+
 export class ApiError extends Error {
   readonly status: number;
   constructor(status: number) {
@@ -67,4 +76,6 @@ export const api = {
   // Safe to repeat: a run is stored once per id.
   escapeRun: (run: { id: string } & ReturnType<EscapeGame['result']>) =>
     post('escape/runs', run, 3),
+  // Safe to repeat: one report per reporter and line.
+  chatReport: (r: ChatReport) => post('escape/chat-reports', r, 3),
 };

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import type { EscapeAction, EscapePuzzleView, EscapeView } from '@ai-tutor/content-schema';
-import type { Run } from '@/lib/use-escape';
+import type { Run, TeamChat as Chat } from '@/lib/use-escape';
 import { Rich } from '../exercise-renderer';
 import { CheckIcon } from '../icons';
 import { Letter } from '../letters';
@@ -17,6 +17,7 @@ import {
 import { AnswerText, FocusHeading, useSecondsUntil } from '../monomaxies/parts';
 import { clock, FACES, nameOf } from './names';
 import { RoomObject } from './objects';
+import { TeamChat } from './team-chat';
 
 const T = el.escape;
 const ASK = 2; // of T.phrases: «Πες μας το στοιχείο σου»
@@ -186,7 +187,17 @@ function Puzzle({ p, s, send }: { p: EscapePuzzleView; s: EscapeView; send: Send
   );
 }
 
-export function Play({ run, send, onLeave }: { run: Run; send: Send; onLeave: () => void }) {
+export function Play({
+  run,
+  chat,
+  send,
+  onLeave,
+}: {
+  run: Run;
+  chat: Chat | null;
+  send: Send;
+  onLeave: () => void;
+}) {
   const { state } = run;
   const [picked, setPicked] = useState('');
   const current =
@@ -246,6 +257,7 @@ export function Play({ run, send, onLeave }: { run: Run; send: Send; onLeave: ()
               ))}
             </ol>
           </div>
+          {chat && <TeamChat chat={chat} me={state.me} />}
         </div>
         <Puzzle key={current.id} p={current} s={state} send={send} />
       </div>

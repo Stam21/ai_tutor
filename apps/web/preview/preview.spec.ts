@@ -211,6 +211,15 @@ test('an escape with two simulated team mates, up to the open door', async ({ pa
   await page.locator('.cookie .btn').click();
   await page.getByRole('button', { name: el.escape.create }).click();
   await expect(page.getByTestId('player')).toHaveCount(3);
+  const chat = page.getByTestId('team-chat');
+  await expect(chat.getByRole('button', { name: el.community.report.open })).toHaveCount(1);
+  await chat.getByRole('textbox').fill('το τηλέφωνό μου: 6912345678');
+  await chat.getByRole('button', { name: el.community.chat.send }).click();
+  await expect(chat.getByRole('alert')).toHaveText(el.community.text.phone);
+  await expect(chat.getByRole('textbox')).toHaveValue(/6912345678/);
+  await chat.getByRole('textbox').fill('Εγώ ξεκινάω από τον πίνακα.');
+  await chat.getByRole('button', { name: el.community.chat.send }).click();
+  await expect(chat.getByText('Εντάξει, πάμε!')).toBeVisible();
   await looks('lobby');
   await page.getByRole('button', { name: el.escape.start }).click();
   for (const p of room.puzzles) {
@@ -237,4 +246,56 @@ test('an escape with two simulated team mates, up to the open door', async ({ pa
   await looks('end');
   await page.getByRole('button', { name: el.escape.again }).click();
   await expect(page.getByTestId('past')).toContainText(room.title);
+});
+
+test('community: join, a phone number is stopped, a held question passes the moderator, chat and report', async ({
+  page,
+}) => {
+  const T = el.community;
+  await page.setViewportSize({ width: 360, height: 740 });
+  await as(page, 'premium', 'koinotita');
+  await page.locator('.cookie .btn').click();
+  await page.getByLabel(T.profile.nickname).fill('Κύμα_7');
+  await page.getByLabel(T.profile.accept).check();
+  await page.getByRole('button', { name: T.profile.join }).click();
+
+  await page.getByRole('link', { name: T.question.ask }).click();
+  await page.getByLabel(T.question.subject).selectOption('math');
+  await page.getByLabel(T.question.title).fill('Κόλλησα στο όριο');
+  const text = page.getByLabel(T.question.body);
+  const send = page.getByRole('button', { name: T.question.submit });
+  await text.fill('Πάρε με στο 6912345678');
+  await send.click();
+  await expect(page.getByRole('alert').filter({ hasText: T.text.phone })).toBeVisible();
+  await expect(text).toHaveValue('Πάρε με στο 6912345678'); // nothing typed is lost
+  await text.fill('Το $x^2$ εδώ: www.kati.com');
+  await send.click();
+  await expect(page.getByText(T.question.held)).toBeVisible();
+
+  await as(page, 'moderator', 'koinotita/elegxos');
+  const held = page.getByTestId('queue').getByRole('listitem').filter({ hasText: 'www.kati.com' });
+  await held.getByRole('button', { name: T.moderation.keep }).click(); // the only click
+  await expect(held).toHaveCount(0);
+
+  await as(page, 'student', 'koinotita');
+  await page.getByRole('link', { name: 'Κόλλησα στο όριο' }).click();
+  await page.getByRole('button', { name: T.report.open }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText(T.report.reasons.spam).click();
+  await dialog.getByRole('button', { name: T.report.send }).click();
+  await expect(dialog.getByText(T.report.done)).toBeVisible();
+
+  await page.goto('./koinotita/eidopoiiseis');
+  const settings = page.getByTestId('outside');
+  await expect(settings.getByRole('checkbox', { checked: true })).toHaveCount(0); // all off
+  await settings.getByLabel(T.outside.topics.messages).check();
+  await settings.getByRole('button', { name: T.profile.save }).click();
+  await expect(settings.getByText(T.profile.saved)).toBeVisible();
+  await page.reload();
+  await expect(settings.getByLabel(T.outside.topics.messages)).toBeChecked();
+
+  await page.goto('./koinotita/minimata/nikos.k');
+  await page.getByLabel(T.chat.label).fill('Πάμε για $\\lim$;');
+  await page.getByRole('button', { name: T.chat.send, exact: true }).click();
+  await expect(page.getByRole('log').getByRole('listitem')).toHaveCount(4);
 });

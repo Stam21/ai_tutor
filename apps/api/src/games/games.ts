@@ -67,6 +67,7 @@ export async function battleToken(
   db: Db,
   userId: string,
   input: z.infer<typeof tokenInput>,
+  chat = false, // may write free text to a team of friends
 ): Promise<string | 'no-class' | 'no-questions'> {
   const schoolClass = (await schoolClassOf(db, [userId])).get(userId);
   if (!schoolClass) return 'no-class';
@@ -82,6 +83,7 @@ export async function battleToken(
     chapter: input.chapter ?? null,
     schoolClass,
     rating: mine,
+    chat,
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)

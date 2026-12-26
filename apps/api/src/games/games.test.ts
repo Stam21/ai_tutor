@@ -106,6 +106,7 @@ describe('games', () => {
       audience: 'game-server',
     });
     expect(payload).toMatchObject({ sub: 'p0', subject: 'math', schoolClass: 'C', rating: 1500 });
+    expect(payload.chat).toBe(false); // not a community member
     expect(payload.exp! - Date.now() / 1000).toBeLessThanOrEqual(60);
   });
 

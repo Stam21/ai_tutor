@@ -10,6 +10,7 @@ import {
 import { createRoot } from 'react-dom/client';
 import RootLayout from '../app/layout';
 import CmsLayout from '../app/cms/layout';
+import CommunityLayout from '../app/koinotita/layout';
 import LysariLayout from '../app/lysari/layout';
 import LysariError from '../app/lysari/error';
 import Loading from '../app/lysari/loading';
@@ -63,7 +64,9 @@ function Page() {
     ? CmsLayout
     : pathname.startsWith('/lysari')
       ? LysariLayout
-      : null;
+      : pathname.startsWith('/koinotita')
+        ? CommunityLayout
+        : null;
   return Layout ? <Layout>{el}</Layout> : el;
 }
 
