@@ -173,6 +173,24 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
   return existing.id;
 }
 
+/** Battle answers count as attempts, so missed questions reach «Λάθη μου» and the student may open them from now on. */
+export async function recordBattleAttempts(
+  tx: Pick<Db, 'insert'>,
+  userId: string,
+  rows: {
+    idempotencyKey: string;
+    exerciseVersionId: number;
+    answer: AnswerPayload | null;
+    correct: boolean;
+    timeSpentMs: number;
+  }[],
+) {
+  await tx
+    .insert(attempt)
+    .values(rows.map((r) => ({ ...r, userId, answer: r.answer ?? {} })))
+    .onConflictDoNothing();
+}
+
 /** Exercise-version ids the user has answered correctly (read by the content module's "unsolved" filter). */
 export async function solvedVersionIds(db: Db, userId: string): Promise<number[]> {
   const rows = await db

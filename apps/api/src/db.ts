@@ -13,6 +13,7 @@ import * as practice from './practice/schema';
 import * as progress from './progress/schema';
 import * as marketplace from './marketplace/schema';
 import * as identity from './identity/schema';
+import * as games from './games/schema';
 import * as events from './events/schema';
 
 const schema = {
@@ -22,6 +23,7 @@ const schema = {
   ...practice,
   ...progress,
   ...marketplace,
+  ...games,
   ...events,
 };
 
