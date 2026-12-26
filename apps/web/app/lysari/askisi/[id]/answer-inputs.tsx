@@ -85,6 +85,9 @@ type Props = {
   onSubmit: () => void;
 };
 
+/** The formula of an option that is nothing but a formula: browsers take no name for the control from MathML. */
+const formulaOnly = (o: string) => /^\s*\$+([^$]+)\$+\s*$/.exec(o)?.[1];
+
 export function AnswerSlot({
   part,
   input,
@@ -143,6 +146,7 @@ export function AnswerSlot({
               data-testid={`choice-${part}-${i}`}
               type={multi ? 'checkbox' : 'radio'}
               name={`c-${part}`}
+              aria-label={formulaOnly(o)}
               checked={value.includes(String(i))}
               disabled={busy}
               aria-disabled={busy}

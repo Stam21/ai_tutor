@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 
+const LIVE = { lysari: '/lysari', battles: '/monomaxies', escape: null };
 const FEATURES = ['lysari', 'battles', 'escape'] as const;
 
 export default function Home() {
@@ -14,10 +15,16 @@ export default function Home() {
       <h1 className="hero">{data ? el.dashboard.hello(data.user.name) : el.home.heroTitle}</h1>
       <p>{el.tagline}</p>
       {data ? (
-        <Link className="card card-link" href="/lysari">
-          <h2>{el.home.continue}</h2>
-          <small>{el.lysari.intro}</small>
-        </Link>
+        <>
+          <Link className="card card-link" href="/lysari">
+            <h2>{el.home.continue}</h2>
+            <small>{el.lysari.intro}</small>
+          </Link>
+          <Link className="card card-link" href="/monomaxies">
+            <h2>{el.battle.title}</h2>
+            <small>{el.battle.intro}</small>
+          </Link>
+        </>
       ) : (
         <>
           <div className="row">
@@ -33,11 +40,11 @@ export default function Home() {
               const inner = (
                 <>
                   <h3>{el.features[f]}</h3>
-                  {f !== 'lysari' && <span className="badge badge-review">{el.features.soon}</span>}
+                  {!LIVE[f] && <span className="badge badge-review">{el.features.soon}</span>}
                 </>
               );
-              return f === 'lysari' ? (
-                <Link key={f} href="/lysari" className="card card-link">
+              return LIVE[f] ? (
+                <Link key={f} href={LIVE[f]} className="card card-link">
                   {inner}
                 </Link>
               ) : (

@@ -21,7 +21,7 @@ export default function SignIn() {
     });
     setBusy(false);
     if (error) setError(error.message ?? el.form.genericError);
-    else window.location.assign(takeReturn() ?? '/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
+    else window.location.assign(takeReturn('/goneis/syndesi?', '/monomaxies?') ?? '/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
   }
 
   return (
