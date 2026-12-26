@@ -1,0 +1,215 @@
+{
+  "chapter": "3",
+  "section": "3.5",
+  "exercises": [
+    {
+      "slug": "ex-3-5-01",
+      "title": "Συνάρτηση ορισμένη με ολοκλήρωμα",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["3.5.1", "3.2.1", "2.8.1", "2.9.2"],
+      "defs": {
+        "h": "Lambda(x,sqrt(x**2+3))"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $F(x)=\\displaystyle\\int_1^x\\sqrt{t^2+3}\\,dt$, $x\\in\\mathbb{R}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την εξίσωση $y=\\dots$ της εφαπτομένης της $C_F$ στο σημείο με τετμημένη $1$. Γράψτε το δεξί μέλος.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να αποδείξετε ότι $F(x)\\ge2x-2$ για κάθε $x\\ge0$ και ότι η εξίσωση $F(x)=0$ έχει μοναδική ρίζα.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to1}\\dfrac{F(x)}{x^2-1}$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να υπολογίσετε το $\\displaystyle\\int_0^1F(x)\\,dx$. Δώστε την ακριβή τιμή.",
+            "answerRef": "d"
+          },
+          {
+            "type": "part",
+            "label": "ε",
+            "prompt": "Να λύσετε την ανίσωση $F(x^2)<F(x+6)$. Η λύση είναι διάστημα $(\\kappa,\\mu)$ με $\\kappa=$ ___ και $\\mu=$ ___ .",
+            "answerRef": "e"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "2x-2"
+          },
+          "b": {
+            "kind": "free_text",
+            "modelAnswer": "Η $\\sqrt{t^2+3}$ είναι συνεχής, άρα $F'(x)=\\sqrt{x^2+3}>0$ και η $F$ είναι γνησίως αύξουσα. Επειδή $F(1)=0$, η $x=1$ είναι η μοναδική ρίζα. $F''(x)=\\dfrac{x}{\\sqrt{x^2+3}}>0$ για $x>0$, άρα η $F$ είναι κυρτή στο $[0,+\\infty)$ και η $C_F$ βρίσκεται πάνω από την εφαπτομένη της στο $1$: $F(x)\\ge2x-2$ για $x\\ge0$.",
+            "rubric": [
+              "Παραγωγίζει σωστά: $F'(x)=\\sqrt{x^2+3}$, με αναφορά στη συνέχεια",
+              "Συνδυάζει $F(1)=0$ και μονοτονία για τη μοναδική ρίζα",
+              "Αποδεικνύει την κυρτότητα στο $[0,+\\infty)$ και χρησιμοποιεί την εφαπτομένη"
+            ]
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "expression",
+            "expected": "\\sqrt{3}-\\frac{8}{3}"
+          },
+          "e": {
+            "kind": "fill_blank",
+            "blanks": [["-2", "−2"], ["3"]]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $F'(x)=\\sqrt{x^2+3}$, $F(1)=0$, $F'(1)=2$, άρα $y=2(x-1)=2x-2$."
+          },
+          {
+            "markdown": "β) $F'>0$ δίνει γνησίως αύξουσα $F$ με μοναδική ρίζα το $1$. $F''(x)=\\dfrac{x}{\\sqrt{x^2+3}}>0$ για $x>0$: η $F$ είναι κυρτή στο $[0,+\\infty)$, άρα $F(x)\\ge2x-2$ εκεί."
+          },
+          {
+            "markdown": "γ) Μορφή $\\dfrac00$. Με de L'Hospital: $\\dfrac{\\sqrt{x^2+3}}{2x}\\to\\dfrac22=1$."
+          },
+          {
+            "markdown": "δ) Παραγοντική: $\\left[xF(x)\\right]_0^1-\\displaystyle\\int_0^1x\\sqrt{x^2+3}\\,dx=0-\\left[\\dfrac13(x^2+3)^{3/2}\\right]_0^1=-\\dfrac{8-3\\sqrt3}{3}=\\sqrt3-\\dfrac83$."
+          },
+          {
+            "markdown": "ε) Η $F$ είναι γνησίως αύξουσα, άρα $x^2<x+6\\iff(x-3)(x+2)<0\\iff-2<x<3$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "h(1)*(x-1)"
+        },
+        "b": {
+          "support": ["simplify(diff(h(x),x)-x/sqrt(x**2+3))==0"]
+        },
+        "c": {
+          "py": "L(h(x)/(2*x),1)"
+        },
+        "d": {
+          "py": "-integrate(x*h(x),(x,0,1))"
+        },
+        "e": {
+          "support": ["(-2)**2==-2+6", "3**2==3+6"]
+        }
+      }
+    },
+    {
+      "slug": "ex-3-5-02",
+      "title": "Ολοκληρωτική εξίσωση και εκτίμηση ολοκληρώματος",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["3.5.1", "3.4.2", "3.2.1", "2.6.2"],
+      "defs": {
+        "f": "Lambda(x,exp(x**2))"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Η συνεχής συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ικανοποιεί τη σχέση $f(x)=1+2\\displaystyle\\int_0^xt\\,f(t)\\,dt$ για κάθε $x\\in\\mathbb{R}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε τον τύπο της $f$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να υπολογίσετε το $\\displaystyle\\int_0^1x^3f(x)\\,dx$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{\\int_0^xf(t)\\,dt-x}{x^3}$. Δώστε την ακριβή τιμή.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να αποδείξετε ότι $\\dfrac43\\le\\displaystyle\\int_0^1f(x)\\,dx\\le e-1$.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "e^{x^2}"
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "\\frac{1}{3}"
+          },
+          "d": {
+            "kind": "free_text",
+            "modelAnswer": "Ισχύει $e^u\\ge u+1$ για κάθε $u\\in\\mathbb{R}$. Με $u=x^2$: $e^{x^2}\\ge x^2+1$, άρα $\\displaystyle\\int_0^1e^{x^2}dx\\ge\\int_0^1(x^2+1)dx=\\dfrac43$. Για $x\\in[0,1]$ είναι $x^2\\le x$ και η $e^x$ είναι γνησίως αύξουσα, άρα $e^{x^2}\\le e^x$ και $\\displaystyle\\int_0^1e^{x^2}dx\\le\\int_0^1e^xdx=e-1$.",
+            "rubric": [
+              "Χρησιμοποιεί (και αιτιολογεί) την $e^{u}\\ge u+1$ για το κάτω φράγμα",
+              "Παρατηρεί ότι $x^2\\le x$ στο $[0,1]$ για το άνω φράγμα",
+              "Ολοκληρώνει τις ανισότητες στο $[0,1]$"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Η $tf(t)$ είναι συνεχής, άρα η $f$ είναι παραγωγίσιμη με $f'(x)=2xf(x)$. Τότε $\\left(e^{-x^2}f(x)\\right)'=e^{-x^2}(f'(x)-2xf(x))=0$, άρα $f(x)=c\\,e^{x^2}$. Από τη σχέση $f(0)=1$, άρα $f(x)=e^{x^2}$."
+          },
+          {
+            "markdown": "β) Με $u=x^2$: $\\displaystyle\\int_0^1x^2e^{x^2}x\\,dx=\\dfrac12\\int_0^1ue^udu=\\dfrac12\\left[(u-1)e^u\\right]_0^1=\\dfrac12$."
+          },
+          {
+            "markdown": "γ) Μορφή $\\dfrac00$. Με de L'Hospital: $\\dfrac{e^{x^2}-1}{3x^2}$. Με $u=x^2\\to0$: $\\dfrac{e^u-1}{u}\\to1$, άρα το όριο είναι $\\dfrac13$."
+          },
+          {
+            "markdown": "δ) Στο $[0,1]$: $x^2+1\\le e^{x^2}\\le e^x$. Ολοκληρώνουμε: $\\dfrac43\\le\\displaystyle\\int_0^1f(x)dx\\le e-1$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "f(x)",
+          "support": ["simplify(diff(f(x),x)-2*x*f(x))==0", "f(0)==1"]
+        },
+        "b": {
+          "py": "integrate(x**3*f(x),(x,0,1))"
+        },
+        "c": {
+          "py": "L((f(x)-1)/(3*x**2),0)"
+        },
+        "d": {
+          "support": ["integrate(x**2+1,(x,0,1))==S(4)/3", "integrate(exp(x),(x,0,1))==E-1"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "chapter": "2",
+  "section": "2.8",
+  "exercises": [
+    {
+      "slug": "ex-2-8-01",
+      "title": "Πλήρης μελέτη με τετράγωνο λογαρίθμου",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["2.8.1", "2.7.1", "2.9.2", "2.10.2"],
+      "defs": {
+        "f": "Lambda(x,x*log(x)**2)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=x\\ln^2x$, $x>0$ (όπου $\\ln^2x=(\\ln x)^2$)."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε το τοπικό μέγιστο της $f$ (την τιμή της, όχι τη θέση).",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0^+}f(x)$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε την εξίσωση $y=\\dots$ της εφαπτομένης της $C_f$ στο σημείο καμπής της. Γράψτε το δεξί μέλος.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να βρείτε το πλήθος των ριζών της εξίσωσης $2x\\ln^2x=1$.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "\\frac{4}{e^2}"
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 0,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "-x+\\frac{2}{e}"
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 3,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $f'(x)=\\ln^2x+2\\ln x=\\ln x(\\ln x+2)$. $f'>0$ στο $(0,e^{-2})$, $f'<0$ στο $(e^{-2},1)$, $f'>0$ στο $(1,+\\infty)$. Τοπικό μέγιστο $f(e^{-2})=4e^{-2}$ και ελάχιστο $f(1)=0$."
+          },
+          {
+            "markdown": "β) $f(x)=\\dfrac{\\ln^2x}{1/x}$. Με de L'Hospital: $\\dfrac{2\\ln x\\cdot\\frac1x}{-\\frac1{x^2}}=-2x\\ln x\\to0$, αφού $x\\ln x=\\dfrac{\\ln x}{1/x}\\to0$ (πάλι με de L'Hospital)."
+          },
+          {
+            "markdown": "γ) $f''(x)=\\dfrac{2(\\ln x+1)}{x}$, που μηδενίζεται στο $\\dfrac1e$ και αλλάζει πρόσημο. $f\\left(\\frac1e\\right)=\\dfrac1e$ και $f'\\left(\\frac1e\\right)=-1$, άρα $y=-\\left(x-\\dfrac1e\\right)+\\dfrac1e=-x+\\dfrac2e$."
+          },
+          {
+            "markdown": "δ) Η εξίσωση γράφεται $f(x)=\\dfrac12$. Τα σύνολα τιμών είναι: στο $(0,e^{-2}]$ το $(0,4e^{-2}]$, στο $[e^{-2},1]$ το $[0,4e^{-2}]$, στο $[1,+\\infty)$ το $[0,+\\infty)$. Επειδή $e^2<8$, είναι $4e^{-2}>\\dfrac12$, άρα υπάρχει ακριβώς μία ρίζα σε κάθε διάστημα: συνολικά $3$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "f(exp(-2))",
+          "support": [
+            "simplify(diff(f(x),x).subs(x,exp(-2)))==0",
+            "diff(f(x),x,2).subs(x,exp(-2))<0"
+          ]
+        },
+        "b": {
+          "py": "L(f(x),0,\"+\")"
+        },
+        "c": {
+          "py": "f(exp(-1))+diff(f(x),x).subs(x,exp(-1))*(x-exp(-1))",
+          "support": ["simplify(diff(f(x),x,2).subs(x,exp(-1)))==0"]
+        },
+        "d": {
+          "py": "3",
+          "support": ["f(exp(-2))>S(1)/2", "L(f(x),0,\"+\")<S(1)/2", "f(1)==0", "L(f(x),oo)==oo"]
+        }
+      }
+    },
+    {
+      "slug": "ex-2-8-02",
+      "title": "Κυρτή συνάρτηση με γνωστή εφαπτομένη",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["2.8.1", "2.1.1", "2.9.2", "2.6.2"],
+      "defs": {
+        "f": "Lambda(x,x**2)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Η συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ είναι δύο φορές παραγωγίσιμη με $f''(x)>0$ για κάθε $x\\in\\mathbb{R}$. Η ευθεία $y=2x-1$ εφάπτεται στη $C_f$ στο σημείο με τετμημένη $1$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να συμπληρώσετε: $f(1)=$ ___ , $f'(1)=$ ___ .",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to1}\\dfrac{f(x)-1}{x^2-1}$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to1}\\dfrac{f^2(x)-1}{\\ln x}$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να λύσετε την εξίσωση $f(x)+f(2-x)=2$.",
+            "answerRef": "d"
+          },
+          {
+            "type": "part",
+            "label": "ε",
+            "prompt": "Να αποδείξετε ότι $\\displaystyle\\lim_{x\\to+\\infty}f(x)=+\\infty$ και ότι $f(3)-f(2)>2$.",
+            "answerRef": "e"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "fill_blank",
+            "blanks": [["1"], ["2"]]
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 4,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "e": {
+            "kind": "free_text",
+            "modelAnswer": "Η $f$ είναι κυρτή, άρα $f(x)\\ge2x-1$ για κάθε $x$. Επειδή $2x-1\\to+\\infty$, και $f(x)\\to+\\infty$ στο $+\\infty$. Για το δεύτερο, από το Θεώρημα Μέσης Τιμής στο $[2,3]$ υπάρχει $\\xi\\in(2,3)$ με $f(3)-f(2)=f'(\\xi)$. Η $f'$ είναι γνησίως αύξουσα και $\\xi>1$, άρα $f'(\\xi)>f'(1)=2$.",
+            "rubric": [
+              "Χρησιμοποιεί $f(x)\\ge2x-1$ λόγω κυρτότητας",
+              "Συμπεραίνει το όριο με σύγκριση",
+              "Εφαρμόζει το ΘΜΤ στο $[2,3]$ και τη μονοτονία της $f'$"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Το σημείο επαφής ανήκει στην ευθεία: $f(1)=2\\cdot1-1=1$. Ο συντελεστής διεύθυνσης είναι $f'(1)=2$."
+          },
+          {
+            "markdown": "β) $\\dfrac{f(x)-1}{x^2-1}=\\dfrac{f(x)-f(1)}{x-1}\\cdot\\dfrac{1}{x+1}\\to2\\cdot\\dfrac12=1$."
+          },
+          {
+            "markdown": "γ) $\\dfrac{f^2(x)-1}{\\ln x}=\\dfrac{f(x)-1}{x-1}\\cdot(f(x)+1)\\cdot\\dfrac{x-1}{\\ln x}\\to2\\cdot2\\cdot1=4$, γιατί $\\dfrac{\\ln x}{x-1}\\to(\\ln x)'\\big|_{x=1}=1$."
+          },
+          {
+            "markdown": "δ) Λόγω κυρτότητας $f(x)\\ge2x-1$ και $f(2-x)\\ge2(2-x)-1=3-2x$, με ισότητα μόνο όταν $x=1$. Προσθέτουμε: $f(x)+f(2-x)\\ge2$ με ισότητα μόνο για $x=1$. Μοναδική λύση: $x=1$."
+          },
+          {
+            "markdown": "ε) Από $f(x)\\ge2x-1\\to+\\infty$ έπεται $f(x)\\to+\\infty$. Με ΘΜΤ στο $[2,3]$: $f(3)-f(2)=f'(\\xi)>f'(1)=2$, αφού $\\xi>1$ και η $f'$ είναι γνησίως αύξουσα."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "support": ["f(1)==1", "diff(f(x),x).subs(x,1)==2"]
+        },
+        "b": {
+          "py": "L((f(x)-1)/(x**2-1),1)"
+        },
+        "c": {
+          "py": "L((f(x)**2-1)/log(x),1)"
+        },
+        "d": {
+          "py": "1",
+          "support": ["f(1)+f(1)==2"]
+        },
+        "e": {
+          "support": ["f(3)-f(2)>2"]
+        }
+      }
+    }
+  ]
+}

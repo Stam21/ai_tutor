@@ -16,8 +16,36 @@ import { runPipeline, writeReports } from './run.ts';
 const bank = path.resolve(import.meta.dirname, '../../apps/api/seed/bank/math');
 const py = process.env.PYTHON ?? 'python3';
 const hasSympy = spawnSync(py, ['-c', 'import sympy']).status === 0; // CI's unit job has no sympy; run with PYTHON=<venv>/bin/python
-const base: BankExercise = JSON.parse(readFileSync(path.join(bank, 'ch1/s1-1.json'), 'utf8'))
-  .exercises[0]; // true_false, Θέμα Α, § 1.1
+/** Small item for the gates only: true_false, Θέμα Α, § 1.1. The real bank has no items this easy. */
+const base: BankExercise = {
+  slug: 'mg-1-1-01',
+  title: 'Ανίσωση με απόλυτο: σωστό ή λάθος',
+  level: 'A',
+  difficulty: 1,
+  objectives: ['1.1.1', '1.1.2'],
+  body: {
+    blocks: [
+      { type: 'text', markdown: 'Θεωρούμε την ανίσωση $|2x-1|\\le 5$, $x\\in\\mathbb{R}$.' },
+      {
+        type: 'part',
+        label: 'α',
+        prompt: 'Το σύνολο λύσεών της είναι το διάστημα $[-2,3]$.',
+        answerRef: 'a',
+      },
+    ],
+    answers: { a: { kind: 'true_false', correct: true } },
+  },
+  solution: {
+    steps: [
+      { markdown: 'Για $\\alpha>0$ ισχύει $|u|\\le \\alpha \\iff -\\alpha\\le u\\le \\alpha$.' },
+      {
+        markdown:
+          'Άρα $-5\\le 2x-1\\le 5$, δηλαδή $-4\\le 2x\\le 6$ και $-2\\le x\\le 3$. Το σύνολο λύσεων είναι το $[-2,3]$: η πρόταση είναι **Σωστή**.',
+      },
+    ],
+  },
+  checks: { a: { py: 'solveset(Abs(2*x-1)<=5,x,S.Reals)==Interval(-2,3)' } },
+};
 
 const withText = (ex: BankExercise, slug: string, markdown: string): BankExercise => ({
   ...ex,

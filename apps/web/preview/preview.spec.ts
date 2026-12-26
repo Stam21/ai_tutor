@@ -7,15 +7,10 @@ for (const [persona, path, text] of PAGES)
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('response', (r) => {
-      // the seeded picture has no file, in the real app either
-      if (r.status() >= 400 && !r.url().includes('/api/media/'))
-        errors.push(`${r.status()} ${r.url()}`);
+      if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
     });
     page.on('request', (r) => {
-      if (
-        !/^(http:\/\/localhost:4173\/ai_tutor\/|data:|blob:)/.test(r.url()) &&
-        !r.url().includes('/api/media/')
-      )
+      if (!/^(http:\/\/localhost:4173\/ai_tutor\/|data:|blob:)/.test(r.url()))
         errors.push(`outside the preview: ${r.url()}`);
     });
     await as(page, persona, path);
@@ -54,10 +49,10 @@ test('filters, paging, exercise and back link work on client navigation', async 
 
 test('search form stays under the base path', async ({ page }) => {
   await as(page, 'guest', 'lysari/anazitisi');
-  await page.locator('#q').fill('ΑΝΤΙΣΤΟΙΧΙΣΗ');
+  await page.locator('#q').fill('ΕΜΒΑΔΟΝ');
   await page.getByRole('button', { name: el.search.submit }).click();
   await expect(page).toHaveURL(/ai_tutor\/lysari\/anazitisi\?q=/);
-  await expect(page.locator('.ex-row')).toHaveCount(3);
+  await expect(page.locator('.ex-row')).toHaveCount(6);
 });
 
 test('answers are graded: wrong, then right', async ({ page }) => {
@@ -66,21 +61,30 @@ test('answers are graded: wrong, then right', async ({ page }) => {
   await input.fill('5');
   await page.getByTestId('check-btn').click();
   await expect(page.locator('.slot-incorrect')).toBeVisible();
-  await input.fill('4');
+  await input.fill('3');
+  await page.getByTestId('part-d').locator('input').first().fill('7/8');
   await page.getByTestId('check-btn').click();
-  await expect(page.locator('.slot-correct')).toBeVisible();
+  await expect(page.locator('.slot-correct')).toHaveCount(2);
+  await page.getByTestId('reveal-next-btn').click(); // no written answer needed to see the solution
+  await expect(page.getByTestId('reveal-step-1')).toBeVisible();
 });
 
 test('free text reveals the model answer', async ({ page }) => {
-  await as(page, 'student', 'lysari/askisi/6');
+  await as(page, 'student', 'lysari/askisi/2');
   await page.getByTestId('part-a').locator('textarea').fill('Είναι πολυώνυμο');
   await page.getByTestId('check-btn').click();
   await expect(page.getByText('Συμπεραίνει παραγωγισιμότητα')).toBeVisible();
 });
 
-test('math input loads its editor and fonts', async ({ page }) => {
-  await as(page, 'student', 'lysari/askisi/8');
-  await expect(page.locator('math-field')).toBeVisible();
+test('a formula in another form than the key is right', async ({ page }) => {
+  await as(page, 'student', 'lysari/askisi/1');
+  const field = page.getByTestId('part-a').locator('math-field');
+  await field.click();
+  await page.keyboard.type('(x-1)^2');
+  await page.keyboard.press('ArrowRight'); // out of the exponent
+  await page.keyboard.type('-3');
+  await page.getByTestId('check-btn').click();
+  await expect(page.getByTestId('part-a').locator('.slot-correct')).toBeVisible();
 });
 
 test('the daily limit opens the upgrade dialog', async ({ page }) => {

@@ -1,0 +1,99 @@
+{
+  "chapter": "3",
+  "section": "3.2",
+  "exercises": [
+    {
+      "slug": "ex-3-2-01",
+      "title": "Τέσσερα ολοκληρώματα, τέσσερις μέθοδοι",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["3.2.1", "3.4.1"],
+      "defs": {},
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Να υπολογίσετε τα παρακάτω ολοκληρώματα. Όπου χρειάζεται, δώστε την ακριβή τιμή."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "$\\displaystyle\\int_0^1x\\,e^{2x}\\,dx$",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "$\\displaystyle\\int_0^{\\pi/2}\\sin x\\,\\cos^3x\\,dx$ (δεκτό και ως δεκαδικός)",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "$\\displaystyle\\int_1^e\\dfrac{\\ln x}{x^2}\\,dx$",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "$\\displaystyle\\int_0^1\\dfrac{x+3}{x^2+3x+2}\\,dx$",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "\\frac{e^2+1}{4}"
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 0.25,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "1-\\frac{2}{e}"
+          },
+          "d": {
+            "kind": "expression",
+            "expected": "\\ln\\frac{8}{3}"
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Παραγοντική: $\\left[\\dfrac{xe^{2x}}{2}\\right]_0^1-\\dfrac12\\displaystyle\\int_0^1e^{2x}dx=\\dfrac{e^2}{2}-\\dfrac{e^2-1}{4}=\\dfrac{e^2+1}{4}$."
+          },
+          {
+            "markdown": "β) Αντικατάσταση $u=\\cos x$, $du=-\\sin x\\,dx$, με όρια $1$ και $0$: $\\displaystyle\\int_0^1u^3du=\\dfrac14$."
+          },
+          {
+            "markdown": "γ) Παραγοντική με $\\dfrac{1}{x^2}=\\left(-\\dfrac1x\\right)'$: $\\left[-\\dfrac{\\ln x}{x}\\right]_1^e+\\displaystyle\\int_1^e\\dfrac{1}{x^2}dx=-\\dfrac1e+1-\\dfrac1e=1-\\dfrac2e$."
+          },
+          {
+            "markdown": "δ) $\\dfrac{x+3}{(x+1)(x+2)}=\\dfrac{2}{x+1}-\\dfrac{1}{x+2}$. Άρα $\\left[2\\ln(x+1)-\\ln(x+2)\\right]_0^1=2\\ln2-\\ln3+\\ln2=3\\ln2-\\ln3=\\ln\\dfrac83$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "integrate(x*exp(2*x),(x,0,1))"
+        },
+        "b": {
+          "py": "integrate(sin(x)*cos(x)**3,(x,0,pi/2))"
+        },
+        "c": {
+          "py": "integrate(log(x)/x**2,(x,1,E))"
+        },
+        "d": {
+          "py": "log(8)-log(3)",
+          "support": [
+            "Abs(N(integrate(2/(x+1)-1/(x+2),(x,0,1))-log(S(8)/3)))<1e-9",
+            "simplify(2/(x+1)-1/(x+2)-(x+3)/(x**2+3*x+2))==0"
+          ]
+        }
+      }
+    }
+  ]
+}

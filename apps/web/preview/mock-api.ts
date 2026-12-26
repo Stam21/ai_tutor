@@ -1,15 +1,17 @@
 // In-browser stand-in for apps/api: answers every /api/* fetch from fixtures.json plus state kept in localStorage.
-// fixtures.json was recorded from the real API's dev seed. No request leaves the browser.
+// Subjects and trees in fixtures.json were recorded from the real API's dev seed. No request leaves the browser.
 import {
   answerOf,
   BATTLE_TAG,
   type AnswerPayload,
   type AnswerSpec,
+  type BankFile,
   type ExerciseBody,
 } from '@ai-tutor/content-schema';
 import { DEV_BATTLE } from '../../api/src/content/seed-battle';
 import type { Played } from '../lib/battle';
 import fixtures from './fixtures.json';
+import { sameFormula } from './latex';
 
 type Json = Record<string, unknown>;
 type Version = {
@@ -120,25 +122,41 @@ const mathSections = fixtures.trees
     b.chapters.flatMap((c) => c.sections.map((s) => ({ ...s, chapter: c.id }))),
   );
 
-// The seed has 8 exercises with equal metadata: three varied copies give the filters and the pager something to do.
+// The exercise bank itself (apps/api/seed/bank), shown as if a teacher had already approved it.
+const bankFiles = import.meta.glob<BankFile>('../../api/seed/bank/math/ch*/*.json', {
+  eager: true,
+  import: 'default',
+});
 const seedExercises = (): Exercise[] =>
-  [0, 1, 2].flatMap((copy) =>
-    (fixtures.exercises as unknown as Exercise[]).map((x, i) => {
-      const id = copy * 8 + x.id;
-      return {
-        ...x,
-        id,
-        slug: `${x.slug}-${copy}`,
-        title: copy ? `${x.title} (${copy + 1})` : x.title,
-        difficulty: ((i + copy) % 5) + 1,
-        source: SOURCES[(i + copy) % 3],
-        year: 2020 + copy,
-        section: mathSections[(i + copy * 3) % mathSections.length].id,
-        currentVersionId: id,
-        versions: x.versions.map((v) => ({ ...v, id, exerciseId: id })),
-      };
-    }),
-  );
+  Object.values(bankFiles)
+    .sort((a, b) => a.section.localeCompare(b.section, 'en', { numeric: true }))
+    .flatMap((f) => f.exercises.map((x) => ({ ...x, at: f.section })))
+    .map((x, i) => ({
+      id: i + 1,
+      slug: x.slug,
+      title: x.title,
+      subject: 'math',
+      difficulty: x.difficulty,
+      source: 'original',
+      tags: [`thema-${x.level.toLowerCase()}`, `par-${x.at}`],
+      license: 'original',
+      year: null,
+      status: 'published',
+      currentVersionId: i + 1,
+      updatedAt: '2026-12-26T00:00:00.000Z',
+      versions: [
+        {
+          id: i + 1,
+          exerciseId: i + 1,
+          version: 1,
+          body: x.body,
+          solution: x.solution,
+          publishedAt: '2026-12-26T00:00:00.000Z',
+          createdBy: 'dev-author',
+        },
+      ],
+      section: mathSections.find((s) => s.title.startsWith(`${x.at} `))?.id,
+    }));
 
 // The API's own dev battle questions. Like there, the Λυσάρι lists leave them out.
 export const battleExercises = DEV_BATTLE.map(
@@ -175,7 +193,7 @@ export const battleExercises = DEV_BATTLE.map(
   },
 );
 
-const KEY = 'preview-state-2'; // new name whenever State changes shape
+const KEY = 'preview-state-3'; // new name whenever State or the exercises change
 const initial = (p: string): State => ({
   persona: p,
   user: PERSONAS[p].user,
@@ -238,8 +256,7 @@ export function grade(spec: AnswerSpec, a: AnswerPayload): boolean | null {
     case 'matching':
       return a.type === 'matching' && same(a.pairs, spec.pairs);
     case 'expression':
-      // shortcut: compares text only, so an equivalent form like 2(x+1) is marked wrong; real equivalence needs apps/math-grader.
-      return a.type === 'math' && a.latex.replace(/\s/g, '') === spec.expected.replace(/\s/g, '');
+      return a.type === 'math' && sameFormula(a.latex, spec.expected);
     case 'free_text':
       return null;
     default:

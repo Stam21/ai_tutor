@@ -21,7 +21,7 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['guest', 'lysari', el.lysari.title],
   ['guest', 'lysari/math', 'Μαθηματικά'],
   ['guest', 'lysari/math/tree', 'Μαθηματικά'],
-  ['student', 'lysari/askisi/1', 'Παράγωγος'],
+  ['student', 'lysari/askisi/1', 'Από τη σύνθεση στον τύπο'],
   ['student', 'lysari/anazitisi?q=παραγωγος', el.search.title],
   ['student', 'lysari/gia-mena?subject=math', el.adaptive.title],
   ['student', 'lysari/apothikevmena', el.library.bookmarksTitle],

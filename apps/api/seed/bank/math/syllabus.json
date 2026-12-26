@@ -20,5 +20,25 @@
       "pattern": "\\\\limsup|\\\\liminf|ακολουθί",
       "why": "sequences and lim sup are not in the ύλη"
     }
+  ],
+  "2": [
+    {
+      "pattern": "ολοκλήρωμ|ολοκληρωτ|\\\\int|αρχική συνάρτηση",
+      "why": "integrals belong to chapter 3"
+    },
+    {
+      "pattern": "Taylor|Maclaurin|\\\\limsup|\\\\liminf|ακολουθί|ε-δ|ε–δ|\\\\epsilon|\\\\varepsilon",
+      "why": "outside the ύλη"
+    }
+  ],
+  "3": [
+    {
+      "pattern": "τριπλό|διπλό ολοκλήρωμα|στερεό εκ περιστροφής|όγκο",
+      "why": "outside the ύλη"
+    },
+    {
+      "pattern": "Taylor|Maclaurin|\\\\limsup|\\\\liminf|ακολουθί|ε-δ|ε–δ|\\\\epsilon|\\\\varepsilon",
+      "why": "outside the ύλη"
+    }
   ]
 }

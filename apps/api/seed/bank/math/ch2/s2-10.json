@@ -1,0 +1,222 @@
+{
+  "chapter": "2",
+  "section": "2.10",
+  "exercises": [
+    {
+      "slug": "ex-2-10-01",
+      "title": "Θεώρημα Fermat, ακρότατο και ισότητα",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["2.7.1", "2.6.2", "2.10.2", "2.9.2"],
+      "defs": {
+        "g": "Lambda(x,exp(x)-log(x+1))"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Για τον αριθμό $a>0$ ισχύει $a^x\\ge x+1$ για κάθε $x\\in\\mathbb{R}$. Δίνεται επίσης η συνάρτηση $g(x)=a^x-\\ln(x+1)$, $x>-1$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να αποδείξετε ότι $a=e$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε την ελάχιστη τιμή της $g$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το πλήθος των ριζών της εξίσωσης $g(x)=2$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να λύσετε την εξίσωση $e^{x^2-1}+e^{x-1}=x^2+x$.",
+            "answerRef": "d"
+          },
+          {
+            "type": "part",
+            "label": "ε",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to0}\\dfrac{a^x-x-1}{x\\sin x}$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "e"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "free_text",
+            "modelAnswer": "Έστω $h(x)=a^x-x-1$, $x\\in\\mathbb{R}$. Από την υπόθεση $h(x)\\ge0=h(0)$, άρα η $h$ έχει ελάχιστο στο εσωτερικό σημείο $0$. Η $h$ είναι παραγωγίσιμη με $h'(x)=a^x\\ln a-1$. Από το θεώρημα Fermat $h'(0)=0$, δηλαδή $\\ln a=1$, άρα $a=e$.",
+            "rubric": [
+              "Γράφει την υπόθεση ως $h(x)\\ge h(0)$",
+              "Αναφέρει ότι το $0$ είναι εσωτερικό σημείο και η $h$ παραγωγίσιμη",
+              "Εφαρμόζει το θεώρημα Fermat και λύνει $\\ln a=1$"
+            ]
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 2,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          },
+          "e": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Η $h(x)=a^x-x-1$ έχει ελάχιστο στο $0$, γιατί $h(x)\\ge0=h(0)$. Από το θεώρημα Fermat $h'(0)=\\ln a-1=0$, άρα $a=e$."
+          },
+          {
+            "markdown": "β) $g'(x)=e^x-\\dfrac{1}{x+1}$, που είναι γνησίως αύξουσα αφού $g''(x)=e^x+\\dfrac{1}{(x+1)^2}>0$. $g'(0)=0$, άρα $g'<0$ στο $(-1,0)$ και $g'>0$ στο $(0,+\\infty)$. Ελάχιστο $g(0)=1$."
+          },
+          {
+            "markdown": "γ) $\\lim_{x\\to-1^+}g(x)=+\\infty$. Στο $+\\infty$: $g(x)=e^x\\left(1-\\dfrac{\\ln(x+1)}{e^x}\\right)\\to+\\infty$. Άρα $g((-1,0])=g([0,+\\infty))=[1,+\\infty)$ και η τιμή $2$ λαμβάνεται ακριβώς μία φορά σε κάθε διάστημα: $2$ ρίζες."
+          },
+          {
+            "markdown": "δ) Από $e^u\\ge u+1$, με ισότητα μόνο για $u=0$: $e^{x^2-1}\\ge x^2$ και $e^{x-1}\\ge x$. Με πρόσθεση $e^{x^2-1}+e^{x-1}\\ge x^2+x$, με ισότητα μόνο αν $x^2=1$ και $x=1$. Άρα $x=1$."
+          },
+          {
+            "markdown": "ε) $\\dfrac{e^x-x-1}{x\\sin x}=\\dfrac{e^x-x-1}{x^2}\\cdot\\dfrac{x}{\\sin x}$. Με de L'Hospital $\\dfrac{e^x-x-1}{x^2}\\to\\lim\\dfrac{e^x-1}{2x}=\\dfrac12$. Άρα το όριο είναι $\\dfrac12$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "support": ["diff(exp(x)-x-1,x).subs(x,0)==0"]
+        },
+        "b": {
+          "py": "g(0)",
+          "support": ["diff(g(x),x).subs(x,0)==0", "simplify(diff(g(x),x,2)-exp(x)-1/(x+1)**2)==0"]
+        },
+        "c": {
+          "py": "2",
+          "support": ["L(g(x),-1,\"+\")==oo", "L(g(x),oo)==oo", "g(0)<2"]
+        },
+        "d": {
+          "py": "1",
+          "support": ["simplify(exp(0)+exp(0)-2)==0"]
+        },
+        "e": {
+          "py": "L((exp(x)-x-1)/(x*sin(x)),0)"
+        }
+      }
+    },
+    {
+      "slug": "ex-2-10-02",
+      "title": "Μελέτη γύρω από σημείο που λείπει",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["2.10.1", "2.10.2", "2.9.2", "2.6.2"],
+      "defs": {
+        "f": "Lambda(x,x*log(x)/(x-1))"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x\\ln x}{x-1}$, $x\\in(0,1)\\cup(1,+\\infty)$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να αποδείξετε ότι $\\ln x\\le x-1$ για κάθε $x>0$ και ότι η $f$ είναι γνησίως αύξουσα σε καθένα από τα $(0,1)$ και $(1,+\\infty)$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να συμπληρώσετε: $\\displaystyle\\lim_{x\\to0^+}f(x)=$ ___ , $\\displaystyle\\lim_{x\\to1}f(x)=$ ___ .",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το πλήθος των ριζών της εξίσωσης $x\\ln x=2(x-1)$ στο $(0,+\\infty)$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Θέτουμε $f(1)=1$, οπότε η $f$ γίνεται συνεχής στο $1$. Να βρείτε την $f'(1)$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "free_text",
+            "modelAnswer": "Έστω $\\varphi(x)=x-1-\\ln x$, $x>0$. $\\varphi'(x)=\\dfrac{x-1}{x}$, άρα η $\\varphi$ έχει ολικό ελάχιστο $\\varphi(1)=0$ και $\\varphi(x)>0$ για $x\\neq1$. Επιπλέον $f'(x)=\\dfrac{(\\ln x+1)(x-1)-x\\ln x}{(x-1)^2}=\\dfrac{x-1-\\ln x}{(x-1)^2}=\\dfrac{\\varphi(x)}{(x-1)^2}>0$ για $x\\neq1$. Άρα η $f$ είναι γνησίως αύξουσα σε καθένα από τα δύο διαστήματα.",
+            "rubric": [
+              "Αποδεικνύει την ανισότητα με μελέτη της $x-1-\\ln x$",
+              "Υπολογίζει σωστά την $f'$ και αναγνωρίζει τον αριθμητή",
+              "Συμπεραίνει μονοτονία σε κάθε διάστημα χωριστά"
+            ]
+          },
+          "b": {
+            "kind": "fill_blank",
+            "blanks": [["0"], ["1"]]
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 2,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Η $\\varphi(x)=x-1-\\ln x$ έχει ελάχιστο $\\varphi(1)=0$, άρα $\\ln x\\le x-1$ με ισότητα μόνο στο $1$. $f'(x)=\\dfrac{x-1-\\ln x}{(x-1)^2}>0$ για $x\\ne1$."
+          },
+          {
+            "markdown": "β) $x\\ln x=\\dfrac{\\ln x}{1/x}\\to0$ στο $0^+$ (de L'Hospital), άρα $f(x)\\to\\dfrac{0}{-1}=0$. Στο $1$: μορφή $\\dfrac00$, με de L'Hospital $\\dfrac{\\ln x+1}{1}\\to1$."
+          },
+          {
+            "markdown": "γ) Η $x=1$ επαληθεύει την εξίσωση. Για $x\\neq1$ γράφεται $f(x)=2$. Στο $(0,1)$ το σύνολο τιμών είναι $(0,1)$, άρα καμία ρίζα. Στο $(1,+\\infty)$ είναι $(1,+\\infty)$, αφού $\\dfrac{x}{x-1}\\to1$ και $\\ln x\\to+\\infty$, άρα ακριβώς μία. Συνολικά $2$ ρίζες."
+          },
+          {
+            "markdown": "δ) $\\dfrac{f(x)-1}{x-1}=\\dfrac{x\\ln x-x+1}{(x-1)^2}$, μορφή $\\dfrac00$. Με de L'Hospital: $\\dfrac{\\ln x}{2(x-1)}$ και ξανά $\\dfrac{1/x}{2}\\to\\dfrac12$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "support": ["simplify(diff(f(x),x)-(x-1-log(x))/(x-1)**2)==0"]
+        },
+        "b": {
+          "support": ["L(f(x),0,\"+\")==0", "L(f(x),1)==1"]
+        },
+        "c": {
+          "py": "2",
+          "support": ["L(f(x),1)<2", "L(f(x),oo)==oo", "1*log(1)==2*(1-1)"]
+        },
+        "d": {
+          "py": "L((f(x)-1)/(x-1),1)"
+        }
+      }
+    }
+  ]
+}

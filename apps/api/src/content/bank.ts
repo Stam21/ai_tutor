@@ -80,6 +80,7 @@ export async function importBank(
             `bank-${subjectSlug}-ch${file.chapter}`,
             `par-${file.section}`,
           ],
+          source: 'original',
           license: 'original',
           objectiveIds,
           body: e.body,

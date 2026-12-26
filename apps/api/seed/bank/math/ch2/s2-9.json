@@ -1,0 +1,103 @@
+{
+  "chapter": "2",
+  "section": "2.9",
+  "exercises": [
+    {
+      "slug": "ex-2-9-01",
+      "title": "Πλάγια ασύμπτωτη και ανισότητα",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["2.9.1", "2.9.2", "2.8.1", "2.7.1"],
+      "defs": {
+        "f": "Lambda(x,x*exp(1/x))"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=x\\,e^{1/x}$, $x>0$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την ελάχιστη τιμή της $f$. Δώστε την ακριβή τιμή.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε την ασύμπτωτη $y=\\dots$ της $C_f$ στο $+\\infty$. Γράψτε το δεξί μέλος.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να αποδείξετε ότι $f(x)>x+1$ για κάθε $x>0$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}x\\left(f(x)-x-1\\right)$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "e"
+          },
+          "b": {
+            "kind": "expression",
+            "expected": "x+1"
+          },
+          "c": {
+            "kind": "free_text",
+            "modelAnswer": "Θέτουμε $u=\\dfrac1x>0$. Η ανισότητα γράφεται $e^{u}>1+u$ (διαιρούμε με $x>0$). Έστω $\\varphi(u)=e^u-u-1$, $u\\ge0$. $\\varphi'(u)=e^u-1>0$ για $u>0$, άρα η $\\varphi$ είναι γνησίως αύξουσα στο $[0,+\\infty)$ και $\\varphi(u)>\\varphi(0)=0$ για $u>0$. Άρα $f(x)>x+1$: η $C_f$ βρίσκεται πάνω από την ασύμπτωτή της.",
+            "rubric": [
+              "Μετασχηματίζει την ανισότητα σε $e^{1/x}>1+\\frac1x$",
+              "Μελετά τη μονοτονία κατάλληλης συνάρτησης",
+              "Συγκρίνει με την τιμή στο $0$ και επιστρέφει στο $x$"
+            ]
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $f'(x)=e^{1/x}\\left(1-\\dfrac1x\\right)$: αρνητική στο $(0,1)$, θετική στο $(1,+\\infty)$. Ελάχιστο $f(1)=e$."
+          },
+          {
+            "markdown": "β) $\\dfrac{f(x)}{x}=e^{1/x}\\to1$. Με $u=\\dfrac1x\\to0^+$: $f(x)-x=\\dfrac{e^u-1}{u}\\to1$. Άρα $y=x+1$."
+          },
+          {
+            "markdown": "γ) Με $u=\\dfrac1x>0$ αρκεί $e^u>1+u$, που ισχύει γιατί η $\\varphi(u)=e^u-u-1$ είναι γνησίως αύξουσα στο $[0,+\\infty)$ και $\\varphi(0)=0$."
+          },
+          {
+            "markdown": "δ) Με $u=\\dfrac1x\\to0^+$: $x(f(x)-x-1)=\\dfrac{e^u-1-u}{u^2}$. Με de L'Hospital: $\\dfrac{e^u-1}{2u}\\to\\dfrac12$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "f(1)",
+          "support": ["simplify(diff(f(x),x).subs(x,1))==0", "diff(f(x),x,2).subs(x,1)>0"]
+        },
+        "b": {
+          "py": "L(f(x)/x,oo)*x+L(f(x)-x,oo)"
+        },
+        "c": {
+          "support": ["f(1)>2", "f(10)>11"]
+        },
+        "d": {
+          "py": "L(x*(f(x)-x-1),oo)"
+        }
+      }
+    }
+  ]
+}

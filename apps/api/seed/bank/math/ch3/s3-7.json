@@ -1,0 +1,313 @@
+{
+  "chapter": "3",
+  "section": "3.7",
+  "exercises": [
+    {
+      "slug": "ex-3-7-01",
+      "title": "Εμβαδόν που μεταβάλλεται",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["3.7.1", "2.1.2", "2.4.1", "2.9.2"],
+      "defs": {
+        "A": "Lambda(a,a*log(a)-a+1)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\ln x$, $x>0$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την εξίσωση $y=\\dots$ της εφαπτομένης της $C_f$ που διέρχεται από την αρχή των αξόνων. Γράψτε το δεξί μέλος.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το εμβαδόν του χωρίου που περικλείεται από τη $C_f$, την παραπάνω εφαπτομένη και τον άξονα $x'x$. Δώστε την ακριβή τιμή.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Έστω $E(a)$ το εμβαδόν του χωρίου ανάμεσα στη $C_f$, τον $x'x$ και την ευθεία $x=a$, $a>1$. Να βρείτε το $E(a)$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Το $a$ αυξάνει με ρυθμό $3$ μονάδες το δευτερόλεπτο. Να βρείτε τον ρυθμό μεταβολής του $E(a)$ τη στιγμή που $a=e^2$.",
+            "answerRef": "d"
+          },
+          {
+            "type": "part",
+            "label": "ε",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{a\\to+\\infty}\\dfrac{E(a)}{a\\ln a}$.",
+            "answerRef": "e"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "\\frac{x}{e}"
+          },
+          "b": {
+            "kind": "expression",
+            "expected": "\\frac{e}{2}-1"
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "a\\ln a-a+1"
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 6,
+            "tolerance": 0.001
+          },
+          "e": {
+            "kind": "numeric",
+            "value": 1,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Η εφαπτομένη στο $t$ είναι $y=\\dfrac xt+\\ln t-1$. Διέρχεται από το $O$ όταν $\\ln t=1$, δηλαδή $t=e$. Άρα $y=\\dfrac xe$."
+          },
+          {
+            "markdown": "β) Το σημείο επαφής είναι $(e,1)$. Το ζητούμενο είναι το τρίγωνο με βάση $e$ και ύψος $1$ χωρίς το χωρίο κάτω από τη $C_f$ στο $[1,e]$: $\\dfrac e2-\\displaystyle\\int_1^e\\ln x\\,dx=\\dfrac e2-\\left[x\\ln x-x\\right]_1^e=\\dfrac e2-1$."
+          },
+          {
+            "markdown": "γ) $E(a)=\\displaystyle\\int_1^a\\ln x\\,dx=\\left[x\\ln x-x\\right]_1^a=a\\ln a-a+1$."
+          },
+          {
+            "markdown": "δ) $\\dfrac{dE}{dt}=\\ln a\\cdot a'(t)$. Για $a=e^2$: $2\\cdot3=6$ τετραγωνικές μονάδες το δευτερόλεπτο."
+          },
+          {
+            "markdown": "ε) $\\dfrac{E(a)}{a\\ln a}=1-\\dfrac{1}{\\ln a}+\\dfrac{1}{a\\ln a}\\to1$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "x/E",
+          "support": ["log(E)==E*(1/E)"]
+        },
+        "b": {
+          "py": "integrate(x/E,(x,0,E))-integrate(log(x),(x,1,E))"
+        },
+        "c": {
+          "py": "A(a)",
+          "support": ["simplify(diff(A(a),a)-log(a))==0", "A(1)==0"]
+        },
+        "d": {
+          "py": "3*log(exp(2))"
+        },
+        "e": {
+          "py": "L(A(x)/(x*log(x)),oo)"
+        }
+      }
+    },
+    {
+      "slug": "ex-3-7-02",
+      "title": "Εμβαδόν με την αντίστροφη, χωρίς τον τύπο της",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["3.7.1", "3.2.1", "1.3.3", "2.1.1"],
+      "defs": {
+        "f": "Lambda(x,x**3+x)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=x^3+x$, $x\\in\\mathbb{R}$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να αποδείξετε ότι η $f$ αντιστρέφεται, με πεδίο ορισμού της $f^{-1}$ το $\\mathbb{R}$, και ότι οι $C_f$, $C_{f^{-1}}$ έχουν μοναδικό κοινό σημείο.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to2}\\dfrac{f^{-1}(x)-1}{x-2}$. Δεχτείτε ότι η $f^{-1}$ είναι συνεχής. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να υπολογίσετε το $\\displaystyle\\int_0^2f^{-1}(x)\\,dx$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να βρείτε το εμβαδόν του χωρίου που περικλείεται από τη $C_{f^{-1}}$ και την ευθεία $y=\\dfrac x2$ για $x\\in[0,2]$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "free_text",
+            "modelAnswer": "$f'(x)=3x^2+1>0$, άρα η $f$ είναι γνησίως αύξουσα και 1-1. Είναι συνεχής με όρια $-\\infty$, $+\\infty$ στα άκρα, άρα $f(\\mathbb{R})=\\mathbb{R}$, που είναι το πεδίο ορισμού της $f^{-1}$. Επειδή η $f$ είναι γνησίως αύξουσα, τα κοινά σημεία των $C_f$, $C_{f^{-1}}$ είναι στην $y=x$: $x^3+x=x\\iff x=0$. Μοναδικό κοινό σημείο το $O(0,0)$.",
+            "rubric": [
+              "Αποδεικνύει ότι η $f$ είναι 1-1",
+              "Βρίσκει το σύνολο τιμών με όρια και συνέχεια",
+              "Αιτιολογεί γιατί αρκεί η εξίσωση $f(x)=x$ και τη λύνει"
+            ]
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 0.25,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 1.25,
+            "tolerance": 0.001
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 0.25,
+            "tolerance": 0.001
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $f'(x)=3x^2+1>0$ και $f(\\mathbb{R})=\\mathbb{R}$. Λόγω μονοτονίας τα κοινά σημεία βρίσκονται στην $y=x$, και $x^3+x=x$ δίνει μόνο $x=0$."
+          },
+          {
+            "markdown": "β) $f(1)=2$, άρα $f^{-1}(2)=1$. Θέτουμε $u=f^{-1}(x)$, $x=f(u)$, με $u\\to1$: $\\dfrac{u-1}{f(u)-f(1)}\\to\\dfrac{1}{f'(1)}=\\dfrac14$."
+          },
+          {
+            "markdown": "γ) Θέτουμε $x=f(u)$, $dx=f'(u)du$, με όρια $0$ και $1$: $\\displaystyle\\int_0^1u(3u^2+1)du=\\dfrac34+\\dfrac12=\\dfrac54$."
+          },
+          {
+            "markdown": "δ) Για $x=f(u)$ με $u\\in[0,1]$: $f^{-1}(x)-\\dfrac x2=u-\\dfrac{u^3+u}{2}=\\dfrac{u(1-u^2)}{2}\\ge0$. Άρα $E=\\displaystyle\\int_0^2f^{-1}(x)dx-\\int_0^2\\dfrac x2dx=\\dfrac54-1=\\dfrac14$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "support": ["f(0)==0"]
+        },
+        "b": {
+          "py": "L((x-1)/(f(x)-2),1)"
+        },
+        "c": {
+          "py": "integrate(x*diff(f(x),x),(x,0,1))"
+        },
+        "d": {
+          "py": "integrate(x*diff(f(x),x),(x,0,1))-1",
+          "support": ["f(1)==2"]
+        }
+      }
+    },
+    {
+      "slug": "ex-3-7-03",
+      "title": "Συνδυαστικό θέμα: δύο ρίζες και ένα ολοκλήρωμα",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["3.7.1", "3.4.1", "2.10.2", "2.9.2"],
+      "defs": {
+        "f": "Lambda(x,x-1-log(x))"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται η συνάρτηση $f(x)=x-1-\\ln x$, $x>0$. Έστω $a<b$ οι ρίζες της εξίσωσης $f(x)=1$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την ελάχιστη τιμή της $f$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to1}\\dfrac{f(x)}{(x-1)^2}$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το εμβαδόν του χωρίου που περικλείεται από τη $C_f$, τον άξονα $x'x$ και τις ευθείες $x=1$, $x=e$. Δώστε την ακριβή τιμή.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να αποδείξετε ότι $a<1<b$, ότι $\\displaystyle\\int_a^bf(x)\\,dx=\\dfrac{(b-a)(4-a-b)}{2}$ και ότι $a+b<4$.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 0,
+            "tolerance": 0.001
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 0.5,
+            "tolerance": 0.001
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "\\frac{e^2-2e-1}{2}"
+          },
+          "d": {
+            "kind": "free_text",
+            "modelAnswer": "$f'(x)=\\dfrac{x-1}{x}$: η $f$ είναι γνησίως φθίνουσα στο $(0,1]$ και γνησίως αύξουσα στο $[1,+\\infty)$ με $f(1)=0$ και όρια $+\\infty$ στα άκρα. Άρα η τιμή $1$ λαμβάνεται μία φορά σε κάθε διάστημα: $a<1<b$. Από $f(a)=f(b)=1$: $\\ln a=a-2$, $\\ln b=b-2$. Μια αρχική της $f$ είναι η $\\dfrac{x^2}{2}-x\\ln x$. Άρα $\\displaystyle\\int_a^bf=\\dfrac{b^2-a^2}{2}-b(b-2)+a(a-2)=2(b-a)-\\dfrac{b^2-a^2}{2}=\\dfrac{(b-a)(4-a-b)}{2}$. Επειδή $f(x)\\ge0$ και μηδενίζεται μόνο στο $1$, το ολοκλήρωμα είναι θετικό. Αφού $b-a>0$, είναι $4-a-b>0$, δηλαδή $a+b<4$.",
+            "rubric": [
+              "Αποδεικνύει $a<1<b$ από τη μονοτονία και τα όρια",
+              "Αντικαθιστά $\\ln a=a-2$, $\\ln b=b-2$ στο ολοκλήρωμα",
+              "Συμπεραίνει $a+b<4$ από το πρόσημο του ολοκληρώματος"
+            ]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $f'(x)=\\dfrac{x-1}{x}$, αρνητική στο $(0,1)$ και θετική στο $(1,+\\infty)$. Ελάχιστο $f(1)=0$."
+          },
+          {
+            "markdown": "β) Μορφή $\\dfrac00$. Με de L'Hospital: $\\dfrac{1-\\frac1x}{2(x-1)}=\\dfrac{1}{2x}\\to\\dfrac12$."
+          },
+          {
+            "markdown": "γ) $f\\ge0$, άρα $E=\\displaystyle\\int_1^ef(x)dx=\\left[\\dfrac{x^2}{2}-x\\ln x\\right]_1^e=\\dfrac{e^2}{2}-e-\\dfrac12=\\dfrac{e^2-2e-1}{2}$."
+          },
+          {
+            "markdown": "δ) Η $f$ παίρνει την τιμή $1$ μία φορά σε καθένα από τα $(0,1)$, $(1,+\\infty)$. Με $\\ln a=a-2$, $\\ln b=b-2$ και αρχική $\\dfrac{x^2}{2}-x\\ln x$ προκύπτει $\\displaystyle\\int_a^bf=\\dfrac{(b-a)(4-a-b)}{2}$. Το ολοκλήρωμα είναι θετικό, άρα $a+b<4$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "f(1)",
+          "support": ["diff(f(x),x).subs(x,1)==0", "L(f(x),0,\"+\")==oo", "L(f(x),oo)==oo"]
+        },
+        "b": {
+          "py": "L(f(x)/(x-1)**2,1)"
+        },
+        "c": {
+          "py": "integrate(f(x),(x,1,E))"
+        },
+        "d": {
+          "support": ["simplify(diff(x**2/2-x*log(x),x)-f(x))==0"]
+        }
+      }
+    }
+  ]
+}

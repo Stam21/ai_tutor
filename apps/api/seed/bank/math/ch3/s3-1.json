@@ -1,0 +1,98 @@
+{
+  "chapter": "3",
+  "section": "3.1",
+  "exercises": [
+    {
+      "slug": "ex-3-1-01",
+      "title": "Αρχική συνάρτηση από παράγωγο γινομένου",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["3.1.1", "3.4.1", "3.7.1", "2.1.2"],
+      "defs": {
+        "f": "Lambda(x,log(x)-1)"
+      },
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Για την παραγωγίσιμη συνάρτηση $f:(0,+\\infty)\\to\\mathbb{R}$ ισχύουν $f(1)=-1$ και $x f'(x)+f(x)=\\ln x$ για κάθε $x>0$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε τον τύπο της $f$.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε την τετμημένη του σημείου της $C_f$ στο οποίο η εφαπτομένη διέρχεται από την αρχή των αξόνων. Δώστε την ακριβή τιμή.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να υπολογίσετε το $\\displaystyle\\int_1^e f(x)\\,dx$. Δώστε την ακριβή τιμή.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να υπολογίσετε το εμβαδόν του χωρίου που περικλείεται από τη $C_f$, τον άξονα $x'x$ και τις ευθείες $x=1$, $x=e^2$. Δώστε την ακριβή τιμή.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "expression",
+            "expected": "\\ln x-1"
+          },
+          "b": {
+            "kind": "expression",
+            "expected": "e^2"
+          },
+          "c": {
+            "kind": "expression",
+            "expected": "2-e"
+          },
+          "d": {
+            "kind": "expression",
+            "expected": "2e-2"
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $(xf(x))'=\\ln x=(x\\ln x-x)'$, άρα $xf(x)=x\\ln x-x+c$. Για $x=1$: $-1=-1+c$, άρα $c=0$ και $f(x)=\\ln x-1$."
+          },
+          {
+            "markdown": "β) Η εφαπτομένη στο $t$ είναι $y=\\dfrac1t(x-t)+\\ln t-1=\\dfrac xt+\\ln t-2$. Διέρχεται από το $O$ όταν $\\ln t=2$, δηλαδή $t=e^2$."
+          },
+          {
+            "markdown": "γ) $\\displaystyle\\int_1^e(\\ln x-1)dx=\\left[x\\ln x-2x\\right]_1^e=(e-2e)-(-2)=2-e$."
+          },
+          {
+            "markdown": "δ) $f(x)\\le0$ στο $[1,e]$ και $f(x)\\ge0$ στο $[e,e^2]$. $E=-\\displaystyle\\int_1^ef+\\int_e^{e^2}f=(e-2)+\\left[x\\ln x-2x\\right]_e^{e^2}=(e-2)+(0+e)=2e-2$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "f(x)",
+          "support": ["simplify(x*diff(f(x),x)+f(x)-log(x))==0", "f(1)==-1"]
+        },
+        "b": {
+          "py": "exp(2)",
+          "support": ["simplify(f(exp(2))-exp(2)*exp(-2))==0"]
+        },
+        "c": {
+          "py": "integrate(f(x),(x,1,E))"
+        },
+        "d": {
+          "py": "-integrate(f(x),(x,1,E))+integrate(f(x),(x,E,E**2))"
+        }
+      }
+    }
+  ]
+}

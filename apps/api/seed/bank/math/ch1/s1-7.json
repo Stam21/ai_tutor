@@ -3,667 +3,63 @@
   "section": "1.7",
   "exercises": [
     {
-      "slug": "mg-1-7-01",
-      "title": "Όριο ρητής στο +∞",
-      "level": "A",
-      "difficulty": 1,
-      "objectives": ["1.7.1"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Θεωρούμε τη συνάρτηση $f(x)=\\dfrac{3x^2-x+1}{5x^2+2}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Ποιο είναι το $\\lim_{x\\to+\\infty}f(x)$;",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "mcq",
-            "options": ["$\\dfrac35$", "$0$", "$+\\infty$", "$3$"],
-            "correct": 0
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Το όριο ρητής συνάρτησης στο $\\pm\\infty$ ισούται με το όριο του λόγου των μεγιστοβάθμιων όρων."
-          },
-          {
-            "markdown": "$\\lim_{x\to+\\infty}f(x)=\\lim_{x\to+\\infty}\\dfrac{3x^2}{5x^2}=\\dfrac35$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": [
-            "L((3*x**2-x+1)/(5*x**2+2),oo)==Rational(3,5)",
-            "L((3*x**2-x+1)/(5*x**2+2),oo)==0",
-            "L((3*x**2-x+1)/(5*x**2+2),oo)==oo",
-            "L((3*x**2-x+1)/(5*x**2+2),oo)==3"
-          ]
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-02",
-      "title": "Όριο στο άπειρο: σωστό ή λάθος",
-      "level": "A",
-      "difficulty": 2,
-      "objectives": ["1.7.1"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{x^2+1}{x^3-x}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Ισχύει $\\displaystyle\\lim_{x\\to+\\infty}f(x)=0$.",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "true_false",
-            "correct": true
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Ο βαθμός του αριθμητή (2) είναι μικρότερος από τον βαθμό του παρονομαστή (3), άρα $\\lim_{x\\to+\\infty}\\dfrac{x^2+1}{x^3-x}=\\lim_{x\\to+\\infty}\\dfrac{x^2}{x^3}=\\lim_{x\\to+\\infty}\\dfrac1x=0$."
-          },
-          {
-            "markdown": "Η πρόταση είναι **Σωστή**."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L((x**2+1)/(x**3-x),oo)==0"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-03",
-      "title": "Διαφορά ρίζας και γραμμικού όρου",
-      "level": "B",
-      "difficulty": 2,
-      "objectives": ["1.7.3"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to+\\infty}\\left(\\sqrt{x^2+4x}-x\\right)$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Η τιμή του ορίου είναι:",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": 2,
-            "tolerance": 0.001
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Η μορφή είναι $\\infty-\\infty$. Πολλαπλασιάζουμε με τη συζυγή παράσταση: $\\sqrt{x^2+4x}-x=\\dfrac{4x}{\\sqrt{x^2+4x}+x}$."
-          },
-          {
-            "markdown": "Για $x>0$: $\\dfrac{4x}{\\sqrt{x^2+4x}+x}=\\dfrac{4x}{x\\left(\\sqrt{1+\\frac4x}+1\\right)}=\\dfrac{4}{\\sqrt{1+\\frac4x}+1}\\to\\dfrac42=2$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L(sqrt(x**2+4*x)-x,oo)"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-04",
-      "title": "Ρητή στο −∞",
-      "level": "B",
-      "difficulty": 2,
-      "objectives": ["1.7.1"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to-\\infty}\\dfrac{x^3+5x}{2x^3-x^2+1}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Η τιμή του ορίου είναι:",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": 0.5,
-            "tolerance": 0.001
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Στο $\\pm\\infty$ το όριο ρητής συνάρτησης είναι το όριο του λόγου των μεγιστοβάθμιων όρων."
-          },
-          {
-            "markdown": "$\\lim_{x\\to-\\infty}\\dfrac{x^3}{2x^3}=\\dfrac12$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L((x**3+5*x)/(2*x**3-x**2+1),-oo)"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-05",
-      "title": "Εκθετικά όρια στο +∞",
-      "level": "B",
-      "difficulty": 3,
-      "objectives": ["1.7.2"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Να υπολογίσετε το $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{2^{x+1}+3^x}{3^{x+1}-2^x}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Η τιμή του ορίου είναι (δεκαδικός αριθμός):",
-            "answerRef": "a"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": 0.33333,
-            "tolerance": 0.001
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "Διαιρούμε αριθμητή και παρονομαστή με $3^x$: $\\dfrac{2\\cdot\\left(\\frac23\\right)^x+1}{3-\\left(\\frac23\\right)^x}$."
-          },
-          {
-            "markdown": "Επειδή $0<\\frac23<1$, $\\left(\\frac23\\right)^x\\to0$ όταν $x\\to+\\infty$."
-          },
-          {
-            "markdown": "Άρα το όριο είναι $\\dfrac{0+1}{3-0}=\\dfrac13$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L((2**(x+1)+3**x)/(3**(x+1)-2**x),oo)"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-06",
-      "title": "Τρία όρια στο άπειρο",
+      "slug": "ex-1-7-01",
+      "title": "Απροσδιόριστες μορφές στο άπειρο",
       "level": "G",
-      "difficulty": 3,
+      "difficulty": 4,
       "objectives": ["1.7.3", "1.7.2"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Να υπολογίσετε τα παρακάτω όρια."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "$\\displaystyle\\lim_{x\\to+\\infty}\\big(\\ln(x^2+1)-2\\ln x\\big)$",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "$\\displaystyle\\lim_{x\\to+\\infty}\\left(\\sqrt{x^2+x}-x\\right)$",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "$\\displaystyle\\lim_{x\\to-\\infty}\\left(\\sqrt{x^2+x}+x\\right)$",
-            "answerRef": "c"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": 0,
-            "tolerance": 0.001
-          },
-          "b": {
-            "kind": "numeric",
-            "value": 0.5,
-            "tolerance": 0.001
-          },
-          "c": {
-            "kind": "numeric",
-            "value": -0.5,
-            "tolerance": 0.001
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "α) Για $x>0$: $\\ln(x^2+1)-2\\ln x=\\ln\\dfrac{x^2+1}{x^2}=\\ln\\left(1+\\dfrac1{x^2}\\right)\\to\\ln1=0$."
-          },
-          {
-            "markdown": "β) $\\sqrt{x^2+x}-x=\\dfrac{x}{\\sqrt{x^2+x}+x}$. Για $x>0$ διαιρούμε με $x$: $\\dfrac{1}{\\sqrt{1+\\frac1x}+1}\\to\\dfrac12$."
-          },
-          {
-            "markdown": "γ) $\\sqrt{x^2+x}+x=\\dfrac{x^2+x-x^2}{\\sqrt{x^2+x}-x}=\\dfrac{x}{\\sqrt{x^2+x}-x}$. Για $x<0$ είναι $\\sqrt{x^2+x}=|x|\\sqrt{1+\\frac1x}=-x\\sqrt{1+\\frac1x}$."
-          },
-          {
-            "markdown": "Άρα $\\dfrac{x}{-x\\sqrt{1+\\frac1x}-x}=\\dfrac{1}{-\\sqrt{1+\\frac1x}-1}\\to\\dfrac{1}{-2}=-\\dfrac12$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L(log(x**2+1)-2*log(x),oo)"
-        },
-        "b": {
-          "py": "L(sqrt(x**2+x)-x,oo)"
-        },
-        "c": {
-          "py": "L(sqrt(x**2+x)+x,-oo)"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-07",
-      "title": "Παράμετρος σε όριο στο άπειρο",
-      "level": "G",
-      "difficulty": 4,
-      "objectives": ["1.7.1", "1.5.4"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{(\\lambda-2)x^2+3x+1}{x+1}$, $x\\neq-1$, $\\lambda\\in\\mathbb{R}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Να βρείτε την τιμή του $\\lambda$ για την οποία το $\\lim_{x\\to+\\infty}f(x)$ είναι πραγματικός αριθμός.",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "Για την τιμή αυτή, να βρείτε το $\\lim_{x\\to+\\infty}f(x)$.",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "Για $\\lambda=3$ ποιο είναι το $\\lim_{x\\to-\\infty}f(x)$;",
-            "answerRef": "c"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": 2,
-            "tolerance": 0.001
-          },
-          "b": {
-            "kind": "numeric",
-            "value": 3,
-            "tolerance": 0.001
-          },
-          "c": {
-            "kind": "mcq",
-            "options": ["$+\\infty$", "$-\\infty$", "$0$", "δεν υπάρχει"],
-            "correct": 1
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "α) Αν $\\lambda\\neq2$, ο αριθμητής είναι δευτεροβάθμιος και ο παρονομαστής πρωτοβάθμιος, άρα $\\lim_{x\\to+\\infty}f(x)=\\lim_{x\\to+\\infty}\\dfrac{(\\lambda-2)x^2}{x}=\\lim_{x\\to+\\infty}(\\lambda-2)x=\\pm\\infty$."
-          },
-          {
-            "markdown": "Για να είναι το όριο πραγματικός αριθμός πρέπει $\\lambda=2$."
-          },
-          {
-            "markdown": "β) Για $\\lambda=2$: $f(x)=\\dfrac{3x+1}{x+1}$ και $\\lim_{x\\to+\\infty}f(x)=\\dfrac{3x}{x}=3$."
-          },
-          {
-            "markdown": "γ) Για $\\lambda=3$: $f(x)=\\dfrac{x^2+3x+1}{x+1}$ και $\\lim_{x\\to-\\infty}f(x)=\\lim_{x\\to-\\infty}\\dfrac{x^2}{x}=\\lim_{x\\to-\\infty}x=-\\infty$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "solve(lam-2,lam)[0]"
-        },
-        "b": {
-          "py": "L((3*x+1)/(x+1),oo)"
-        },
-        "c": {
-          "py": [
-            "L((x**2+3*x+1)/(x+1),-oo)==oo",
-            "L((x**2+3*x+1)/(x+1),-oo)==-oo",
-            "L((x**2+3*x+1)/(x+1),-oo)==0",
-            "False==True"
-          ]
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-08",
-      "title": "Παρεμβολή στο +∞ με άγνωστη συνάρτηση",
-      "level": "G",
-      "difficulty": 4,
-      "objectives": ["1.7.4", "1.7.1"],
       "defs": {
-        "fm": "Lambda(x,3*x+sqrt(x)/2)"
+        "f": "Lambda(x,sqrt(x**2+2*x+5))"
       },
       "body": {
         "blocks": [
           {
             "type": "text",
-            "markdown": "Για τη συνάρτηση $f:(0,+\\infty)\\to\\mathbb{R}$ ισχύει $|f(x)-3x|\\le\\sqrt{x}$ για κάθε $x>0$."
+            "markdown": "Δίνεται η συνάρτηση $f(x)=\\sqrt{x^2+2x+5}$, $x\\in\\mathbb{R}$."
           },
           {
             "type": "part",
             "label": "α",
-            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)}{x}$.",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to-\\infty}\\left(f(x)+x\\right)$.",
             "answerRef": "a"
           },
           {
             "type": "part",
             "label": "β",
-            "prompt": "Ισχύει $\\displaystyle\\lim_{x\\to+\\infty}f(x)=+\\infty$.",
+            "prompt": "Να βρείτε τα $\\lambda,\\mu\\in\\mathbb{R}$ ώστε $\\displaystyle\\lim_{x\\to+\\infty}\\left(f(x)-\\lambda x-\\mu\\right)=0$: $\\lambda=$ ___ , $\\mu=$ ___ .",
             "answerRef": "b"
           },
           {
             "type": "part",
             "label": "γ",
-            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)+5}{2x-1}$.",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}x\\left(f(x)-x-1\\right)$.",
             "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to-\\infty}\\left[\\left(f(x)+x\\right)\\cdot\\dfrac{3\\cdot2^x+5\\cdot3^x}{2^{x+1}-3^x}\\right]$. (Δεκτό και ως δεκαδικός.)",
+            "answerRef": "d"
           }
         ],
         "answers": {
           "a": {
             "kind": "numeric",
-            "value": 3,
+            "value": -1,
             "tolerance": 0.001
           },
           "b": {
-            "kind": "true_false",
-            "correct": true
+            "kind": "fill_blank",
+            "blanks": [["1"], ["1"]]
           },
           "c": {
-            "kind": "numeric",
-            "value": 1.5,
-            "tolerance": 0.001
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "α) Για $x>0$ διαιρούμε με $x$: $\\left|\\dfrac{f(x)}{x}-3\\right|\\le\\dfrac{\\sqrt x}{x}=\\dfrac1{\\sqrt x}$, δηλαδή $3-\\dfrac1{\\sqrt x}\\le\\dfrac{f(x)}{x}\\le3+\\dfrac1{\\sqrt x}$."
-          },
-          {
-            "markdown": "Επειδή $\\lim_{x\\to+\\infty}\\dfrac1{\\sqrt x}=0$, από το κριτήριο παρεμβολής $\\lim_{x\\to+\\infty}\\dfrac{f(x)}{x}=3$."
-          },
-          {
-            "markdown": "β) Από την ανισότητα $f(x)\\ge3x-\\sqrt x=\\sqrt x(3\\sqrt x-1)$ και $\\lim_{x\\to+\\infty}\\sqrt x(3\\sqrt x-1)=+\\infty$. Άρα $\\lim_{x\\to+\\infty}f(x)=+\\infty$ (**Σωστό**)."
-          },
-          {
-            "markdown": "γ) $\\dfrac{f(x)+5}{2x-1}=\\dfrac{\\frac{f(x)}{x}+\\frac5x}{2-\\frac1x}\\to\\dfrac{3+0}{2-0}=\\dfrac32$."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L(fm(x)/x,oo)",
-          "support": ["And(Abs(fm(1)-3)<=1,Abs(fm(4)-12)<=2,Abs(fm(100)-300)<=10)"]
-        },
-        "b": {
-          "py": "L(fm(x),oo)==oo"
-        },
-        "c": {
-          "py": "L((fm(x)+5)/(2*x-1),oo)"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-09",
-      "title": "Οριζόντιες ασύμπτωτες",
-      "level": "G",
-      "difficulty": 4,
-      "objectives": ["1.7.4", "1.7.3"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Δίνεται η συνάρτηση $f(x)=\\dfrac{2x-1}{\\sqrt{x^2+3}}$, $x\\in\\mathbb{R}$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Να υπολογίσετε το $\\lim_{x\\to+\\infty}f(x)$.",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "Να υπολογίσετε το $\\lim_{x\\to-\\infty}f(x)$.",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "Η $C_f$ έχει μία μόνο οριζόντια ασύμπτωτη.",
-            "answerRef": "c"
-          }
-        ],
-        "answers": {
-          "a": {
             "kind": "numeric",
             "value": 2,
             "tolerance": 0.001
           },
-          "b": {
+          "d": {
             "kind": "numeric",
-            "value": -2,
-            "tolerance": 0.001
-          },
-          "c": {
-            "kind": "true_false",
-            "correct": false
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "α) Για $x>0$: $\\sqrt{x^2+3}=x\\sqrt{1+\\frac3{x^2}}$, άρα $f(x)=\\dfrac{2-\\frac1x}{\\sqrt{1+\\frac{3}{x^2}}}\\to2$."
-          },
-          {
-            "markdown": "β) Για $x<0$: $\\sqrt{x^2+3}=|x|\\sqrt{1+\\frac3{x^2}}=-x\\sqrt{1+\\frac3{x^2}}$, άρα $f(x)=\\dfrac{x\\left(2-\\frac1x\\right)}{-x\\sqrt{1+\\frac3{x^2}}}=-\\dfrac{2-\\frac1x}{\\sqrt{1+\\frac3{x^2}}}\\to-2$."
-          },
-          {
-            "markdown": "γ) Η $C_f$ έχει οριζόντια ασύμπτωτη την $y=2$ στο $+\\infty$ και την $y=-2$ στο $-\\infty$, δηλαδή δύο. Η πρόταση είναι **Λάθος**."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "L((2*x-1)/sqrt(x**2+3),oo)"
-        },
-        "b": {
-          "py": "L((2*x-1)/sqrt(x**2+3),-oo)"
-        },
-        "c": {
-          "py": "L((2*x-1)/sqrt(x**2+3),oo)==L((2*x-1)/sqrt(x**2+3),-oo)"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-10",
-      "title": "Παράμετρος και λεπτή ασυμπτωτική συμπεριφορά",
-      "level": "D",
-      "difficulty": 5,
-      "objectives": ["1.7.3", "1.5.4", "1.7.1"],
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Δίνεται η συνάρτηση $f(x)=\\sqrt{x^2+ax+4}-x$, ορισμένη για $x\\ge0$ (όπου $a\\ge0$), με $\\displaystyle\\lim_{x\\to+\\infty}f(x)=3$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Να βρείτε την τιμή του $a$.",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "Για την τιμή αυτή του $a$, να υπολογίσετε το $\\displaystyle\\lim_{x\\to+\\infty}x\\,\\big(f(x)-3\\big)$.",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "Ισχύει $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)}{x}=0$.",
-            "answerRef": "c"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": 6,
-            "tolerance": 0.001
-          },
-          "b": {
-            "kind": "numeric",
-            "value": -2.5,
-            "tolerance": 0.001
-          },
-          "c": {
-            "kind": "true_false",
-            "correct": true
-          }
-        }
-      },
-      "solution": {
-        "steps": [
-          {
-            "markdown": "α) $f(x)=\\dfrac{x^2+ax+4-x^2}{\\sqrt{x^2+ax+4}+x}=\\dfrac{ax+4}{\\sqrt{x^2+ax+4}+x}$. Για $x>0$ διαιρούμε με $x$: $f(x)=\\dfrac{a+\\frac4x}{\\sqrt{1+\\frac ax+\\frac4{x^2}}+1}\\to\\dfrac a2$."
-          },
-          {
-            "markdown": "Από $\\dfrac a2=3$ προκύπτει $a=6$."
-          },
-          {
-            "markdown": "β) Είναι $f(x)-3=\\sqrt{x^2+6x+4}-(x+3)=\\dfrac{x^2+6x+4-(x+3)^2}{\\sqrt{x^2+6x+4}+x+3}=\\dfrac{-5}{\\sqrt{x^2+6x+4}+x+3}$."
-          },
-          {
-            "markdown": "Άρα $x(f(x)-3)=\\dfrac{-5x}{\\sqrt{x^2+6x+4}+x+3}=\\dfrac{-5}{\\sqrt{1+\\frac6x+\\frac4{x^2}}+1+\\frac3x}\\to\\dfrac{-5}{2}=-\\dfrac52$."
-          },
-          {
-            "markdown": "γ) $\\dfrac{f(x)}{x}$: αφού $\\lim f(x)=3$ είναι πραγματικός αριθμός, $\\dfrac{f(x)}{x}=f(x)\\cdot\\dfrac1x\\to3\\cdot0=0$ (**Σωστό**)."
-          }
-        ]
-      },
-      "checks": {
-        "a": {
-          "py": "solve(a/2-3,a)[0]",
-          "support": ["L(sqrt(x**2+6*x+4)-x,oo)==3"]
-        },
-        "b": {
-          "py": "L(x*(sqrt(x**2+6*x+4)-x-3),oo)"
-        },
-        "c": {
-          "py": "L((sqrt(x**2+6*x+4)-x)/x,oo)==0"
-        }
-      }
-    },
-    {
-      "slug": "mg-1-7-11",
-      "title": "Ασύμπτωτη ευθεία και σύνθετα όρια στο άπειρο",
-      "level": "D",
-      "difficulty": 5,
-      "objectives": ["1.7.4", "1.7.3", "1.7.1"],
-      "defs": {
-        "fm": "Lambda(x,2*x+3)"
-      },
-      "body": {
-        "blocks": [
-          {
-            "type": "text",
-            "markdown": "Για τη συνάρτηση $f:\\mathbb{R}\\to\\mathbb{R}$ ισχύει $\\displaystyle\\lim_{x\\to+\\infty}\\big(f(x)-2x\\big)=3$."
-          },
-          {
-            "type": "part",
-            "label": "α",
-            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)}{x}$.",
-            "answerRef": "a"
-          },
-          {
-            "type": "part",
-            "label": "β",
-            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)+x}{f(x)-x}$.",
-            "answerRef": "b"
-          },
-          {
-            "type": "part",
-            "label": "γ",
-            "prompt": "Να βρείτε το $\\displaystyle\\lim_{x\\to+\\infty}\\left(\\sqrt{f^2(x)+x}-f(x)\\right)$ (δεκαδικός αριθμός).",
-            "answerRef": "c"
-          }
-        ],
-        "answers": {
-          "a": {
-            "kind": "numeric",
-            "value": 2,
-            "tolerance": 0.001
-          },
-          "b": {
-            "kind": "numeric",
-            "value": 3,
-            "tolerance": 0.001
-          },
-          "c": {
-            "kind": "numeric",
-            "value": 0.25,
+            "value": -1.5,
             "tolerance": 0.001
           }
         }
@@ -671,29 +67,32 @@
       "solution": {
         "steps": [
           {
-            "markdown": "α) $\\dfrac{f(x)}{x}=\\dfrac{f(x)-2x}{x}+2$ και $\\lim_{x\\to+\\infty}\\dfrac{f(x)-2x}{x}=3\\cdot0=0$ (γινόμενο $(f(x)-2x)\\cdot\\frac1x$). Άρα το όριο είναι $2$."
+            "markdown": "α) Για $x<0$ είναι $\\sqrt{x^2}=-x$. $f(x)+x=\\dfrac{2x+5}{f(x)-x}=\\dfrac{x\\left(2+\\frac5x\\right)}{-x\\left(\\sqrt{1+\\frac2x+\\frac5{x^2}}+1\\right)}\\to-1$."
           },
           {
-            "markdown": "β) Διαιρούμε με $x$: $\\dfrac{f(x)+x}{f(x)-x}=\\dfrac{\\frac{f(x)}{x}+1}{\\frac{f(x)}{x}-1}\\to\\dfrac{2+1}{2-1}=3$."
+            "markdown": "β) Αν $\\lambda\\le0$ το όριο είναι $+\\infty$ (ή δεν είναι $0$). Για $\\lambda>0$: $\\lambda=\\lim\\dfrac{f(x)}{x}=1$ και $\\mu=\\lim(f(x)-x)=\\lim\\dfrac{2x+5}{f(x)+x}=1$."
           },
           {
-            "markdown": "γ) Η μορφή είναι $\\infty-\\infty$. $\\sqrt{f^2(x)+x}-f(x)=\\dfrac{x}{\\sqrt{f^2(x)+x}+f(x)}$ (για $x$ κοντά στο $+\\infty$ είναι $f(x)=2x+(f(x)-2x)>0$, αφού $f(x)-2x\\to3$)."
+            "markdown": "γ) $f(x)-(x+1)=\\dfrac{x^2+2x+5-(x+1)^2}{f(x)+x+1}=\\dfrac{4}{f(x)+x+1}$. Άρα $x(f(x)-x-1)=\\dfrac{4x}{f(x)+x+1}\\to\\dfrac42=2$."
           },
           {
-            "markdown": "Διαιρούμε με $x$: $\\dfrac{1}{\\sqrt{\\left(\\frac{f(x)}{x}\\right)^2+\\frac1x}+\\frac{f(x)}{x}}\\to\\dfrac{1}{\\sqrt{4+0}+2}=\\dfrac14$."
+            "markdown": "δ) Στο $-\\infty$ διαιρούμε με το $2^x$: $\\dfrac{3+5\\left(\\frac32\\right)^x}{2-\\left(\\frac32\\right)^x}\\to\\dfrac32$, γιατί $\\left(\\frac32\\right)^x\\to0$. Από το α) το ζητούμενο όριο είναι $-1\\cdot\\dfrac32=-\\dfrac32$."
           }
         ]
       },
       "checks": {
         "a": {
-          "py": "L(fm(x)/x,oo)",
-          "support": ["L(fm(x)-2*x,oo)==3"]
+          "py": "L(f(x)+x,-oo)"
         },
         "b": {
-          "py": "L((fm(x)+x)/(fm(x)-x),oo)"
+          "support": ["L(f(x)-x-1,oo)==0"]
         },
         "c": {
-          "py": "L(sqrt(fm(x)**2+x)-fm(x),oo)"
+          "py": "L(x*(f(x)-x-1),oo)"
+        },
+        "d": {
+          "py": "L(f(x)+x,-oo)*L((3+5*x)/(2-x),0)",
+          "support": ["L((3+5*x)/(2-x),0)==S(3)/2"]
         }
       }
     }

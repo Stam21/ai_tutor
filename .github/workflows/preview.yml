@@ -3,8 +3,13 @@ name: Preview
 # variable PAGES_ENABLED is "true"; until then it only builds and tests.
 on:
   pull_request:
-    paths:
-      &paths ['apps/web/**', 'packages/**', 'package-lock.json', '.github/workflows/preview.yml']
+    paths: &paths
+      - 'apps/web/**'
+      - 'apps/api/seed/bank/**'
+      - 'apps/api/src/content/seed-battle.ts'
+      - 'packages/**'
+      - 'package-lock.json'
+      - '.github/workflows/preview.yml'
   push: { branches: [main], paths: *paths }
   workflow_dispatch:
 permissions: { contents: read }
