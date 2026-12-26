@@ -124,12 +124,11 @@ export function Sure({
 
 const REASONS = ['insult', 'contact', 'sexual', 'violence', 'distress', 'spam', 'other'];
 export function Report({
-  kind,
-  target,
-}: {
-  kind: 'post' | 'message' | 'profile' | 'group';
-  target: string | number;
-}) {
+  send: tell,
+  ...about
+}:
+  | { kind: 'post' | 'message' | 'profile' | 'group'; target: string | number; send?: undefined }
+  | { send: (reason: string, note: string) => Promise<unknown> }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<{ done?: boolean; error?: string; busy?: boolean }>({});
   const [reason, setReason] = useState('');
@@ -138,7 +137,15 @@ export function Report({
     e.preventDefault();
     const note = String(new FormData(e.currentTarget).get('note'));
     setState({ busy: true });
-    const r = await call('POST', '/reports', { kind, target: String(target), reason, note });
+    if (tell) {
+      await tell(reason, note);
+      return setState({ done: true });
+    }
+    const r = await call('POST', '/reports', {
+      ...about,
+      target: String('target' in about && about.target),
+      ...{ reason, note },
+    });
     setState(r.ok ? { done: true } : { error: r.error });
   }
   return (

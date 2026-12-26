@@ -22,6 +22,7 @@ The community (`apps/api/src/community`) is off in production until `COMMUNITY` 
 - **Names:** members see nicknames only. The surname of the account is refused as a nickname. No API answer contains another member's id, name or email.
 - **Private messages:** only between two friends who both have student accounts. Staff can never send or receive one, and cannot enter a group that a student made.
 - **Text filter** (`packages/content-schema/src/text-filter.ts`): phone numbers, emails and strong insults are refused, in Greek, Greeklish and simple disguises. Milder insults, social-media names, links and signs of distress wait for a moderator. In private messages everything doubtful is refused, except signs of distress: the message is delivered, the writer sees helplines, and a moderator sees it first.
+- **Escape-room chat:** only in teams made with a code, never with strangers the game has matched, and only for students who are members, past their first days and not muted. The game server filters each line like a private message and keeps the last 50 until the game ends. A report carries the line as the server got it.
 - **Pictures:** always wait for a moderator. The API removes the camera data (place, time, device) before it stores them.
 - **New members:** for 3 days they have lower limits, no pictures and no first messages.
 - **Reports:** three members' reports hide a post until a moderator decides.
@@ -32,6 +33,7 @@ The community (`apps/api/src/community`) is off in production until `COMMUNITY` 
 
 ## Known limits
 
+- A mute takes effect in the escape-room chat at the member's next game, not in the running one. Blocking someone does not hide their lines there.
 - The word lists do not understand meaning. An ML moderation service would sit behind `checkText`; choosing one needs a contract and a data-processing agreement.
 - The same moderator can decide an objection to their own decision. Use a second person when there is one.
 - A banned person can come back with a new account.

@@ -727,6 +727,12 @@ export const el = {
       'Περίμενε λίγο',
     ],
     log: 'Τι έγινε',
+    chat: {
+      title: 'Συνομιλία ομάδας',
+      note: 'Τη βλέπουν μόνο συμπαίκτες που είναι μέλη της κοινότητας. Μη γράφεις προσωπικά στοιχεία.',
+      label: 'Γράψε στην ομάδα',
+      limit: 'Πολλά μηνύματα μαζί. Περίμενε λίγα δευτερόλεπτα.',
+    },
     events: {
       say: (who: string, what: string, where: string) => `${who}: ${what}${where && ` (${where})`}`,
       solved: (who: string, where: string) => `${who}: έλυσε «${where}»`,

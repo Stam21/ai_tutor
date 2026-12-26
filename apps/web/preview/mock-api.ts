@@ -541,6 +541,8 @@ export function storeMatch(kind: Match['kind'], questions: number[], answers: Pl
 /** For the fake escape room (colyseus.ts): the room as it is played, and what to remember of a run. */
 export const escapeContent = (id = ESCAPE_DRAFTS[0].id) =>
   buildRoom(id, state.rooms.find((r) => r.id === id)!.live!);
+/** Community members may write free text to their team. */
+export const mayChat = () => state.community.members.some((m) => m.id === state.user?.id);
 export function storeRun(r: ReturnType<EscapeGame['result']>, me: string) {
   state.runs.unshift({
     ...{ id: crypto.randomUUID(), title: escapeContent(r.room).title, won: r.won, ms: r.ms },

@@ -6,6 +6,7 @@ import {
   activeSanctions,
   byNickname,
   c,
+  enter,
   facesOf,
   missing,
   no,
@@ -58,6 +59,15 @@ async function targetOf(db: Db, me: Me, kind: string, target: string) {
     : null;
 }
 
+const mayReport = (db: Db, me: Me) =>
+  withinLimit(me, 'reports', async (since) => {
+    const [r] = await db
+      .select({ c })
+      .from(report)
+      .where(and(eq(report.reporterId, me.id), gt(report.createdAt, since)));
+    return r.c;
+  });
+
 export async function reportContent(db: Db, me: Me, raw: unknown): Promise<Result<null>> {
   const p = reportInput.safeParse(raw);
   if (!p.success) return no(400, z.flattenError(p.error));
@@ -65,14 +75,7 @@ export async function reportContent(db: Db, me: Me, raw: unknown): Promise<Resul
   const t = await targetOf(db, me, kind, target);
   if (!t) return missing();
   if (t.subjectId === me.id) return no(403, 'own');
-  const allowed = await withinLimit(me, 'reports', async (since) => {
-    const [r] = await db
-      .select({ c })
-      .from(report)
-      .where(and(eq(report.reporterId, me.id), gt(report.createdAt, since)));
-    return r.c;
-  });
-  if (!allowed) return no(409, 'limit');
+  if (!(await mayReport(db, me))) return no(409, 'limit');
   await db.transaction(async (tx) => {
     await tx
       .insert(report)
@@ -92,6 +95,35 @@ export async function reportContent(db: Db, me: Me, raw: unknown): Promise<Resul
         .set({ status: 'held' })
         .where(and(eq(post.id, Number(t.id)), eq(post.status, 'visible')));
   });
+  return ok(null);
+}
+
+const chatReportInput = z.object({
+  target: z.string().min(1).max(60), // run and line
+  author: z.string().min(1),
+  reporter: z.string().min(1).nullable(), // null: the filter
+  reason: z.enum(REASONS),
+  note: z.string().trim().max(1000),
+  quote: z.string().min(1).max(200),
+});
+/** A line of an escape-room chat, sent by the game server. Players cannot change what it says. */
+export async function reportChat(db: Db, raw: unknown): Promise<Result<null>> {
+  const p = chatReportInput.safeParse(raw);
+  if (!p.success) return no(400, z.flattenError(p.error));
+  const { target, author, reporter, reason, note, quote } = p.data;
+  if (reporter) {
+    const me = await enter(db, reporter);
+    if (!me.ok) return me;
+    if (reporter === author) return no(403, 'own');
+    if (!(await mayReport(db, me.value))) return no(409, 'limit');
+  }
+  await db
+    .insert(report)
+    .values({
+      ...{ kind: 'chat', targetId: target, subjectId: author, reporterId: reporter },
+      ...{ reason, note, quote },
+    })
+    .onConflictDoNothing();
   return ok(null);
 }
 

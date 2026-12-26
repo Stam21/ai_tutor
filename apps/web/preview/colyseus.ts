@@ -8,8 +8,16 @@ import {
   EscapeGame,
   type EscapeAction,
 } from '@ai-tutor/content-schema';
+import { checkText } from '@ai-tutor/content-schema/text-filter';
 import type { Played } from '../lib/battle';
-import { battleExercises, battleRating, escapeContent, storeMatch, storeRun } from './mock-api';
+import {
+  battleExercises,
+  battleRating,
+  escapeContent,
+  mayChat,
+  storeMatch,
+  storeRun,
+} from './mock-api';
 
 const ROUND = 20_000;
 const REVEAL = 5000;
@@ -22,6 +30,7 @@ export class Room {
   private timers = new Set<ReturnType<typeof setTimeout>>();
   onAnswer?: (m: { n: number; answer: AnswerPayload }) => void;
   onAction?: (a: EscapeAction) => void;
+  onChat?: (text: string) => void;
   onMessage(type: string, f: Handler) {
     this.handlers.set(type, f);
   }
@@ -40,9 +49,10 @@ export class Room {
     clearTimeout(t);
     this.timers.delete(t);
   }
-  send(type: 'answer' | 'action', m: never) {
+  send(type: 'answer' | 'action' | 'chat' | 'chat-report', m: never) {
     if (type === 'answer') this.onAnswer?.(m);
-    else this.onAction?.(m);
+    else if (type === 'action') this.onAction?.(m);
+    else if (type === 'chat') this.onChat?.(m);
   }
   async leave() {
     this.timers.forEach(clearTimeout);
@@ -112,7 +122,7 @@ function play(room: Room, kind: 'friend' | 'bot') {
 }
 
 /** The real rules of the escape room, with two simulated team mates who show their clues when asked. */
-function escape(id?: string) {
+function escape(id?: string, friends = false) {
   const room = new Room();
   const game = new EscapeGame(escapeContent(id));
   const mates = ['mate-1', 'mate-2'];
@@ -147,6 +157,22 @@ function escape(id?: string) {
         }),
       );
   };
+  if (friends && mayChat()) {
+    let lines: { id: number; n: number; text: string }[] = [];
+    const say = (who: string, text: string) => {
+      lines = [...lines, { id: lines.length + 1, n: game.numberOf(who), text }];
+      room.emit('chat', lines);
+    };
+    room.after(0, () => room.emit('chat', lines));
+    room.after(3500, () => say('mate-1', 'Γεια! Ποιος ξέρει καλά όρια;'));
+    room.onChat = (text) => {
+      const refused = checkText(text).reasons.filter((r) => r !== 'distress');
+      if (refused.length) return room.emit('chat-refused', refused);
+      say('me', text);
+      if (checkText(text).reasons.length) room.emit('chat-help', true);
+      else room.after(2000, () => say('mate-2', 'Εντάξει, πάμε!'));
+    };
+  }
   return room;
 }
 
@@ -163,11 +189,11 @@ export class Client {
     return this.battle('bot', 0);
   }
   async create(name: string, options?: { room: string }) {
-    if (name === 'escape-friends') return escape(options?.room);
+    if (name === 'escape-friends') return escape(options?.room, true);
     return this.battle('friend', 4000); // the "friend" arrives by itself
   }
   async joinById() {
-    if (location.pathname.endsWith('/apodrasi')) return escape();
+    if (location.pathname.endsWith('/apodrasi')) return escape(undefined, true);
     return this.battle('friend', 0);
   }
   private battle(kind: 'friend' | 'bot', wait: number) {

@@ -49,6 +49,8 @@
 - **Search in Postgres**, like the Λυσάρι. No Meilisearch.
 - **Teacher accounts come in Sprint 8.** Until then authors and moderators count as staff and follow the same limits.
 
+- **Escape-room chat only in teams made with a code.** Teams of strangers keep the preset phrases, for the same reason that private messages need a friendship.
+
 ## Task Tracker
 
 ### S07-T01 — Safety rules and community API

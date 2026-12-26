@@ -9,6 +9,7 @@ const claims = z.object({
   chapter: z.number().int().positive().nullable(),
   schoolClass: z.string().min(1),
   rating: z.number(),
+  chat: z.boolean().default(false), // a community member who may write to friends
 });
 export type Player = z.infer<typeof claims>;
 

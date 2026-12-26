@@ -78,9 +78,11 @@ export function Queue() {
             {c.reports.some((r) => r.reason === 'distress') && <p className="notice">{T.urgent}</p>}
             <div className="com-case-head">
               <h2>{T.kinds[c.kind]}</h2>
-              <span className={c.hidden ? 'badge badge-draft' : 'badge badge-review'}>
-                {c.hidden ? T.hidden : T.shown}
-              </span>
+              {c.kind === 'post' && (
+                <span className={c.hidden ? 'badge badge-draft' : 'badge badge-review'}>
+                  {c.hidden ? T.hidden : T.shown}
+                </span>
+              )}
             </div>
             {c.author && (
               <p>

@@ -57,7 +57,12 @@ const stub = http.createServer(async (req, res) => {
 });
 const called = (suffix: string) => calls.filter((c) => c.path.endsWith(suffix));
 
-type Claims = { subject?: string | null; chapter?: number | null; rating?: number };
+type Claims = {
+  subject?: string | null;
+  chapter?: number | null;
+  rating?: number;
+  chat?: boolean;
+};
 const token = (sub: string, c: Claims = {}, secret = config.secret, exp: string | number = '60s') =>
   new SignJWT({ subject: 'math', chapter: null, schoolClass: 'C', rating: 1500, ...c })
     .setProtectedHeader({ alg: 'HS256' })
@@ -198,6 +203,55 @@ describe('escape room', () => {
     const bad = new Client(`ws://localhost:${PORT}`);
     bad.auth.token = 'x';
     await expect(bad.create('escape', { room: 'arxeio' })).rejects.toThrow();
+  });
+});
+
+describe('team chat', () => {
+  type Lines = { id: number; n: number; text: string }[];
+  const lines = (log: Log) => of(log, 'chat').at(-1)?.msg as Lines | undefined;
+
+  it('reaches members only, is filtered, and a report carries the line as it was sent', async () => {
+    const a = await (
+      await client('a', { chat: true })
+    ).create('escape-friends', { room: 'analysi' });
+    const b = await (await client('b', { chat: true })).joinById(a.roomId);
+    const c = await (await client('c')).joinById(a.roomId);
+    const [la, lb, lc] = [a, b, c].map(record);
+    await until(() => lines(la) && lines(lb) && of(lc, 'state').length);
+    b.send('chat', '  Το $a$ είναι 4;  ');
+    c.send('chat', 'κι εγώ');
+    await until(() => lines(la)!.length);
+    expect(lines(la)).toEqual([{ id: 1, n: 2, text: 'Το $a$ είναι 4;' }]);
+
+    b.send('chat', 'πάρε με 6912345678');
+    b.send('chat', 'x'.repeat(201));
+    await until(() => of(lb, 'chat-refused').length);
+    expect(of(lb, 'chat-refused')[0].msg).toEqual(['phone']);
+
+    a.send('chat-report', { id: 1, reason: 'insult', note: 'μήνυμα' });
+    b.send('chat-report', { id: 1, reason: 'spam' }); // one's own line
+    c.send('chat-report', { id: 1, reason: 'spam' }); // never saw it
+    b.send('chat', 'θέλω να πεθάνω');
+    await until(() => called('chat-reports').length === 2 && of(lb, 'chat-help').length);
+    expect(called('chat-reports').map((x) => x.body)).toMatchObject([
+      { author: 'b', reporter: 'a', reason: 'insult', quote: 'Το $a$ είναι 4;', note: 'μήνυμα' },
+      { author: 'b', reporter: null, reason: 'distress' },
+    ]);
+    expect(lines(la)).toHaveLength(2);
+
+    for (let i = 0; i < 6; i++) b.send('chat', `γεια ${i}`);
+    await until(() => of(lb, 'chat-refused').length === 2);
+    expect(of(lb, 'chat-refused')[1].msg).toEqual(['limit']);
+    expect(of(lc, 'chat')).toHaveLength(0);
+    await Promise.all([a.leave(), b.leave(), c.leave()]);
+  });
+
+  it('does not exist in a team of strangers', async () => {
+    const s = await (await client('s', { chat: true })).joinOrCreate('escape', { room: 'kentro' });
+    const log = record(s);
+    await until(() => of(log, 'state').length);
+    expect(of(log, 'chat')).toHaveLength(0);
+    await s.leave();
   });
 });
 
@@ -418,7 +472,7 @@ describe('queue', () => {
 
   it('pairs by rating within a band that widens, never a player with themselves', () => {
     const w = (sub: string, rating: number, since: number, chapter: number | null = null) => ({
-      player: { sub, rating, chapter, subject: 'math', schoolClass: 'C' },
+      player: { sub, rating, chapter, subject: 'math', schoolClass: 'C', chat: false },
       since,
     });
     const names = (list: ReturnType<typeof w>[], now: number) =>

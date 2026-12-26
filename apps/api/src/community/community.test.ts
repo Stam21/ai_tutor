@@ -21,7 +21,16 @@ import {
   setBlock,
   type Me,
 } from './members';
-import { appeal, auditTrail, decide, decisions, pardon, queue, reportContent } from './moderation';
+import {
+  appeal,
+  auditTrail,
+  decide,
+  decisions,
+  pardon,
+  queue,
+  reportChat,
+  reportContent,
+} from './moderation';
 import {
   accept,
   ask,
@@ -333,6 +342,19 @@ describe('community', () => {
     expect(val(await group(db, nikos, own.id)).owner).toBe(true);
     val(await leaveGroup(db, nikos, own.id));
     expect(await db.select().from(s.studyGroup).where(eq(s.studyGroup.id, own.id))).toEqual([]);
+  });
+
+  it('takes a line of an escape-room chat into the same queue', async () => {
+    await member('ivi');
+    const line = { target: 'run:1', author: 'ivi', reason: 'insult', note: '', quote: 'Μια φράση' };
+    expect(why(await reportChat(db, { ...line, reporter: 'nobody' }))).toBe('role');
+    expect(why(await reportChat(db, { ...line, reporter: 'ivi' }))).toBe('own');
+    for (let i = 0; i < 2; i++) val(await reportChat(db, { ...line, reporter: 'maria' }));
+    const item = val(await queue(db, mod)).find((x) => x.author?.nickname === 'ivi')!;
+    expect(item).toMatchObject({ kind: 'chat', quote: 'Μια φράση', thread: null });
+    expect(item.reports).toHaveLength(1);
+    val(await decide(db, mod, item.id, { decision: 'strike' }));
+    expect((await decisions(db, 'ivi'))[0]).toMatchObject({ kind: 'chat', decision: 'strike' });
   });
 
   it('hides a post after three reports; strikes grow into a mute and a ban; an objection undoes them', async () => {

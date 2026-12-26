@@ -211,6 +211,15 @@ test('an escape with two simulated team mates, up to the open door', async ({ pa
   await page.locator('.cookie .btn').click();
   await page.getByRole('button', { name: el.escape.create }).click();
   await expect(page.getByTestId('player')).toHaveCount(3);
+  const chat = page.getByTestId('team-chat');
+  await expect(chat.getByRole('button', { name: el.community.report.open })).toHaveCount(1);
+  await chat.getByRole('textbox').fill('το τηλέφωνό μου: 6912345678');
+  await chat.getByRole('button', { name: el.community.chat.send }).click();
+  await expect(chat.getByRole('alert')).toHaveText(el.community.text.phone);
+  await expect(chat.getByRole('textbox')).toHaveValue(/6912345678/);
+  await chat.getByRole('textbox').fill('Εγώ ξεκινάω από τον πίνακα.');
+  await chat.getByRole('button', { name: el.community.chat.send }).click();
+  await expect(chat.getByText('Εντάξει, πάμε!')).toBeVisible();
   await looks('lobby');
   await page.getByRole('button', { name: el.escape.start }).click();
   for (const p of room.puzzles) {

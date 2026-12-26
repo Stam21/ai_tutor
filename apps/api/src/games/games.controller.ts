@@ -24,6 +24,8 @@ import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
 import { unwrap } from '../content/exercises.controller';
+import { enter } from '../community/members';
+import { reportChat } from '../community/moderation';
 import { AuthorGuard } from '../identity/author.guard';
 import { gameServerUrl, isGameServer } from './config';
 import {
@@ -79,6 +81,12 @@ export class GamesController {
     return session.user.id;
   }
 
+  /** The same people who may write private messages. */
+  private async mayChat(userId: string) {
+    const r = await enter(this.db, userId);
+    return r.ok && r.value.student && !r.value.fresh && !r.value.mutedUntil;
+  }
+
   @Get('options')
   options() {
     return battleOptions(this.db);
@@ -89,7 +97,12 @@ export class GamesController {
   async token(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
     const userId = await this.user(headers);
     const url = gameServerUrl();
-    const token = await battleToken(this.db, userId, parse(tokenInput, raw));
+    const token = await battleToken(
+      this.db,
+      userId,
+      parse(tokenInput, raw),
+      await this.mayChat(userId),
+    );
     if (token === 'no-class' || token === 'no-questions') throw new ConflictException(token);
     return { token, url };
   }
@@ -155,6 +168,13 @@ export class InternalGamesController {
   async storeRun(@Body() raw: unknown, @HeadersParam('authorization') a?: string) {
     this.check(a);
     await storeRun(this.db, parse(runInput, raw));
+  }
+
+  @Post('escape/chat-reports')
+  @HttpCode(204)
+  async chatReport(@Body() raw: unknown, @HeadersParam('authorization') a?: string) {
+    this.check(a);
+    unwrap(await reportChat(this.db, raw));
   }
 
   @Post('matches')
