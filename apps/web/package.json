@@ -28,6 +28,8 @@
     "@ai-tutor/content-schema": "^0.0.0",
     "@ai-tutor/i18n": "^0.0.0",
     "@colyseus/sdk": "^0.18.10",
+    "@fontsource-variable/geologica": "^6.0.0",
+    "@fontsource-variable/noto-sans": "^6.0.0",
     "@sentry/nextjs": "^11.23.0",
     "better-auth": "^1.7.29",
     "katex": "^0.19.1",

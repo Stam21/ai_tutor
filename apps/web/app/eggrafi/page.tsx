@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
+import { AuthShell } from '../auth-shell';
 import { SocialButtons } from '../social-buttons';
 import { AccountTypeChoice, AdultConfirm, type AccountType } from '../account-type-choice';
 import { takeReturn } from '@/lib/return-to';
@@ -69,8 +70,7 @@ export default function SignUp() {
   }
 
   return (
-    <>
-      <h1>{el.nav.signUp}</h1>
+    <AuthShell title={el.nav.signUp}>
       <SocialButtons />
       <form onSubmit={onSubmit}>
         <AccountTypeChoice value={acct} onChange={setAcct} />
@@ -159,6 +159,6 @@ export default function SignUp() {
           {el.form.submitSignUp}
         </button>
       </form>
-    </>
+    </AuthShell>
   );
 }

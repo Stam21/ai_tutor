@@ -49,8 +49,6 @@ export const notFound = (): never => {
 export const cookies = async () => ({ toString: () => 'preview=1' });
 export const headers = async () => new Map([['cookie', 'preview=1']]);
 
-export const Noto_Sans = () => ({ className: '' }); // shortcut: system font, self-host Noto Sans here if typography must be judged
-
 export default function Link({
   href,
   onClick,

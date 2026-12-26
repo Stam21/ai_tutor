@@ -6,6 +6,7 @@ import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 import type { Option } from '@/lib/battle';
 import { Breadcrumb } from '../../lysari/breadcrumb';
+import { PageHead } from '../../letters';
 import { LoadError, useJson } from '../parts';
 
 const T = el.battle;
@@ -70,8 +71,7 @@ export default function BattleLeaderboard() {
   return (
     <div className="rank-wrap">
       <Breadcrumb items={[{ label: T.title, href: '/monomaxies' }, { label: T.leaderboard }]} />
-      <h1>{T.leaderboard}</h1>
-      <p className="hint">{T.boardNote}</p>
+      <PageHead title={T.leaderboard} text={T.boardNote} tone="mint" letter="delta" />
       {noOptions && <LoadError onRetry={again} />}
       {options?.length === 0 && <p className="notice">{T.noOptions}</p>}
       {!!options?.length && (

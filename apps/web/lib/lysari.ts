@@ -23,11 +23,12 @@ export async function api<T>(path: string, cookie?: string): Promise<T> {
   return r.json();
 }
 
-/** True when the request cookie holds a valid session (server-side, so the unsolved control never flashes enabled). */
-export async function signedIn(cookie: string): Promise<boolean> {
-  if (!cookie) return false;
+/** The user of the session in the request cookie, or null (server-side, so pages never flash the signed-out state). */
+export async function sessionUser(cookie: string): Promise<{ name: string } | null> {
+  if (!cookie) return null;
   const r = await fetch(`${API}/api/auth/get-session`, { cache: 'no-store', headers: { cookie } });
-  return r.ok && (await r.json()) != null;
+  return r.ok ? ((await r.json())?.user ?? null) : null;
 }
+export const signedIn = async (cookie: string) => (await sessionUser(cookie)) !== null;
 
 export const subjects = () => api<Subject[]>('/subjects');
