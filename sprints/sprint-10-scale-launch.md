@@ -52,4 +52,9 @@
 - Depends on: S03
 - Acceptance: `/sitemap.xml` lists exactly the public pages, never drafts, battle questions or community pages. Exercise pages have their own description. `robots.txt` keeps search engines out until `WEB_URL` is set. CI fails on a known high or critical hole in a package used in production.
 
+### S10-T02: Sign-in limits per visitor, security headers
+- Owner: backend
+- Depends on: S01
+- Acceptance: behind Vercel and Render, sign-in limits count each visitor and each email separately (before: 3 sign-ins per 10 seconds for the whole site). The address is not stored. Every page sends headers against framing, type sniffing and referrer leaks. Sign-in errors are in Greek.
+
 The rest of this sprint needs the real infrastructure (load at national scale, recovery drill, alerts), an outside tester, or a decision by the team.

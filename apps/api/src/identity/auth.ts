@@ -3,10 +3,13 @@ import { betterAuth, type SecondaryStorage } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import type { Db } from '../db';
+import { CLIENT_IP_HEADER } from './client-ip';
 import { sendConsentRequest, WEB_URL } from './consent';
 import { defaultEmail, type SendEmail } from './email';
 import { parseAccountType, validateProfile } from './profile';
 import * as schema from './schema';
+
+const SIGN_INS_PER_EMAIL = 10; // a minute, from any address
 
 export function createAuth(
   db: Db,
@@ -23,6 +26,14 @@ export function createAuth(
     // DB keeps the session list for erasure (S04-T28); Redis is the fast read path.
     session: { storeSessionInDatabase: true },
     database: drizzleAdapter(db, { provider: 'pg', schema }),
+    advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
+    // On in production only (Better Auth default). Per address: a whole class signs in from one school address.
+    rateLimit: {
+      customRules: {
+        '/sign-in/*': { window: 60, max: 40 },
+        '/sign-up/*': { window: 60, max: 40 },
+      },
+    },
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     // Providers stay off unless their credentials are in the environment.
     socialProviders: {
@@ -57,6 +68,15 @@ export function createAuth(
     hooks: {
       // Consent inputs are sign-up only (input:false would also block sign-up); a student must not edit them later.
       before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === '/sign-in/email' && ctx.context.rateLimit.enabled) {
+          // shortcut: needs Redis (production has it), add a memory counter if it ever runs without
+          const email = String(ctx.body?.email ?? '')
+            .trim()
+            .toLowerCase();
+          const n = await secondaryStorage?.increment?.(`sign-in:${email}`, 60);
+          if (n && n > SIGN_INS_PER_EMAIL)
+            throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many sign-in attempts' });
+        }
         if (ctx.path !== '/update-user') return;
         if (
           ctx.body !== undefined &&
@@ -72,6 +92,8 @@ export function createAuth(
       }),
     },
     databaseHooks: {
+      // The address is only for the limits above: do not keep it, many users are minors.
+      session: { create: { before: async (s) => ({ data: { ...s, ipAddress: null } }) } },
       user: {
         create: {
           before: async (u, ctx) => {
