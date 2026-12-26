@@ -323,6 +323,10 @@ main:has(.landing) + .footer {
   overflow-x: auto;
   overflow-y: hidden;
 }
+/* Fractions on wrapped lines must not touch. */
+.katex .base {
+  margin-block: 0.3em;
+}
 .exercise .katex-display {
   margin: 0;
 }
