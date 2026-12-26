@@ -15,6 +15,7 @@ import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
 import { dashboard, dashboardQuery } from './dashboard';
 import { weeklyLeaderboard } from './leaderboard';
+import { planQuery, studyPlan } from './plan';
 import { progressSummary } from './xp-worker';
 
 @Controller('progress')
@@ -43,6 +44,22 @@ export class ProgressController {
       });
     const r = await dashboard(this.db, session.user.id, p.data.subject);
     if (!r) throw new NotFoundException();
+    return r;
+  }
+
+  @Get('plan')
+  async plan(@Query() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    const session = await this.auth.api.getSession({ headers: new Headers(headers) });
+    if (!session) throw new UnauthorizedException();
+    const p = planQuery.safeParse(raw);
+    if (!p.success)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: z.flattenError(p.error),
+      });
+    const r = await studyPlan(this.db, session.user.id, p.data.subject, p.data.until);
+    if (!r) throw new NotFoundException();
+    if (r === 'date') throw new BadRequestException('date');
     return r;
   }
 

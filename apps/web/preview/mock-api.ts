@@ -487,6 +487,37 @@ function progress(path: string, q: URLSearchParams): Reply {
   const subject = fixtures.trees.find((t) => t.id === Number(q.get('subject')));
   if (!subject) return fail(404);
   const math = subject.slug === 'math'; // other subjects show the empty state
+  if (path === '/plan') {
+    const until = q.get('until');
+    const last = until ?? '2027-05-28';
+    const now = new Date();
+    const monday = Date.now() - ((now.getUTCDay() + 6) % 7) * 864e5;
+    const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+    const daysLeft = Math.ceil((Date.parse(last) - Date.now()) / 864e5);
+    if (!(daysLeft > 0 && daysLeft < 732)) return fail(400);
+    const sections = subject.books
+      .flatMap((b) => b.chapters)
+      .flatMap((c, i) =>
+        c.sections.map((s, k) => ({
+          ...{ id: s.id, title: s.title, chapterId: c.id, chapter: c.title },
+          mastery: math && i === 0 && k < 3 ? 0.35 + k / 5 : null,
+          goal: 3 + ((i + k) % 4),
+        })),
+      );
+    const weeks = Math.max(1, Math.min(sections.length, Math.floor(daysLeft / 9)));
+    const plan = Array.from({ length: weeks }, (_, w) => ({
+      from: day(monday + w * 7 * 864e5),
+      sections: sections.filter((_, i) => Math.floor((i / sections.length) * weeks) === w),
+    }));
+    const revision = day(monday + weeks * 7 * 864e5);
+    return [
+      200,
+      {
+        ...{ until: last, estimated: !until, daysLeft, done: math ? 2 : 0, weeks: plan },
+        revisionFrom: revision < last ? revision : null,
+      },
+    ];
+  }
   if (path === '/dashboard') {
     const mastery = [0.82, 0.55, 0.31, null];
     const chapters = subject.books
@@ -841,6 +872,22 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   if (path.startsWith('/billing/')) return billing(method, path.slice(8), q, body);
   if (path.startsWith('/cms/escape-rooms') && state.user.role === 'author')
     return cmsRooms(method, path.slice('/cms/escape-rooms'.length), body);
+  if (path === '/cms/quality' && state.user.role === 'author') {
+    const stats = (i: number, over: Json) => ({
+      ...{ id: state.exercises[i].id, title: state.exercises[i].title, subject: 'math' },
+      ...{ students: 46, solved: 0.58, medianMs: 214_000, helped: 0.31, sameWrong: 0.22 },
+      ...{ flags: [], wrongAnswer: '', ...over },
+    });
+    return [
+      200,
+      [
+        stats(3, { flags: ['key'], solved: 0.17, sameWrong: 0.82, wrongAnswer: '-2' }),
+        stats(8, { flags: ['odd'], solved: 0.44 }),
+        stats(1, {}),
+        stats(5, { solved: 0.71 }),
+      ],
+    ];
+  }
   if (path.startsWith('/cms/'))
     return state.user.role === 'author' ? cms(method, path.slice(4), q, body) : fail(403);
   if (path === '/parent-link/children')

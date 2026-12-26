@@ -68,22 +68,25 @@ function Mine({ options }: { options: Option[] | undefined }) {
 }
 
 function Setup({
+  start,
   error,
   onFind,
   onInvite,
   onJoin,
 }: {
+  start: { subject?: string; chapter?: string }; // from a link of the study plan
   error?: (View & { at: 'setup' })['error'];
   onFind: (c: Choice) => void;
   onInvite: (c: Choice) => void;
   onJoin: (code: string) => void;
 }) {
   const { data: options, error: failed, reload } = useJson<Option[]>('/api/games/options');
-  const [slug, setSlug] = useState('');
-  const [chapter, setChapter] = useState('');
+  const [slug, setSlug] = useState(start.subject ?? '');
+  const [picked, setChapter] = useState(start.chapter ?? '');
   const [code, setCode] = useState('');
   const [badCode, setBadCode] = useState(false);
   const subject = options?.find((o) => o.slug === slug) ?? options?.[0];
+  const chapter = subject?.chapters.some((c) => `${c.id}` === picked) ? picked : '';
   const choice = subject && {
     subject: subject.slug,
     ...(chapter ? { chapter: Number(chapter) } : {}),
@@ -233,7 +236,14 @@ function End({ v, onAgain }: { v: View & { at: 'end' }; onAgain: () => void }) {
   );
 }
 
-export function Battles({ code: raw }: { code?: string }) {
+export function Battles({
+  code: raw,
+  ...start
+}: {
+  code?: string;
+  subject?: string;
+  chapter?: string;
+}) {
   const { data: session, isPending } = authClient.useSession();
   const { view, find, invite, join, answer, stop } = useBattle();
   const [invited, setInvited] = useState(parseCode(raw ?? ''));
@@ -327,7 +337,7 @@ export function Battles({ code: raw }: { code?: string }) {
               </button>
             </section>
           )}
-          <Setup error={view.error} onFind={find} onInvite={invite} onJoin={join} />
+          <Setup start={start} error={view.error} onFind={find} onInvite={invite} onJoin={join} />
         </div>
       );
   }
