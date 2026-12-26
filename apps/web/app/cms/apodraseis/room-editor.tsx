@@ -511,7 +511,7 @@ export function RoomEditor({ id }: { id?: string }) {
             )}
           </div>
         </div>
-        <section className="card cms-preview" aria-label={el.cms.tabPreview}>
+        <section className="card cms-preview" aria-label={el.cms.tabPreview} tabIndex={0}>
           <h2>{el.cms.tabPreview}</h2>
           <p>{d.story}</p>
           {d.puzzles.map((p, i) => (
