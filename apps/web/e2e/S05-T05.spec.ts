@@ -37,12 +37,17 @@ async function student(browser: Browser, baseURL: string, look: (typeof LOOKS)[n
 }
 
 async function accessible(page: Page, name: string) {
+  // names what sticks out, instead of only saying that something does
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-    ),
+    await page.evaluate(() => {
+      const { scrollWidth, clientWidth } = document.documentElement;
+      if (scrollWidth <= clientWidth) return [];
+      return [...document.querySelectorAll('body *')]
+        .filter((e) => e.getBoundingClientRect().right > clientWidth + 0.5)
+        .map((e) => `${e.tagName}.${e.className}: ${e.textContent?.slice(0, 40)}`);
+    }),
     `${name}: no horizontal scroll`,
-  ).toBe(true);
+  ).toEqual([]);
   await page.evaluate(AXE);
   const r = await page.evaluate(() => (window as any).axe.run());
   const bad = r.violations.filter((v: any) => ['serious', 'critical'].includes(v.impact));
@@ -98,6 +103,8 @@ test('two browsers play a full match through a friend link, then review it', asy
     student(browser, baseURL!, LOOKS[1]),
     student(browser, baseURL!),
   ]);
+  await expect(a.getByRole('button', { name: T.find })).toBeVisible();
+  await expect(a.getByText(T.noRatings)).toBeVisible();
   await everyLook(a, 'start');
   await a.setViewportSize(LOOKS[1].viewport);
   await invite(a, b);
