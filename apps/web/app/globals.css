@@ -849,7 +849,7 @@ details[open] > summary .chev {
   justify-content: space-between;
   gap: var(--s2);
   min-height: 48px;
-  padding: 0 var(--s4);
+  padding: var(--s2) var(--s4);
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -1902,6 +1902,7 @@ html {
 .pd-stats .card {
   padding: var(--s3);
   display: grid;
+  align-content: start;
   gap: var(--s1);
 }
 .pd-num {
@@ -2228,8 +2229,8 @@ html {
   max-width: 100%;
 }
 .battle-setup .row input {
-  flex: 1;
-  width: 8rem;
+  flex: 1 1 11rem;
+  width: auto;
   margin: 0;
   text-transform: uppercase;
 }

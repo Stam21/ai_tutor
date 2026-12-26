@@ -139,10 +139,13 @@ test('an author sends to review, a reviewer publishes', async ({ page }) => {
   expect(await move('published')).toBe(200);
 });
 
-test('a full battle against the bot, then its review', async ({ page }) => {
+test('a full battle against the bot, then its review', async ({ page }, info) => {
   test.setTimeout(150_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
   await as(page, 'student', 'monomaxies');
   await page.getByRole('button', { name: el.battle.find }).click();
+  await shot('waiting');
   for (let n = 1; n <= 7; n++) {
     await expect(page.getByRole('heading', { name: el.battle.question(n, 7) })).toBeVisible({
       timeout: 15_000,
@@ -150,10 +153,13 @@ test('a full battle against the bot, then its review', async ({ page }) => {
     const text = page.locator('.battle-form input[type=text]');
     if (await text.count()) await text.first().fill('5');
     else await page.locator('.battle-form input').first().check();
+    if (n === 1) await shot('question');
     await page.getByTestId('lock').click();
     await expect(page.getByTestId('round-result')).toBeVisible({ timeout: 15_000 });
+    if (n === 1) await shot('result');
   }
   await expect(page.getByTestId('end')).toBeVisible({ timeout: 15_000 });
+  await shot('end');
   await page.getByRole('link', { name: el.battle.review }).click();
   await expect(page.getByTestId('review-question')).toHaveCount(7);
   await page.goto('./monomaxies');
