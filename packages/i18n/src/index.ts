@@ -160,6 +160,9 @@ export const el = {
   },
   lysari: {
     title: 'Λυσάρι',
+    /** What a search engine shows under the title of an exercise. */
+    about: (subject: string, title: string) =>
+      `${subject}: ${title}. Λύσε την άσκηση, δες αμέσως αν είναι σωστή και άνοιξε τη λύση βήμα βήμα.`,
     pickSubject: 'Διάλεξε μάθημα',
     noSubjects: 'Δεν υπάρχουν μαθήματα ακόμη.',
     chapter: 'Κεφάλαιο',
