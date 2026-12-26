@@ -2073,7 +2073,7 @@ html {
     flex-direction: column;
   }
   .row.stack-sm .btn {
-    flex: 1 1 100%;
+    flex: none; /* a 100% basis is a height here, and wraps the buttons into a second column */
   }
 }
 @media (min-width: 768px) {
