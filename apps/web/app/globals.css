@@ -324,7 +324,7 @@ main:has(.landing) + .footer {
   overflow-y: hidden;
 }
 /* Fractions on wrapped lines must not touch. */
-.katex .base {
+.katex .katex-base {
   margin-block: 0.3em;
 }
 .exercise .katex-display {
