@@ -285,6 +285,15 @@ test('community: join, a phone number is stopped, a held question passes the mod
   await dialog.getByRole('button', { name: T.report.send }).click();
   await expect(dialog.getByText(T.report.done)).toBeVisible();
 
+  await page.goto('./koinotita/eidopoiiseis');
+  const settings = page.getByTestId('outside');
+  await expect(settings.getByRole('checkbox', { checked: true })).toHaveCount(0); // all off
+  await settings.getByLabel(T.outside.topics.messages).check();
+  await settings.getByRole('button', { name: T.profile.save }).click();
+  await expect(settings.getByText(T.profile.saved)).toBeVisible();
+  await page.reload();
+  await expect(settings.getByLabel(T.outside.topics.messages)).toBeChecked();
+
   await page.goto('./koinotita/minimata/nikos.k');
   await page.getByLabel(T.chat.label).fill('Πάμε για $\\lim$;');
   await page.getByRole('button', { name: T.chat.send, exact: true }).click();

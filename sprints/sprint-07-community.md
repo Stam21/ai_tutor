@@ -48,14 +48,13 @@
 - **Messages arrive by asking the server every few seconds**, not through Socket.IO and Redis. The rules are the same, and there is nothing more to run. Change it when members notice the delay or the requests cost too much.
 - **Search in Postgres**, like the Λυσάρι. No Meilisearch.
 - **Teacher accounts come in Sprint 8.** Until then authors and moderators count as staff and follow the same limits.
-
 - **Escape-room chat only in teams made with a code.** Teams of strangers keep the preset phrases, for the same reason that private messages need a friendship.
 
 ## Task Tracker
 
 ### S07-T01 — Safety rules and community API
 Owner: backend. Depends on: S06-T02.
-Status: IN PROGRESS
+Status: IN REVIEW
 Acceptance criteria:
 - A post with a mobile number or an insult in Greek or Greeklish is refused; doubtful text is held.
 - Only two student friends can write to each other. No staff account can message a student.
@@ -65,7 +64,7 @@ Acceptance criteria:
 
 ### S07-T02 — Community pages
 Owner: frontend. Depends on: S07-T01.
-Status: TODO
+Status: IN REVIEW
 Acceptance criteria:
 - Join, profile, friends, questions, exercise discussion, groups, messages, notifications, rules and objections work at 360 px, light and dark, with no serious axe finding.
 - A moderator acts on a report in fewer than 3 clicks (Playwright).
@@ -73,13 +72,13 @@ Acceptance criteria:
 
 ### S07-T03 — Escape-room chat behind the filter
 Owner: backend and frontend. Depends on: S07-T02.
-Status: TODO
+Status: IN REVIEW
 Acceptance criteria:
 - Free text passes the same filter. Only community members can send or see it.
 - A reported line reaches the moderators as the game server saw it.
 
 ### S07-T04 — Notifications outside the app
 Owner: backend and frontend. Depends on: S07-T02.
-Status: TODO
+Status: IN REVIEW
 Acceptance criteria:
 - Web push and email per type, off until the member turns them on, silent during quiet hours.

@@ -49,6 +49,7 @@ export type Community = {
     createdAt: string;
   }[];
   cases: Case[];
+  outside: Record<string, Json>; // settings by member; the preview sends nothing
   notices: {
     id: number;
     to: string;
@@ -155,6 +156,7 @@ export const communityStart = (): Community => ({
       ...{ id: i + 1, from, to, body, read: i < 2, createdAt: at(5 - i) },
     })),
   ],
+  outside: {},
   cases: [
     {
       ...{
@@ -549,6 +551,11 @@ export function community(
   }
 
   if (area === 'invites') return ok({ sent: 1 });
+  if (area === 'outside') {
+    if (method === 'PUT') return ((c.outside[uid] = body), ok());
+    const off = { push: [], email: [], quietFrom: 22, quietTo: 8 };
+    return ok({ ...off, ...c.outside[uid], key: null });
+  }
   if (area === 'notifications') {
     if (method === 'POST') return (c.notices.forEach((n) => (n.read ||= n.to === uid)), ok());
     return ok(

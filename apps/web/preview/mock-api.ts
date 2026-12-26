@@ -225,7 +225,7 @@ export const battleExercises = DEV_BATTLE.map(
   },
 );
 
-const KEY = 'preview-state-6'; // new name whenever State or the exercises change
+const KEY = 'preview-state-7'; // new name whenever State or the exercises change
 const initial = (p: string): State => ({
   persona: p,
   user: PERSONAS[p].user,

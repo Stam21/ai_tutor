@@ -14,7 +14,8 @@ The community (`apps/api/src/community`) is off in production until `COMMUNITY` 
 2. **Approve the rules page** (`/koinotita/kanones`) and the contact address on it. The text is a draft.
 3. **Have moderators.** Someone has to look at the queue every day, and quickly when the badge says a member may be in danger. Give an account the role with `update identity."user" set role = 'moderator' where email = '...'`. The moderator then joins the community once with a nickname.
 4. **Check the helpline numbers** shown to students (`el.community.help`).
-5. Open with `beta` and one class.
+5. **Optional: push notifications.** Run `npx web-push generate-vapid-keys` once and set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` on the API. Without them only email is offered.
+6. Open with `beta` and one class.
 
 ## Rules in the code
 
@@ -28,6 +29,7 @@ The community (`apps/api/src/community`) is off in production until `COMMUNITY` 
 - **Reports:** three members' reports hide a post until a moderator decides.
 - **Strikes:** first a warning, then a week without writing, then a ban. A strike counts for 180 days. The numbers are in `rules.ts`.
 - **Objections:** the writer sees each decision and the text it is about, and can object once, also after a ban. A decision that is taken back lifts its strike, mute or ban.
+- **Outside the app:** push and email per topic, all off until the member turns them on, silent from 22:00 to 8:00 unless changed, at most one email an hour. They never contain names or what someone wrote.
 - **Log:** every decision is in `community.audit_log`.
 - **Account deletion** removes all of a member's posts, messages, pictures and reports. Answers by others stay.
 

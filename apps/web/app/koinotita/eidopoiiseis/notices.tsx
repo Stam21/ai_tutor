@@ -6,6 +6,7 @@ import { el } from '@ai-tutor/i18n';
 import { call, chatHref, memberHref, refreshMe, useCommunityData } from '@/lib/community';
 import { PageHead } from '../../letters';
 import { Failed, Loading } from '../parts';
+import { Outside } from './outside';
 
 const T = el.community.notices;
 type Notice = {
@@ -64,6 +65,7 @@ export function Notices() {
           );
         })}
       </ul>
+      <Outside />
     </>
   );
 }
