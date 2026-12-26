@@ -26,7 +26,7 @@ export function TeamChat({ chat, me }: { chat: Chat; me: number }) {
     if (refused) setText((now) => now || refused.text);
   }, [refused]);
   return (
-    <section className="com esc-chat" data-testid="team-chat">
+    <section className="card com esc-chat" data-testid="team-chat">
       <h2>{T.title}</h2>
       <div ref={list} className="com-chat" role="log" aria-label={T.title} tabIndex={0}>
         {!lines.length && <p className="hint">{T.note}</p>}

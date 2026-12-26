@@ -61,7 +61,8 @@
   flex-wrap: wrap;
   gap: var(--s2);
 }
-.com-tabs .count {
+.com-tabs .count,
+.com-feed .btn .count {
   margin-left: var(--s2);
 }
 .com-link {

@@ -1164,7 +1164,8 @@ details[open] > summary .chev {
   .sheet {
     display: none;
   }
-  .tabs-wide a {
+  .tabs > ul .tabs-wide a {
+    flex-direction: row;
     gap: var(--s2);
   }
   .tabs a[aria-current='page'] {
@@ -2773,8 +2774,8 @@ html {
 .waiting :is(.hint, .card small) {
   color: inherit;
 }
-.waiting .battle-code {
-  color: var(--fg);
+.waiting .card {
+  color: var(--fg); /* the page around it is a bright colour in both themes */
 }
 .battle.waiting > .btn {
   justify-self: center;
