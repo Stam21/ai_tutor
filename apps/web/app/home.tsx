@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
+import { useMe } from '@/lib/community';
 import { Letter, PageHead, type LetterName, type Tone } from './letters';
 
 const DOORS: [href: string, title: string, text: string, letter: LetterName, tone: Tone][] = [
@@ -11,12 +12,22 @@ const DOORS: [href: string, title: string, text: string, letter: LetterName, ton
   ['/lysari/gia-mena', el.adaptive.title, el.home.forMe, 'delta', 'mint'],
 ];
 
+const COMMUNITY: (typeof DOORS)[number] = [
+  '/koinotita',
+  el.community.title,
+  el.community.door,
+  'phi',
+  'mint',
+];
+
 export function Home({ name }: { name: string }) {
+  const me = useMe(true);
+  const doors = me && me.state !== 'off' && me.state !== 'role' ? [...DOORS, COMMUNITY] : DOORS;
   return (
     <>
       <PageHead title={el.dashboard.hello(name)} text={el.home.lead} tone="cobalt" letter="pi" />
       <div className="doors">
-        {DOORS.map(([href, title, text, letter, tone]) => (
+        {doors.map(([href, title, text, letter, tone]) => (
           <Link key={href} href={href} className={`door tone-${tone}`}>
             <h2>{title}</h2>
             <p>{text}</p>

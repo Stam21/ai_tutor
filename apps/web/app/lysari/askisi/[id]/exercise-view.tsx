@@ -2,6 +2,7 @@ import { el } from '@ai-tutor/i18n';
 import type { ExerciseBody } from '@ai-tutor/content-schema';
 import { ExerciseRenderer } from '../../../exercise-renderer';
 import { api, type Card } from '../../../../lib/lysari';
+import { ExerciseTalk } from '../../../koinotita/exercise-talk';
 import { BookmarkToggle } from './bookmark-toggle';
 import { Level } from '../../problems';
 import { NoteEditor } from './note-editor';
@@ -51,6 +52,7 @@ export function ExerciseView({ ex, h2 }: { ex: Detail; h2?: boolean }) {
             )}
           />
           <NoteEditor exerciseId={ex.id} />
+          <ExerciseTalk exerciseId={ex.id} />
         </div>
       </div>
     </>

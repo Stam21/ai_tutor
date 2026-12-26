@@ -175,7 +175,7 @@ function Lobby({
         <strong>{state.room.title}</strong> · {state.room.subjects}
       </p>
       <p>{T.lobbyText}</p>
-      <ShareCode code={run.code} text={T.shareText} dropped={run.dropped} />
+      <ShareCode game="escape" code={run.code} text={T.shareText} dropped={run.dropped} />
       <ul className="esc-team" aria-label={T.players} aria-live="polite">
         {state.players.map((p) => (
           <li key={p.n} data-testid="player">

@@ -1,4 +1,6 @@
 // All UI strings (el-GR). Keys for classes/groups must match the codes the API validates.
+import { community } from './community';
+
 export const el = {
   appName: 'Πανελλαδικές Prep',
   tagline: 'Εξάσκηση, μονομαχίες και escape rooms για τις Πανελλαδικές.',
@@ -915,4 +917,5 @@ export const el = {
     explain: (line: string, section: string) => `${line} στο §${section}`,
     chapterN: (i: number) => `Κεφάλαιο ${i}`,
   },
+  community,
 } as const;

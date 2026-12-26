@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { el } from '@ai-tutor/i18n';
 import type { AnswerPayload } from '@ai-tutor/content-schema';
 import { getJson, type Option, type Played, type Summary } from '@/lib/battle';
+import { Invite } from '../koinotita/invite';
 import { Rich } from '../exercise-renderer';
 import type { Input } from '../lysari/askisi/[id]/answer-inputs';
 
@@ -59,10 +60,12 @@ export const LoadError = ({ onRetry }: { onRetry: () => void }) => (
 
 /** The code of a room, with buttons that send a link to the page the player is on. */
 export function ShareCode({
+  game,
   code,
   text,
   dropped,
 }: {
+  game: 'battle' | 'escape';
   code: string;
   text: string;
   dropped: boolean;
@@ -101,6 +104,7 @@ export function ShareCode({
       <p role="status" className="hint">
         {dropped ? T.reconnecting : note}
       </p>
+      <Invite game={game} code={code} />
     </>
   );
 }

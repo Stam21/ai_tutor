@@ -238,3 +238,46 @@ test('an escape with two simulated team mates, up to the open door', async ({ pa
   await page.getByRole('button', { name: el.escape.again }).click();
   await expect(page.getByTestId('past')).toContainText(room.title);
 });
+
+test('community: join, a phone number is stopped, a held question passes the moderator, chat and report', async ({
+  page,
+}) => {
+  const T = el.community;
+  await page.setViewportSize({ width: 360, height: 740 });
+  await as(page, 'premium', 'koinotita');
+  await page.locator('.cookie .btn').click();
+  await page.getByLabel(T.profile.nickname).fill('Κύμα_7');
+  await page.getByLabel(T.profile.accept).check();
+  await page.getByRole('button', { name: T.profile.join }).click();
+
+  await page.getByRole('link', { name: T.question.ask }).click();
+  await page.getByLabel(T.question.subject).selectOption('math');
+  await page.getByLabel(T.question.title).fill('Κόλλησα στο όριο');
+  const text = page.getByLabel(T.question.body);
+  const send = page.getByRole('button', { name: T.question.submit });
+  await text.fill('Πάρε με στο 6912345678');
+  await send.click();
+  await expect(page.getByRole('alert').filter({ hasText: T.text.phone })).toBeVisible();
+  await expect(text).toHaveValue('Πάρε με στο 6912345678'); // nothing typed is lost
+  await text.fill('Το $x^2$ εδώ: www.kati.com');
+  await send.click();
+  await expect(page.getByText(T.question.held)).toBeVisible();
+
+  await as(page, 'moderator', 'koinotita/elegxos');
+  const held = page.getByTestId('queue').getByRole('listitem').filter({ hasText: 'www.kati.com' });
+  await held.getByRole('button', { name: T.moderation.keep }).click(); // the only click
+  await expect(held).toHaveCount(0);
+
+  await as(page, 'student', 'koinotita');
+  await page.getByRole('link', { name: 'Κόλλησα στο όριο' }).click();
+  await page.getByRole('button', { name: T.report.open }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText(T.report.reasons.spam).click();
+  await dialog.getByRole('button', { name: T.report.send }).click();
+  await expect(dialog.getByText(T.report.done)).toBeVisible();
+
+  await page.goto('./koinotita/minimata/nikos.k');
+  await page.getByLabel(T.chat.label).fill('Πάμε για $\\lim$;');
+  await page.getByRole('button', { name: T.chat.send, exact: true }).click();
+  await expect(page.getByRole('log').getByRole('listitem')).toHaveCount(4);
+});

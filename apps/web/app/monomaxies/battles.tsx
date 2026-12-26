@@ -192,7 +192,7 @@ function Friend({ code, dropped }: { code: string; dropped: boolean }) {
     <>
       <FocusHeading>{T.waitingFriend}</FocusHeading>
       <p>{T.sendCode}</p>
-      <ShareCode code={code} text={T.shareText} dropped={dropped} />
+      <ShareCode game="battle" code={code} text={T.shareText} dropped={dropped} />
     </>
   );
 }

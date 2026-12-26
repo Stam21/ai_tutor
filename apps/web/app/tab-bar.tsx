@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
+import { useMe } from '@/lib/community';
 import { BattleIcon, BookIcon, DashIcon, HomeIcon, MenuIcon } from './icons';
 
 const ITEMS: { href: string; label: string; Icon: () => React.ReactNode; also?: string }[] = [
@@ -20,6 +21,15 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
   const dlg = useRef<HTMLDialogElement>(null);
   const [failed, setFailed] = useState(false);
   const items = signedIn ? ITEMS : ITEMS.slice(0, 3);
+  const me = useMe(signedIn);
+  const community = me && me.state !== 'off' && me.state !== 'role';
+  const unread = me?.state === 'ok' ? me.unread : 0;
+  const count = unread > 0 && (
+    <b className="count">
+      {unread}
+      <span className="sr"> {el.community.unread(unread)}</span>
+    </b>
+  );
   const active = (h: string) => (h === '/' ? path === '/' : path === h || path.startsWith(`${h}/`));
 
   async function signOut() {
@@ -49,11 +59,20 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
             </Link>
           </li>
         ))}
+        {community && (
+          <li className="tabs-wide">
+            <Link href="/koinotita" aria-current={active('/koinotita') ? 'page' : undefined}>
+              <span>{el.community.title}</span>
+              {count}
+            </Link>
+          </li>
+        )}
         {signedIn && (
           <li className="tabs-menu">
             <button type="button" onClick={() => dlg.current?.showModal()}>
               <MenuIcon />
               <span>{el.nav.menu}</span>
+              {community && count}
             </button>
           </li>
         )}
@@ -66,6 +85,14 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
           onClick={(e) => e.target === dlg.current && dlg.current.close()}
         >
           <ul>
+            {community && (
+              <li>
+                <Link href="/koinotita" onClick={() => dlg.current?.close()}>
+                  {el.community.title}
+                  {count}
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/katataxi" onClick={() => dlg.current?.close()}>
                 {el.nav.leaderboard}
