@@ -8,7 +8,7 @@ Needs Node 24+. No Docker needed: without `DATABASE_URL` the API uses embedded P
 
 ```sh
 npm install
-npm run dev        # API on :4000, web on :3000 (web proxies /api/* to the API)
+npm run dev        # API on :4000, web on :3000 (web proxies /api/* to the API), game server on :2567
 npm test           # API tests, incl. sign-up → parent consent on embedded Postgres
 npm run typecheck
 ```
@@ -33,6 +33,7 @@ It does not cover Next.js itself, cookies, Stripe or the math grader. `.github/w
 
 ```
 apps/api        NestJS modular monolith (identity module: Better Auth + parent consent)
+apps/game-server Colyseus server for the quiz battles (no database access; asks the API)
 apps/web        Next.js PWA, Greek UI
 packages/i18n   Greek strings (el-GR)
 apps/api/drizzle  SQL migrations; after editing a schema: npm run db:generate -w api
