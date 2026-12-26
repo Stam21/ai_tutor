@@ -65,6 +65,11 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.keyboard.press('Enter');
         await expect(page.getByTestId('fbwrap-a').getByTestId('feedback-a')).toBeVisible();
         await expect(page.getByTestId('reveal-a')).toBeVisible();
+        // reveals stay disabled until the attempt is stored
+        await expect(page.getByTestId('reveal-hint-btn')).not.toHaveAttribute(
+          'aria-disabled',
+          'true',
+        );
 
         await tabTo(
           page,

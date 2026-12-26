@@ -3,7 +3,25 @@
 Stack: Supabase Postgres, Upstash Redis, Render (api + math-grader), Vercel (web), Resend, Cloudflare DNS, Stripe, Sentry.
 Variable names, meaning and required/optional: `apps/api/.env.example`, `apps/web/.env.example`, `apps/math-grader/.env.example`. Never commit values.
 
-Note: the code does not read any Upstash or Resend variable yet (no Redis or email code on main). Create the accounts now; add the variables when those features land.
+## How a change reaches users
+
+1. A PR merges to `main` (needs the `ci-ok` check).
+2. CI runs on `main`. When it passes, `.github/workflows/deploy.yml` moves the `staging` branch to that commit. A commit with failing CI never gets there.
+3. Render and Vercel follow the `staging` branch and deploy it.
+4. **Promote:** GitHub > Actions > Deploy > Run workflow. It moves the `production` branch to the commit staging runs (or to an older one you name, as long as it has been on staging and is ahead of production). Production services follow that branch.
+
+Set the repository variables `STAGING_URL` and `PRODUCTION_URL` (web origins, no trailing slash) so the workflow also waits until `/api/health` reports the new `commit`.
+
+**Roll back**
+
+| Service | How                                                                                                                    |
+| ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Vercel  | Deployments > the previous one > Instant Rollback                                                                      |
+| Render  | the service > Events > the previous deploy > Rollback (this also turns auto-deploy off: turn it back on after the fix) |
+
+Database migrations only go forward. Rolling back past a migration leaves the newer schema in place, so fix forward with a new commit instead.
+
+Staging and production each need their own Supabase project, Upstash database and secrets.
 
 ## Supabase (Postgres only; auth stays Better Auth)
 
@@ -14,11 +32,11 @@ Note: the code does not read any Upstash or Resend variable yet (no Redis or ema
 
 ## Upstash
 
-- Create a Redis database (EU). Keep the URL/token for when the code uses it.
+- Create a Redis database (EU). Set its `rediss://` URL as `REDIS_URL` on the API (sessions).
 
 ## Render
 
-- New > Blueprint, pick this repo: `render.yaml` creates `ai-tutor-api` and `ai-tutor-math-grader` (Docker). Health check: `/api/health`.
+- New > Blueprint, pick this repo and the branch `staging` (a second Blueprint on `production` for production): `render.yaml` creates `ai-tutor-api` and `ai-tutor-math-grader` (Docker). Health check: `/api/health`.
 - Fill every `sync: false` variable in the dashboard (see `apps/api/.env.example`).
 - `MATH_GRADER_TOKEN`: same random value on both services. `MATH_GRADER_URL`: the grader's public `https://...onrender.com` URL (free tier has no private network).
 - A free instance sleeps when idle, which pauses the in-process outbox workers and the weekly digest timer: fine for staging, use a paid instance for production.
@@ -26,12 +44,13 @@ Note: the code does not read any Upstash or Resend variable yet (no Redis or ema
 
 ## Vercel
 
-- Import the repo, Root Directory `apps/web` (keep "include source files outside the root" on). `apps/web/vercel.json` installs and builds from the monorepo root.
-- Env: `API_URL` = the Render API URL (used by the `/api/*` rewrite at build time), optional `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`.
+- Import the repo. Settings > Git > Production Branch = `production`; assign the staging domain to the `staging` branch.
+- Root Directory `apps/web` (keep "include source files outside the root" on). `apps/web/vercel.json` installs and builds from the monorepo root.
+- Env, separately for Production and Preview: `API_URL` = that environment's Render API URL (used by the `/api/*` rewrite at build time), optional `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`.
 
 ## Resend
 
-- Add and verify the sending domain (DNS records in Cloudflare). Create an API key; store it for when email is wired in.
+- Add and verify the sending domain (DNS records in Cloudflare). Set `RESEND_API_KEY` and `EMAIL_FROM` on the API: it does not start in production without them.
 
 ## Cloudflare + Namecheap
 

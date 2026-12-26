@@ -13,6 +13,10 @@ export class HealthController {
   @Get()
   async check() {
     await ping(this.db);
-    return { status: 'ok', oldestUnrelayedEventAgeSeconds: await this.relay.oldestAgeSeconds() };
+    return {
+      status: 'ok',
+      commit: process.env.RENDER_GIT_COMMIT || null, // deploy.yml waits for the new one
+      oldestUnrelayedEventAgeSeconds: await this.relay.oldestAgeSeconds(),
+    };
   }
 }

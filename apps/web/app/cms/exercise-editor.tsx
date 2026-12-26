@@ -51,6 +51,9 @@ const Err = ({ name, errs }: { name: string; errs: Errs }) => (
   </span>
 );
 
+// The first save moves to /cms/:id, which mounts a new editor: carries the «saved» message over.
+let firstSavedId: number | undefined;
+
 export function ExerciseEditor({ id: initialId }: { id?: number }) {
   const router = useRouter();
   const userId = authClient.useSession().data?.user.id;
@@ -66,7 +69,7 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
   const [saving, setSaving] = useState(false);
   const [errs, setErrs] = useState<Errs>({});
   const [general, setGeneral] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(id !== undefined && id === firstSavedId);
   const [tab, setTab] = useState<Tab>('meta');
   const [moved, setMoved] = useState('');
   const [base, setBase] = useState('');
@@ -151,7 +154,10 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
 
   useEffect(() => {
     if (!saved) return;
-    const t = setTimeout(() => setSaved(false), 4000);
+    const t = setTimeout(() => {
+      setSaved(false);
+      firstSavedId = undefined;
+    }, 4000);
     return () => clearTimeout(t);
   }, [saved]);
 
@@ -247,6 +253,7 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
     setBase(snapshot);
     setSaved(true);
     if (!id) {
+      firstSavedId = ex.id;
       router.replace(`/cms/${ex.id}`);
     }
   }
