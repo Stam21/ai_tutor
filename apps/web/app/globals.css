@@ -291,6 +291,18 @@ main:has(.landing) + .footer {
   background: var(--surface);
   border-top: 2px solid var(--border);
 }
+@media (max-width: 767px) {
+  .cookie {
+    flex-wrap: nowrap;
+    padding: var(--s2) var(--s3);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .cookie .btn {
+    flex: none;
+    padding-inline: var(--s3);
+  }
+}
 
 .exercise {
   max-width: 44rem;
@@ -2331,7 +2343,7 @@ html {
   body:has(.battle-arena) {
     --tab-h: 0px;
   }
-  body:has(.battle-arena) :is(.tabs, .footer) {
+  body:has(.battle-arena) :is(.tabs, .footer, .cookie) {
     display: none;
   }
   .battle-arena {
@@ -2339,6 +2351,9 @@ html {
   }
   .battle-arena .battle-score li {
     padding: var(--s2) var(--s3);
+  }
+  .battle-arena .battle-score .pd-big {
+    font-size: 32px; /* four digits next to the letter */
   }
   .battle-arena .battle-label {
     display: none;
@@ -2634,11 +2649,8 @@ html {
 .battle-score .letter {
   position: absolute;
   right: var(--s2);
-  top: var(--s2);
+  bottom: var(--s2);
   width: clamp(48px, 15vw, 84px);
-}
-.battle-score strong {
-  padding-right: 56px;
 }
 .battle-timer.low .bar > span {
   background: var(--coral-deep);
