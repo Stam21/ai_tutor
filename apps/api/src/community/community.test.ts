@@ -46,6 +46,7 @@ import {
   thread,
   threads,
 } from './posts';
+import { addDevice, dropDevice, isQuiet, outsideOf, saveOutside, sendOutside } from './outside';
 import { communityMode, RULES } from './rules';
 import * as s from './schema';
 
@@ -342,6 +343,74 @@ describe('community', () => {
     expect(val(await group(db, nikos, own.id)).owner).toBe(true);
     val(await leaveGroup(db, nikos, own.id));
     expect(await db.select().from(s.studyGroup).where(eq(s.studyGroup.id, own.id))).toEqual([]);
+  });
+
+  it('sends notices outside the app only as asked: by topic, once, outside quiet hours', async () => {
+    expect([23, 3, 8, 21].map((h) => isQuiet(22, 8, h))).toEqual([true, true, false, false]);
+    expect([13, 14, 16].map((h) => isQuiet(14, 16, h))).toEqual([false, true, false]);
+    expect(isQuiet(9, 9, 9)).toBe(false);
+
+    const omi = await member('omi');
+    await db.update(user).set({ emailVerified: true }).where(eq(user.id, 'omi'));
+    const mails: string[] = [];
+    const pushes: string[] = [];
+    let answer: 'sent' | 'gone' = 'sent';
+    const day = (h: number, minute = 0) => new Date(Date.UTC(2027, 0, 15, h, minute)); // Greece is 2 hours ahead
+    const round = (at: Date) =>
+      sendOutside(
+        db,
+        {
+          email: async (to, _, text) => void mails.push(`${to} ${text}`),
+          push: async (_, body) => (pushes.push(body), answer),
+        },
+        at,
+      );
+    const notice = (kind: string, at: Date) =>
+      db.insert(s.notification).values({ userId: 'omi', kind, fromId: 'maria', createdAt: at });
+
+    await notice('message', day(8));
+    await round(day(8, 5));
+    expect(await outsideOf(db, omi)).toMatchObject({ push: [], email: [], quietFrom: 22 });
+    const prefs = { push: ['messages'], email: ['messages', 'friends'], quietFrom: 22, quietTo: 8 };
+    expect((await saveOutside(db, omi, { ...prefs, push: ['all'] })).ok).toBe(false);
+    val(await saveOutside(db, omi, prefs, day(9)));
+    const device = {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/x',
+      keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) },
+    };
+    for (const url of ['http://fcm.googleapis.com/x', 'https://localhost/x', 'https://a.gr/x'])
+      expect((await addDevice(db, omi, { ...device, endpoint: url })).ok).toBe(false);
+    val(await addDevice(db, omi, device));
+    await round(day(9, 5));
+    expect([mails, pushes]).toEqual([[], []]); // the old notice is from before
+
+    await notice('message', day(10));
+    await notice('reply', day(10));
+    await round(day(10)); // a moment to read it in the app
+    expect(mails).toHaveLength(0);
+    await Promise.all([round(day(10, 5)), round(day(10, 5))]);
+    expect(mails).toHaveLength(1);
+    expect(mails[0]).toMatch(/μήνυμα/);
+    expect(mails[0]).not.toMatch(/maria|απάντηση/);
+    expect(pushes).toHaveLength(1);
+
+    answer = 'gone';
+    await notice('message', day(10, 10));
+    await round(day(10, 15));
+    expect(mails).toHaveLength(1); // one email an hour
+    expect(pushes).toHaveLength(2);
+    expect(await db.select().from(s.pushDevice)).toHaveLength(0);
+
+    await notice('friend_request', day(20, 30)); // half past ten in the evening
+    await round(day(21));
+    expect(mails).toHaveLength(1);
+    await round(new Date(+day(6, 5) + 864e5));
+    expect(mails).toHaveLength(2);
+    val(await addDevice(db, omi, device));
+    val(await dropDevice(db, maria, device)); // not Maria's
+    await eraseUser(db, 'omi');
+    expect(await db.select().from(s.pushDevice)).toHaveLength(0);
+    expect(await db.select().from(s.outsidePrefs)).toHaveLength(0);
   });
 
   it('takes a line of an escape-room chat into the same queue', async () => {

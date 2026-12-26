@@ -181,10 +181,33 @@ export const notification = community.table(
     fromId: text('from_id'), // the member who caused it
     data: jsonb('data').$type<Record<string, string | number>>().notNull().default({}),
     readAt: timestamp('read_at'),
+    outsideAt: timestamp('outside_at'), // when push and email were considered; once per notice
     createdAt,
   },
   (t) => [
     index('notification_user_idx').on(t.userId, t.id),
     index('notification_from_idx').on(t.fromId),
   ],
+);
+
+/** What a member wants to hear about outside the app. No row: nothing. */
+export const outsidePrefs = community.table('outside_prefs', {
+  userId: text('user_id').primaryKey(),
+  push: text('push').array().notNull(), // topics
+  email: text('email').array().notNull(),
+  quietFrom: integer('quiet_from').notNull(), // hours in Greece
+  quietTo: integer('quiet_to').notNull(),
+  emailedAt: timestamp('emailed_at'),
+  savedAt: timestamp('saved_at').notNull(),
+});
+
+export const pushDevice = community.table(
+  'push_device',
+  {
+    endpoint: text('endpoint').primaryKey(),
+    userId: text('user_id').notNull(),
+    keys: jsonb('keys').$type<{ p256dh: string; auth: string }>().notNull(),
+    createdAt,
+  },
+  (t) => [index('push_device_user_idx').on(t.userId)],
 );

@@ -8,8 +8,10 @@ import {
   groupMember,
   message,
   notification,
+  outsidePrefs,
   post,
   profile,
+  pushDevice,
   report,
   sanction,
   vote,
@@ -35,6 +37,8 @@ export async function eraseUser(db: Db, userId: string) {
     await tx.update(report).set({ reporterId: null }).where(eq(report.reporterId, userId));
     await tx.delete(sanction).where(eq(sanction.userId, userId));
     await tx.update(auditLog).set({ subjectId: null }).where(eq(auditLog.subjectId, userId));
+    await tx.delete(outsidePrefs).where(eq(outsidePrefs.userId, userId));
+    await tx.delete(pushDevice).where(eq(pushDevice.userId, userId));
     await tx.delete(profile).where(eq(profile.userId, userId));
   });
 }

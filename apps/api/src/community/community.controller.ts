@@ -45,6 +45,7 @@ import {
   type Me,
 } from './members';
 import { appeal, auditTrail, decide, decisions, pardon, queue, reportContent } from './moderation';
+import { addDevice, dropDevice, outsideOf, saveOutside } from './outside';
 import {
   accept,
   ask,
@@ -233,6 +234,18 @@ export class CommunityController {
   }
   @Post('notifications/read') @HttpCode(204) async readNotices(@Member() me: Me) {
     await readNotices(this.db, me);
+  }
+  @Get('outside') outside(@Member() me: Me) {
+    return outsideOf(this.db, me);
+  }
+  @Put('outside') @HttpCode(204) async saveOutside(@Member() me: Me, @Body() raw: unknown) {
+    unwrap(await saveOutside(this.db, me, raw));
+  }
+  @Put('devices') @HttpCode(204) async addDevice(@Member() me: Me, @Body() raw: unknown) {
+    unwrap(await addDevice(this.db, me, raw));
+  }
+  @Delete('devices') @HttpCode(204) async dropDevice(@Member() me: Me, @Body() raw: unknown) {
+    unwrap(await dropDevice(this.db, me, raw));
   }
   @Post('reports') async report(@Member() me: Me, @Body() raw: unknown) {
     return { ok: unwrap(await reportContent(this.db, me, raw)) === null };
