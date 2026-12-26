@@ -6,7 +6,6 @@ import type { AnswerPayload } from '@ai-tutor/content-schema';
 import type { Play } from '@/lib/battle';
 import { ExerciseRenderer } from '../exercise-renderer';
 import { AnswerSlot, isAnswered, toPayload, type Value } from '../lysari/askisi/[id]/answer-inputs';
-import { Letter } from '../letters';
 import { AnswerText, FocusHeading, useSecondsUntil, verdictOf } from './parts';
 
 const T = el.battle;
@@ -37,17 +36,10 @@ function Scoreboard({ s }: { s: Play }) {
         const p = s.players[i];
         return (
           <li key={i} className="card" data-testid={i === s.me ? 'score-me' : 'score-opponent'}>
-            {/* remounts when the player locks or scores, which replays the hop */}
-            <Letter
-              key={`${s.scores[i]} ${s.locked[i]}`}
-              name={i === s.me ? 'pi' : p?.bot ? 'delta' : 'sigma'}
-              tone={i === s.me ? 'sun' : p?.bot ? 'mint' : 'coral'}
-              className={s.scores[i] || s.locked[i] ? 'hop' : undefined}
-            />
             <strong>{i === s.me ? T.you : p?.bot ? T.bot : T.opponent}</strong>
             {p?.label && <small className="battle-label">{p.label}</small>}
             {p?.rating != null && <small>{T.rating(p.rating)}</small>}
-            <span className="pd-big pop" key={`s${s.scores[i]}`}>
+            <span className="pd-big" key={`s${s.scores[i]}`}>
               {s.scores[i]}
             </span>
             <small className="state">{s.locked[i] && !s.round ? `✓ ${T.lockedMark}` : ' '}</small>
@@ -86,7 +78,7 @@ function Question({ s, onAnswer }: { s: Play; onAnswer: (n: number, a: AnswerPay
         {!locked && !round && s.locked[1 - s.me] && <p className="hint">{T.opponentLocked}</p>}
         {round && mine && theirs && (
           <div
-            className={`card battle-result pop ${mine.correct ? 'yes' : 'no'}`}
+            className={`card battle-result ${mine.correct ? 'yes' : 'no'}`}
             data-testid="round-result"
           >
             <strong className={mine.correct ? 'ok' : 'err'}>{verdictOf(mine)}</strong>

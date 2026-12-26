@@ -1,26 +1,43 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { el } from '@ai-tutor/i18n';
-import { subjects } from '../../lib/lysari';
-import { Breadcrumb } from './breadcrumb';
-import { PageHead, SubjectTile } from '../letters';
-import { AlertCircleIcon, ChevronIcon, StarIcon } from '../icons';
+import { api, solvedIds, subjects, type Card } from '../../lib/lysari';
+import { PageHead } from '../page-head';
+import { AlertCircleIcon, StarIcon } from '../icons';
+import { Pager, Problems, SubjectTabs } from './problems';
 
 export const metadata: Metadata = { title: `${el.lysari.title} | ${el.appName}` };
 
-export default async function Page() {
-  const list = await subjects();
+const PAGE = 20;
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
+  const raw = (await searchParams).page;
+  const page = typeof raw === 'string' && /^[1-9]\d{0,5}$/.test(raw) ? Number(raw) : 1;
+  const [list, res, solved] = await Promise.all([
+    subjects(),
+    api<{ items: Card[]; total: number }>(`/exercises?limit=${PAGE}&offset=${(page - 1) * PAGE}`),
+    solvedIds((await cookies()).toString()),
+  ]);
+  const href = (p: number) => (p > 1 ? `/lysari?page=${p}` : '/lysari');
   return (
     <>
-      <Breadcrumb items={[{ label: el.lysari.title }]} />
-      <PageHead title={el.lysari.title} text={el.lysari.intro} tone="sun" letter="phi">
-        <Link href="/lysari/anazitisi" className="btn ink">
+      <PageHead title={el.lysari.title} text={el.lysari.intro}>
+        <Link href="/lysari/anazitisi" className="btn secondary">
           {el.search.link}
         </Link>
       </PageHead>
+      {list.length === 0 ? (
+        <p className="notice">{el.lysari.noSubjects}</p>
+      ) : (
+        <SubjectTabs list={list} />
+      )}
       <div className="lib-chips">
         <Link href="/lysari/gia-mena" className="chip">
-          <StarIcon />
           {el.adaptive.title}
         </Link>
         <Link href="/lysari/apothikevmena" className="chip">
@@ -32,19 +49,8 @@ export default async function Page() {
           {el.library.mistakesTitle}
         </Link>
       </div>
-      {list.length === 0 ? (
-        <p className="notice">{el.lysari.noSubjects}</p>
-      ) : (
-        <div className="grid">
-          {list.map((s) => (
-            <Link key={s.id} href={`/lysari/${s.slug}`} className="card card-link subject">
-              <SubjectTile slug={s.slug} name={s.name} />
-              <h3>{s.name}</h3>
-              <ChevronIcon />
-            </Link>
-          ))}
-        </div>
-      )}
+      <Problems items={res.items} from={href(page)} solved={solved} label={el.lysari.title} />
+      {res.total > PAGE && <Pager page={page} last={Math.ceil(res.total / PAGE)} href={href} />}
     </>
   );
 }

@@ -7,7 +7,7 @@ import { authClient } from '@/lib/auth-client';
 import { parseCode, type Option, type Summary, type View } from '@/lib/battle';
 import { clearReturn, setReturn } from '@/lib/return-to';
 import { useBattle, type Choice } from '@/lib/use-battle';
-import { Letter, PageHead } from '../letters';
+import { PageHead } from '../page-head';
 import { Arena } from './arena';
 import { FocusHeading, LoadError, MatchRow, subjectName, useJson, useSecondsUntil } from './parts';
 
@@ -222,22 +222,7 @@ function Friend({ code, dropped }: { code: string; dropped: boolean }) {
 function End({ v, onAgain }: { v: View & { at: 'end' }; onAgain: () => void }) {
   const [mine, theirs] = v.scores;
   return (
-    <div
-      data-testid="end"
-      className={`finale graph tone-${mine > theirs ? 'sun' : mine < theirs ? 'coral' : 'mint'}`}
-    >
-      {mine > theirs && (
-        <div className="confetti" aria-hidden="true">
-          {Array.from({ length: 24 }, (_, i) => (
-            <i key={i} style={{ '--i': i } as React.CSSProperties} />
-          ))}
-        </div>
-      )}
-      <Letter
-        name="pi"
-        tone={mine > theirs ? 'cobalt' : 'sun'}
-        className={mine > theirs ? 'jump' : 'bob'}
-      />
+    <div data-testid="end" className="card finale">
       <FocusHeading>{mine > theirs ? T.win : mine < theirs ? T.loss : T.draw}</FocusHeading>
       <p className="pd-big" data-testid="final-score">
         {mine} – {theirs}
@@ -270,12 +255,7 @@ export function Battles({ code: raw }: { code?: string }) {
   if (!session || session.user.role === 'parent')
     return (
       <>
-        <PageHead
-          title={invited && !session ? T.invitedTitle : T.title}
-          text={T.intro}
-          tone="coral"
-          letter="sigma"
-        />
+        <PageHead title={invited && !session ? T.invitedTitle : T.title} text={T.intro} />
         <p className="notice">{session ? T.parent : T.signIn}</p>
         {!session && (
           <div className="row">
@@ -297,8 +277,7 @@ export function Battles({ code: raw }: { code?: string }) {
       return <End v={view} onAgain={stop} />;
     case 'void':
       return (
-        <div data-testid="void" className="finale graph tone-sky">
-          <Letter name="omega" tone="sun" className="bob" />
+        <div data-testid="void" className="card finale">
           <FocusHeading>{T.voidTitle}</FocusHeading>
           <p className="notice">{T.voidBody}</p>
           <button type="button" className="btn" onClick={stop}>
@@ -310,11 +289,7 @@ export function Battles({ code: raw }: { code?: string }) {
     case 'queue':
     case 'friend':
       return (
-        <div className="battle waiting graph tone-coral">
-          <div className="faces" aria-hidden="true">
-            <Letter name="pi" tone="sun" className="bob b1" />
-            <Letter name="sigma" tone="sky" className="bob b2 mystery" />
-          </div>
+        <div className="battle waiting card">
           {view.at === 'queue' ? (
             <Queue botAt={view.botAt} />
           ) : view.at === 'friend' ? (
@@ -330,7 +305,7 @@ export function Battles({ code: raw }: { code?: string }) {
     case 'setup':
       return (
         <div className="battle lobby">
-          <PageHead title={T.title} text={T.intro} tone="coral" letter="sigma" />
+          <PageHead title={T.title} text={T.intro} />
           {invited && (
             <section className="card battle-setup" data-testid="invited">
               <h2>{T.invitedTitle}</h2>

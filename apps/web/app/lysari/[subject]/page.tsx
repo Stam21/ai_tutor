@@ -3,13 +3,13 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { el } from '@ai-tutor/i18n';
 import { cookies } from 'next/headers';
-import { api, signedIn, subjects, type Card } from '../../../lib/lysari';
+import { api, signedIn, solvedIds, subjects, type Card } from '../../../lib/lysari';
 import { Filters, SetChooser, SETS, SOURCES, hrefOf, type F } from './filters';
-import { Breadcrumb } from '../breadcrumb';
+import { Pager, Problems, SubjectTabs } from '../problems';
 import { ChevronIcon } from '../../icons';
-import { PageHead, subjectHead } from '../../letters';
+import { PageHead } from '../../page-head';
 
-const PAGE = 10;
+const PAGE = 20;
 type Tree = { books: { chapters: { id: number; title: string }[] }[] };
 type Q = Record<
   'chapter' | 'difficulty' | 'source' | 'set' | 'unsolved' | 'inSyllabus' | 'page',
@@ -66,8 +66,10 @@ export default async function Page({
   if (f.inSyllabus) qs.set('inSyllabus', 'true');
   const list = (extra = '') =>
     api<{ items: Card[]; total: number }>(`/exercises?${qs}${extra}`, cookie);
-  const [tree, res] = await Promise.all([
+  const [tree, all, solved, res] = await Promise.all([
     api<Tree>(`/subjects/${s.id}/tree`),
+    subjects(),
+    solvedIds(cookie),
     f.unsolved && authed
       ? list('&unsolved=true').catch(() => ((sessionLost = true), list())) // 401 if the session expired meanwhile
       : list(),
@@ -84,12 +86,12 @@ export default async function Page({
 
   return (
     <>
-      <Breadcrumb items={[{ label: el.lysari.title, href: '/lysari' }, { label: s.name }]} />
-      <PageHead title={s.name} text={el.lysari.count(res.total)} {...subjectHead(slug)}>
-        <Link href={`${base}/tree`} className="btn ink">
+      <PageHead title={s.name} text={el.lysari.count(res.total)}>
+        <Link href={`${base}/tree`} className="btn secondary">
           {el.tree.link}
         </Link>
       </PageHead>
+      <SubjectTabs list={all} current={slug} />
       <div className="browse">
         <aside aria-label={el.lysari.filters}>
           <SetChooser base={base} f={eff} />
@@ -146,47 +148,9 @@ export default async function Page({
               </Link>
             </div>
           ) : (
-            // shortcut: no status badge until the attempts API exists.
-            <ul className="list">
-              {res.items.map((x) => (
-                <li key={x.id} className="ex-row">
-                  <Link href={`/lysari/askisi/${x.id}?from=${encodeURIComponent(from)}`}>
-                    <span className="ex-main">
-                      <strong>{x.title}</strong>
-                      {x.source && <small>{el.lysari.sourceName(x.source)}</small>}
-                    </span>
-                    <span className="dots" aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <i key={n} className={n <= x.difficulty ? 'on' : undefined} />
-                      ))}
-                    </span>
-                    <span className="sr">{el.lysari.difficultyOf(x.difficulty)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Problems items={res.items} from={from} solved={solved} />
           )}
-          <div className="row pager">
-            {page > 1 ? (
-              <Link href={href(page - 1)} className="btn secondary">
-                {el.lysari.prev}
-              </Link>
-            ) : (
-              <span className="btn secondary" aria-disabled="true">
-                {el.lysari.prev}
-              </span>
-            )}
-            <span className="hint">{el.lysari.page(page)}</span>
-            {page < last ? (
-              <Link href={href(page + 1)} className="btn secondary">
-                {el.lysari.next}
-              </Link>
-            ) : (
-              <span className="btn secondary" aria-disabled="true">
-                {el.lysari.next}
-              </span>
-            )}
-          </div>
+          <Pager page={page} last={last} href={href} />
         </section>
       </div>
     </>

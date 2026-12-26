@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { el } from '@ai-tutor/i18n';
-import { api, subjects, type Card } from '../../../lib/lysari';
+import { cookies } from 'next/headers';
+import { api, solvedIds, subjects, type Card } from '../../../lib/lysari';
 import { SOURCES } from '../[subject]/filters';
 import { Breadcrumb } from '../breadcrumb';
+import { Problems } from '../problems';
 import { ChevronIcon } from '../../icons';
-import { PageHead } from '../../letters';
+import { PageHead } from '../../page-head';
 
 export const metadata: Metadata = { title: `${el.search.title} | ${el.appName}` };
 
@@ -44,12 +46,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
   const here = self({ q, ...f });
 
   let items: Card[] = [];
+  let solved: number[] = [];
   let failed = false;
   if (q) {
     const qs = new URLSearchParams({ q, limit: '20' });
     for (const [k, v] of Object.entries(f)) if (v) qs.set(k, v);
     try {
       items = (await api<{ items: Card[] }>(`/search?${qs}`)).items;
+      solved = await solvedIds((await cookies()).toString());
     } catch {
       failed = true;
     }
@@ -60,7 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
       <Breadcrumb
         items={[{ label: el.lysari.title, href: '/lysari' }, { label: el.search.link }]}
       />
-      <PageHead title={el.search.title} tone="sky" letter="phi" />
+      <PageHead title={el.search.title} />
       <div className="browse">
         <aside aria-label={el.lysari.filters}>
           <form role="search" method="get" action="/lysari/anazitisi" className="search-form">
@@ -124,7 +128,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
                     <option value="">{el.lysari.allDifficulties}</option>
                     {[1, 2, 3, 4, 5].map((d) => (
                       <option key={d} value={d}>
-                        {d}
+                        {el.lysari.level(d)}
                       </option>
                     ))}
                   </select>
@@ -195,24 +199,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
                   )}
                 </div>
               ) : (
-                <ul className="list">
-                  {items.map((x) => (
-                    <li key={x.id} className="ex-row">
-                      <Link href={`/lysari/askisi/${x.id}?from=${encodeURIComponent(here)}`}>
-                        <span className="ex-main">
-                          <strong>{x.title}</strong>
-                          {x.source && <small>{el.lysari.sourceName(x.source)}</small>}
-                        </span>
-                        <span className="dots" aria-hidden="true">
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <i key={n} className={n <= x.difficulty ? 'on' : undefined} />
-                          ))}
-                        </span>
-                        <span className="sr">{el.lysari.difficultyOf(x.difficulty)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <Problems items={items} from={here} solved={solved} />
               )}
               {items.length === 20 && <p className="hint">{el.search.capped}</p>}
             </>

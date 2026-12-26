@@ -128,7 +128,7 @@ export function Filters({
                 href={hrefOf(base, f, { difficulty: d })}
                 on={d === f.difficulty}
               >
-                {d ?? el.lysari.allDifficulties}
+                {d ? el.lysari.level(Number(d)) : el.lysari.allDifficulties}
               </Chip>
             ))}
           </div>
