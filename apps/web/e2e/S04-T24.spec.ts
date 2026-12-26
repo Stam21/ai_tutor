@@ -7,7 +7,7 @@ const search = async (page: Page, q: string) => {
   await page.getByLabel(el.search.label).fill(q);
   await page.getByLabel(el.search.label).press('Enter');
   await expect(page).toHaveURL(/q=/);
-  await expect(page.locator('.ex-row').first()).toBeVisible(); // not the loading placeholder
+  await expect(page.locator('#results-h')).toBeVisible(); // not the loading placeholder
 };
 
 test('different case and accents give the same results', async ({ page }) => {
