@@ -1,6 +1,14 @@
 // In-browser stand-in for apps/api: answers every /api/* fetch from fixtures.json plus state kept in localStorage.
 // fixtures.json was recorded from the real API's dev seed. No request leaves the browser.
-import type { AnswerPayload, AnswerSpec, ExerciseBody } from '@ai-tutor/content-schema';
+import {
+  answerOf,
+  BATTLE_TAG,
+  type AnswerPayload,
+  type AnswerSpec,
+  type ExerciseBody,
+} from '@ai-tutor/content-schema';
+import { DEV_BATTLE } from '../../api/src/content/seed-battle';
+import type { Played } from '../lib/battle';
 import fixtures from './fixtures.json';
 
 type Json = Record<string, unknown>;
@@ -42,6 +50,16 @@ type State = {
   plans: Record<string, Plan>;
   comments: { id: number; versionId: number; authorId: string; text: string; createdAt: string }[];
   exercises: Exercise[];
+  matches: Match[];
+};
+type Match = {
+  id: number;
+  kind: 'ranked' | 'friend' | 'bot';
+  scores: number[];
+  delta: number | null;
+  startedAt: string;
+  questions: number[];
+  answers: Played[][];
 };
 
 const student = {
@@ -122,7 +140,42 @@ const seedExercises = (): Exercise[] =>
     }),
   );
 
-const KEY = 'preview-state';
+// The API's own dev battle questions. Like there, the Λυσάρι lists leave them out.
+export const battleExercises = DEV_BATTLE.map(
+  ([chapter, difficulty, prompt, spec, solution], i) => {
+    const id = 1001 + i;
+    const version: Version = {
+      id,
+      exerciseId: id,
+      version: 1,
+      body: {
+        blocks: [{ type: 'part', label: 'α', prompt, answerRef: 'a' }],
+        answers: { a: spec },
+      },
+      solution: { steps: [{ markdown: solution }] },
+      publishedAt: '2026-01-01T00:00:00.000Z',
+      createdBy: 'seed',
+    };
+    return {
+      id,
+      slug: `battle-${i}`,
+      title: `Ερώτηση μονομαχίας ${i + 1}`,
+      subject: 'math',
+      difficulty,
+      source: null,
+      tags: [BATTLE_TAG],
+      license: null,
+      year: null,
+      status: 'published',
+      currentVersionId: id,
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      versions: [version],
+      chapter,
+    };
+  },
+);
+
+const KEY = 'preview-state-2'; // new name whenever State changes shape
 const initial = (p: string): State => ({
   persona: p,
   user: PERSONAS[p].user,
@@ -133,7 +186,8 @@ const initial = (p: string): State => ({
   attempts: [],
   plans: { premium: premium(), 'child-nikos': premium() },
   comments: [],
-  exercises: seedExercises(),
+  exercises: [...seedExercises(), ...battleExercises],
+  matches: [],
 });
 const load = (): State => {
   try {
@@ -193,7 +247,7 @@ export function grade(spec: AnswerSpec, a: AnswerPayload): boolean | null {
   }
 }
 
-const inputOf = (a: AnswerSpec) =>
+export const inputOf = (a: AnswerSpec) =>
   a.kind === 'mcq' || a.kind === 'multi_select'
     ? { kind: a.kind, options: a.options }
     : a.kind === 'numeric'
@@ -227,6 +281,7 @@ function filtered(q: URLSearchParams) {
   return state.exercises.filter(
     (x) =>
       published(x) &&
+      !x.tags.includes(BATTLE_TAG) &&
       (!q.get('subject') || x.subject === q.get('subject')) &&
       (!n('difficulty') || x.difficulty === n('difficulty')) &&
       (!n('year') || x.year === n('year')) &&
@@ -440,6 +495,111 @@ function progress(path: string, q: URLSearchParams): Reply {
   return fail(404);
 }
 
+/** Called by the fake battle room (colyseus.ts) when a battle ends. The player is always on side 0. */
+export function storeMatch(kind: Match['kind'], questions: number[], answers: Played[][]) {
+  const scores = answers.map((a) => a.reduce((s, x) => s + x.points, 0));
+  const delta = kind === 'bot' ? null : 24 * Math.sign(scores[0] - scores[1]);
+  const id = state.matches.length + 1;
+  state.matches.unshift({
+    ...{ id, kind, scores, delta, questions, answers },
+    startedAt: new Date().toISOString(),
+  });
+  save();
+  return { matchId: id, scores, deltas: [delta, delta && -delta] };
+}
+
+const OPPONENT = 'Μαθητής #a1b2c3d4';
+export const battleRating = () => 1500 + state.matches.reduce((s, m) => s + (m.delta ?? 0), 0);
+function games(path: string, q: URLSearchParams): Reply {
+  if (path === '/options') {
+    const { books } = fixtures.trees.find((t) => t.slug === 'math')!;
+    const chapters = books.flatMap((b) => b.chapters).slice(0, 2);
+    return [
+      200,
+      [
+        {
+          slug: 'math',
+          name: 'Μαθηματικά',
+          chapters: chapters.map(({ id, title }) => ({ id, title })),
+        },
+      ],
+    ];
+  }
+  if (!state.user) return fail(401);
+  if (state.user.role === 'parent') return fail(403);
+  if (path === '/token') return [200, { token: 'preview', url: 'preview' }];
+  const summary = (m: Match) => ({
+    ...{ id: m.id, kind: m.kind, scores: m.scores, delta: m.delta, startedAt: m.startedAt },
+    ...{ status: 'finished', subject: 'math', unrated: m.kind === 'bot' },
+    opponent: m.kind === 'bot' ? null : OPPONENT,
+    result: ['loss', 'draw', 'win'][Math.sign(m.scores[0] - m.scores[1]) + 1],
+  });
+  const rated = state.matches.filter((m) => m.delta !== null);
+  if (path === '/me')
+    return [
+      200,
+      {
+        ratings: rated.length
+          ? [{ subject: 'math', rating: battleRating(), games: rated.length }]
+          : [],
+        recent: state.matches.slice(0, 10).map(summary),
+      },
+    ];
+  if (path === '/leaderboard') {
+    const month = (back: number) => {
+      const d = new Date();
+      return new Date(Date.UTC(d.getFullYear(), d.getMonth() - back, 1)).toISOString().slice(0, 7);
+    };
+    const season = q.get('season') ?? month(0);
+    const others = Array.from({ length: 50 }, (_, i) => ({
+      label: `Μαθητής #${(0xa1b2c3d4 + i * 7919).toString(16)}`,
+      rating: 1790 - i * 8 - (season === month(0) ? 0 : 5),
+      games: 30 - (i % 20),
+      wins: 10 - (i % 10),
+      me: false,
+    }));
+    const me = {
+      label: 'Μαθητής #0f0f0f0f',
+      rating: battleRating(),
+      games: rated.length,
+      wins: rated.filter((m) => m.delta! > 0).length,
+      me: true,
+    };
+    const all = [...others, ...(rated.length && season === month(0) ? [me] : [])]
+      .sort((a, b) => b.rating - a.rating)
+      .map((e, i) => ({ rank: i + 1, ...e }));
+    return [
+      200,
+      {
+        season,
+        seasons: [month(0), month(1)],
+        top: all.slice(0, 50),
+        me: all.find((e) => e.me) ?? null,
+      },
+    ];
+  }
+  const m = state.matches.find((x) => path === `/matches/${x.id}`);
+  if (!m) return fail(404);
+  return [
+    200,
+    {
+      ...summary(m),
+      questions: m.questions.map((id, i) => {
+        const { body, solution } = battleExercises.find((x) => x.id === id)!.versions[0];
+        return {
+          exerciseId: id,
+          blocks: body.blocks,
+          inputs: { a: inputOf(body.answers.a) },
+          correct: answerOf(body.answers.a),
+          steps: solution.steps,
+          mine: m.answers[0][i],
+          theirs: m.answers[1][i],
+        };
+      }),
+    },
+  ];
+}
+
 function billing(method: string, path: string, q: URLSearchParams, body: Json): Reply {
   const user = state.user!;
   const id = String((method === 'GET' ? q.get('studentId') : body.studentId) ?? user.id);
@@ -581,6 +741,7 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   if (path.startsWith('/auth/')) return auth(path.slice(5), body);
   const open = content(path, q);
   if (open) return open;
+  if (path.startsWith('/games/')) return games(path.slice(6), q);
   if (path === '/consent/confirm') return [200, { ok: true }];
   if (!state.user) return fail(401);
   if (path.startsWith('/practice/')) return practice(method, path.slice(9), body);

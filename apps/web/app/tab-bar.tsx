@@ -5,13 +5,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
-import { BookIcon, DashIcon, HomeIcon, MenuIcon, TrophyIcon } from './icons';
+import { BattleIcon, BookIcon, DashIcon, HomeIcon, MenuIcon } from './icons';
 
 const ITEMS = [
   { href: '/', label: el.nav.home, Icon: HomeIcon },
   { href: '/lysari', label: el.nav.lysari, Icon: BookIcon },
   { href: '/pinakas', label: el.nav.dashboard, Icon: DashIcon },
-  { href: '/katataxi', label: el.nav.leaderboard, Icon: TrophyIcon },
+  { href: '/monomaxies', label: el.nav.battles, Icon: BattleIcon },
 ];
 
 // One <nav>: fixed bottom tab bar below 768px, inline header nav above (CSS only).
@@ -63,6 +63,11 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
           onClick={(e) => e.target === dlg.current && dlg.current.close()}
         >
           <ul>
+            <li>
+              <Link href="/katataxi" onClick={() => dlg.current?.close()}>
+                {el.nav.leaderboard}
+              </Link>
+            </li>
             <li>
               <Link href="/oroi" onClick={() => dlg.current?.close()}>
                 {el.legal.terms}

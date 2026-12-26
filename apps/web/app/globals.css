@@ -2151,3 +2151,122 @@ html {
     margin: 0;
   }
 }
+.battle {
+  max-width: 44rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+.battle > *,
+.battle-setup > * {
+  margin-block: 0;
+}
+.battle > .btn {
+  justify-self: start;
+}
+.battle-setup,
+.battle-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+}
+.battle-setup select,
+.battle-setup input {
+  width: 100%;
+  max-width: 100%;
+}
+.battle-setup .row input {
+  flex: 1;
+  width: 8rem;
+  margin: 0;
+  text-transform: uppercase;
+}
+.battle-form .btn {
+  justify-self: start;
+}
+.battle-score {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+.battle-score li {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  align-content: start;
+}
+.battle-score .state {
+  color: var(--ok);
+  min-height: 1.5em;
+}
+.battle-timer {
+  display: grid;
+  gap: var(--s1);
+  font-variant-numeric: tabular-nums;
+}
+.battle-result {
+  display: grid;
+  gap: var(--s1);
+}
+.battle .ok {
+  color: var(--ok);
+}
+.battle .err {
+  color: var(--err);
+}
+.battle-code {
+  display: grid;
+  justify-items: center;
+}
+.battle-code strong {
+  font-size: 32px;
+  letter-spacing: 0.15em;
+  user-select: all;
+}
+.battle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 48px;
+  padding: var(--s2) var(--s4);
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.battle-row > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.battle-row > :last-child:not(:first-child) {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.battle-review dl {
+  margin: var(--s3) 0;
+  display: grid;
+  gap: var(--s2);
+}
+.battle-review dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.battle-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.battle-review details {
+  margin-bottom: var(--s3);
+}
+.battle-review summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--accent);
+}

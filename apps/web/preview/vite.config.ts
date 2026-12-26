@@ -12,6 +12,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^next\/(link|navigation|headers|font\/google)$/, replacement: at('./next.tsx') },
+      { find: /^@colyseus\/sdk$/, replacement: at('./colyseus.ts') },
       { find: /^@\//, replacement: at('../') },
     ],
   },

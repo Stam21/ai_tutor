@@ -253,6 +253,17 @@ describe('access', () => {
   });
 });
 
+it('the host of a friend battle may drop while waiting, and is back when the friend comes', async () => {
+  const ra = await (await client('a')).create('friend');
+  const la = record(ra);
+  void ra.leave(false); // like a phone that suspends the browser
+  await new Promise((r) => setTimeout(r, 300));
+  const rb = await (await client('b', { subject: null })).joinById(ra.roomId);
+  await until(() => of(la, 'question').length);
+  expect(of(la, 'players')[0].msg).toMatchObject({ me: 0 });
+  await Promise.all([ra.leave(), rb.leave()]);
+});
+
 describe('queue', () => {
   async function queue(sub: string, c?: Claims, options: object = {}) {
     const cl = await client(sub, c);

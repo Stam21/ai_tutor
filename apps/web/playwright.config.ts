@@ -3,7 +3,9 @@ import { defineConfig } from '@playwright/test';
 const WEB_PORT = process.env.E2E_WEB_PORT ?? '3000';
 const API_PORT = process.env.E2E_API_PORT ?? '4000';
 const GRADER_PORT = process.env.E2E_GRADER_PORT ?? '8099';
+export const GAME_PORT = process.env.E2E_GAME_PORT ?? '2567';
 const GRADER = `http://127.0.0.1:${GRADER_PORT}`;
+export const API = `http://localhost:${API_PORT}`;
 const WEB = `http://localhost:${WEB_PORT}`;
 // The API's console email output is tee'd here so the test can read the parent consent link.
 export const GRADER_URL = GRADER;
@@ -36,9 +38,14 @@ export default defineConfig({
     },
     {
       // Embedded PGlite (no DATABASE_URL); the test uses unique emails so reruns on the persisted .pglite are safe.
-      command: `mkdir -p .e2e && npm run build -w api && cd ../api && FREE_DAILY_CHECKS=${process.env.FREE_DAILY_CHECKS ?? 100000} FREE_DAILY_FULL_SOLUTIONS=${process.env.FREE_DAILY_FULL_SOLUTIONS ?? 100000} MATH_GRADER_URL=${GRADER} PORT=${API_PORT} WEB_URL=${WEB} node dist/main.js 2>&1 | tee ../web/${API_LOG}`,
+      command: `mkdir -p .e2e && npm run build -w api && cd ../api && FREE_DAILY_CHECKS=${process.env.FREE_DAILY_CHECKS ?? 100000} FREE_DAILY_FULL_SOLUTIONS=${process.env.FREE_DAILY_FULL_SOLUTIONS ?? 100000} MATH_GRADER_URL=${GRADER} GAME_SERVER_URL=http://localhost:${GAME_PORT} PORT=${API_PORT} WEB_URL=${WEB} node dist/main.js 2>&1 | tee ../web/${API_LOG}`,
       url: `http://localhost:${API_PORT}/api/health`,
       timeout: 180_000,
+      reuseExistingServer: false,
+    },
+    {
+      command: `API_URL=${API} PORT=${GAME_PORT} node ../game-server/src/main.ts`,
+      url: `http://localhost:${GAME_PORT}/health`,
       reuseExistingServer: false,
     },
     {

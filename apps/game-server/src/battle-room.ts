@@ -200,16 +200,21 @@ export class BattleRoom extends Room {
 
   onDrop(client: Client) {
     const s = this.seats[this.seatOf(client)];
-    if (!s || this.phase === 'over' || this.phase === 'waiting') return;
+    if (!s || this.phase === 'over') return;
+    const host = this.phase === 'waiting' && this.request?.kind === 'friend';
+    if (this.phase === 'waiting' && !host) return;
     s.client = null;
-    this.allowReconnection(client, timing.reconnect / 1000).catch(() => {}); // then onLeave
+    // A phone drops the connection while its owner is in another app, sending the code to the friend.
+    const wait = host ? timing.friendWait : timing.reconnect;
+    this.allowReconnection(client, wait / 1000).catch(() => {}); // then onLeave
   }
 
   onReconnect(client: Client) {
     const me = this.seatOf(client);
     const s = this.seats[me];
-    if (!s || !this.match) return;
+    if (!s) return;
     s.client = client;
+    if (!this.match) return;
     // after the join handshake, or the client drops the messages
     this.clock.setTimeout(() => {
       client.send('players', { ...this.intro(me), startsIn: 0 });

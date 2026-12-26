@@ -60,7 +60,12 @@ export default function SignUp() {
     );
     setBusy(false);
     if (error) setError(error.message ?? el.form.genericError);
-    else window.location.assign(parent ? (takeReturn() ?? '/goneis/paidia') : '/pinakas'); // hard nav: a client push races the stale session atom and bounces to /syndesi
+    else
+      window.location.assign(
+        parent
+          ? (takeReturn('/goneis/syndesi?') ?? '/goneis/paidia')
+          : (takeReturn('/monomaxies?') ?? '/pinakas'),
+      ); // hard nav: a client push races the stale session atom and bounces to /syndesi
   }
 
   return (
