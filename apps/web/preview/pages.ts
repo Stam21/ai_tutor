@@ -50,4 +50,6 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['author', 'cms', el.cms.title],
   ['author', 'cms/neo', el.cms.new],
   ['author', 'cms/1', el.cms.edit],
+  ['author', 'cms/apodraseis', el.cmsRooms.title],
+  ['author', 'cms/apodraseis/analysi', el.cmsRooms.edit],
 ];

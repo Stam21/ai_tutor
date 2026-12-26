@@ -8,9 +8,8 @@ import {
   EscapeGame,
   type EscapeAction,
 } from '@ai-tutor/content-schema';
-import { ESCAPE_ROOMS } from '@ai-tutor/content-schema/escape-rooms';
 import type { Played } from '../lib/battle';
-import { battleExercises, battleRating, storeMatch } from './mock-api';
+import { battleExercises, battleRating, escapeContent, storeMatch, storeRun } from './mock-api';
 
 const ROUND = 20_000;
 const REVEAL = 5000;
@@ -113,11 +112,18 @@ function play(room: Room, kind: 'friend' | 'bot') {
 }
 
 /** The real rules of the escape room, with two simulated team mates who show their clues when asked. */
-function escape(id = ESCAPE_ROOMS[0].id) {
+function escape(id?: string) {
   const room = new Room();
-  const game = new EscapeGame(ESCAPE_ROOMS.find((r) => r.id === id)!);
+  const game = new EscapeGame(escapeContent(id));
   const mates = ['mate-1', 'mate-2'];
-  const show = () => room.emit('state', game.view('me', Date.now()));
+  let stored = false;
+  const show = () => {
+    if (game.over && !stored) {
+      stored = true;
+      storeRun(game.result(), 'me');
+    }
+    room.emit('state', game.view('me', Date.now()));
+  };
   game.join('me');
   room.after(0, show);
   mates.forEach((m, i) => room.after(1500 * (i + 1), () => (game.join(m), show())));

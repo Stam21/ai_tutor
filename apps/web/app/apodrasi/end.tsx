@@ -46,7 +46,7 @@ export function End({ state, onAgain }: { state: EscapeView; onAgain: () => void
           {T.again}
         </button>
       </div>
-      <p className="hint">{T.notRated}</p>
+      <p className="hint">{T.counts}</p>
       <h2>{T.review}</h2>
       {state.puzzles.map((p) => (
         <details key={p.id} className="card esc-review" open={p.state !== 'solved'}>

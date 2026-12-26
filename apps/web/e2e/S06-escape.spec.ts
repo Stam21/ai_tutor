@@ -47,6 +47,7 @@ test('two browsers escape together: split clues, sharing, one leaves, the other 
     student(browser, baseURL!, 360),
     student(browser, baseURL!, 1280),
   ]);
+  await a.getByRole('radio', { name: room.title }).check();
   await a.getByRole('button', { name: T.create }).click();
   const code = await a.getByTestId('code').innerText();
   await expect(a.getByRole('button', { name: T.start })).toHaveAttribute('aria-disabled', 'true');
@@ -80,6 +81,9 @@ test('two browsers escape together: split clues, sharing, one leaves, the other 
   for (const id of ['akrotata', 'arxiki', 'emvadon', 'door']) await solve(a, id);
   await expect(a.getByRole('heading', { level: 1, name: T.won })).toBeVisible();
   await expect(a.locator('.esc-review')).toHaveCount(room.puzzles.length);
+  await a.getByRole('button', { name: T.again }).click();
+  await expect(a.getByTestId('past')).toContainText(room.title);
+  await expect(a.getByTestId('past')).toContainText(T.pastDetail(2, 5));
 });
 
 test('an unknown code says so', async ({ browser, baseURL }) => {

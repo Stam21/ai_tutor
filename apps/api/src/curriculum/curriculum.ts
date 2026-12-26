@@ -109,6 +109,21 @@ export async function objectiveIdsForSection(db: Db, sectionId: number): Promise
   return rows.map((r) => r.id);
 }
 
+/** Objectives of a section written as "subject/number", e.g. "math/2.7". Section titles start with their number. */
+export async function objectiveIdsForSectionRef(db: Db, ref: string): Promise<number[]> {
+  const [slug, number] = ref.split('/');
+  const rows = await db
+    .select({ id: learningObjective.id })
+    .from(learningObjective)
+    .innerJoin(topic, eq(topic.id, learningObjective.topicId))
+    .innerJoin(section, eq(section.id, topic.sectionId))
+    .innerJoin(chapter, eq(chapter.id, section.chapterId))
+    .innerJoin(book, eq(book.id, chapter.bookId))
+    .innerJoin(subject, eq(subject.id, book.subjectId))
+    .where(and(eq(subject.slug, slug), sql`split_part(${section.title}, ' ', 1) = ${number}`));
+  return rows.map((r) => r.id);
+}
+
 // shortcut: "current exam year" = latest exam_year per subject in syllabus_version; use a configured year if syllabi are published ahead of time.
 export async function currentSyllabusObjectiveIds(db: Db): Promise<number[]> {
   const rows = await db

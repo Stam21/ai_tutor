@@ -1,4 +1,10 @@
-import type { AnswerPayload, AnswerSpec, Block } from '@ai-tutor/content-schema';
+import type {
+  AnswerPayload,
+  AnswerSpec,
+  Block,
+  EscapeGame,
+  EscapeRoomContent,
+} from '@ai-tutor/content-schema';
 import { config } from './config.ts';
 
 export type MatchRequest = {
@@ -56,4 +62,9 @@ export const api = {
   result: async (matchId: number, answers: [Played[], Played[]]) =>
     (await (await post(`matches/${matchId}/result`, { answers }, 3)).json()) as Result,
   void: (matchId: number) => post(`matches/${matchId}/void`, {}, 3),
+  escape: async (room: string) =>
+    (await (await post('escape/open', { room })).json()) as EscapeRoomContent,
+  // Safe to repeat: a run is stored once per id.
+  escapeRun: (run: { id: string } & ReturnType<EscapeGame['result']>) =>
+    post('escape/runs', run, 3),
 };

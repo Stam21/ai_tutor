@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { answerOf } from './battle.ts';
 import { ESCAPE, EscapeGame } from './escape.ts';
-import { doorCode, ESCAPE_ROOMS } from './escape-rooms.ts';
+import { buildRoom, doorCode, escapeDraft, escapeWork } from './escape-draft.ts';
+import { ESCAPE_DRAFTS, ESCAPE_ROOMS } from './escape-rooms.ts';
 import type { AnswerPayload } from './answer-payload.ts';
 
 const T0 = 1_000_000;
+const TIME = 27 * 60_000; // a team of three
 const wrong: AnswerPayload = { type: 'numeric', value: 999 };
 let g: EscapeGame;
 const room = ESCAPE_ROOMS[0];
@@ -70,11 +72,29 @@ describe('room content', () => {
     const p = [1, 2, 3].map((digit) => ({ id: `p${digit}`, digit }));
     expect(
       doorCode(p, [
-        ['first', 'p2'],
-        ['last', 'p1'],
+        { kind: 'first', a: 'p2' },
+        { kind: 'last', a: 'p1' },
       ]),
     ).toBe('231');
-    expect(() => doorCode(p, [['first', 'p2']])).toThrow('2 orders');
+    expect(() => doorCode(p, [{ kind: 'first', a: 'p2' }])).toThrow('2 orders');
+  });
+  it('checks a draft: solvable order, one door code, no unknown puzzles', () => {
+    const { draft } = ESCAPE_DRAFTS[0];
+    const issues = (d: unknown) =>
+      escapeDraft.safeParse(d).error?.issues.map((i) => `${i.path.join('.')} ${i.message}`) ?? [];
+    expect(buildRoom('analysi', draft)).toEqual(room);
+    expect(issues(draft)).toEqual([]);
+    expect(issues({ ...draft, rules: draft.rules.slice(1) })).toEqual(['rules many']);
+    expect(issues({ ...draft, rules: [...draft.rules, { kind: 'last', a: 'arxiki' }] })).toEqual([
+      'rules none',
+    ]);
+    expect(issues({ ...draft, puzzles: [...draft.puzzles].reverse() })).toContain(
+      'puzzles.0.needs order',
+    );
+    expect(issues({ ...draft, puzzles: draft.puzzles.slice(1) })).toContain('rules unknown');
+    const empty = { title: 'Νέο', subjects: '', story: '', puzzles: [], rules: [] };
+    expect(escapeWork.safeParse(empty).success).toBe(true); // may be saved, but not submitted
+    expect(issues(empty)).not.toEqual([]);
   });
 });
 
@@ -97,7 +117,7 @@ describe('rules', () => {
     expect(g.act('b', share, T0)).toBe(false); // not theirs
     expect(g.act('a', share, T0)).toBe(true);
     expect(cluesOf('b', 'paragogos')[mine].text).toBeTruthy();
-    expect(g.view('a', T0).left).toBe(ESCAPE.timeMs - ESCAPE.shareMs);
+    expect(g.view('a', T0).left).toBe(TIME - ESCAPE.shareMs);
     expect(g.act('a', share, T0)).toBe(false); // and only once
   });
 
@@ -116,7 +136,7 @@ describe('rules', () => {
     g.act('b', { type: 'answer', puzzle: 'akrotata', answer: wrong }, T0);
     g.act('c', { type: 'hint', puzzle: 'akrotata' }, T0);
     const v = g.view('a', T0);
-    expect(v.left).toBe(ESCAPE.timeMs - ESCAPE.wrongMs - ESCAPE.hintMs);
+    expect(v.left).toBe(TIME - ESCAPE.wrongMs - ESCAPE.hintMs);
     expect(v.stats).toMatchObject({ hints: 1, wrong: 1 });
     expect(v.players.map((p) => p.solved)).toEqual([1, 0, 0]);
     expect(g.tick(T0 + v.left)).toBe(true);
@@ -149,5 +169,17 @@ describe('rules', () => {
     solve('a', 'paragogos');
     const held = g.view('d', T0).puzzles.flatMap((p) => p.clues ?? []);
     expect(held.some((c) => c.holder === 4)).toBe(true);
+  });
+
+  it('reports who solved what, and how long after the puzzle opened', () => {
+    solve('a', 'orio', T0 + 60_000);
+    solve('b', 'akrotata', T0 + 90_000); // opened by orio
+    g.leave('c');
+    for (const id of ['paragogos', 'arxiki', 'emvadon', 'door']) solve('a', id, T0 + 100_000);
+    const r = g.result();
+    expect(r).toMatchObject({ room: 'analysi', won: true, ms: 100_000, hints: 0, wrong: 0 });
+    expect(r.players.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(r.players[1].solved).toEqual([{ puzzle: 'akrotata', ms: 30_000 }]);
+    expect(r.players[2].solved).toEqual([]);
   });
 });

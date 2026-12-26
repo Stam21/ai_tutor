@@ -1,3 +1,5 @@
+import type { EscapeDraft, escapeWork } from '@ai-tutor/content-schema/escape-draft';
+import type { z } from 'zod';
 import {
   boolean,
   index,
@@ -94,5 +96,44 @@ export const seasonRating = games.table(
   (t) => [
     primaryKey({ columns: [t.season, t.subject, t.userId] }),
     index('season_rating_board_idx').on(t.season, t.subject, t.schoolClass, t.rating),
+  ],
+);
+
+// `draft` is what authors edit; players get `live`, the copy made when someone else published it.
+export const escapeRoom = games.table('escape_room', {
+  id: text('id').primaryKey(),
+  draft: jsonb('draft').$type<z.infer<typeof escapeWork>>().notNull(),
+  live: jsonb('live').$type<EscapeDraft>(),
+  status: text('status').notNull().default('draft'), // draft | review | published | archived
+  editedBy: text('edited_by').notNull(),
+  updatedAt: timestamp('updated_at').notNull(),
+});
+
+export const escapeRun = games.table('escape_run', {
+  id: text('id').primaryKey(), // made by the game server, so a repeated report is stored once
+  roomId: text('room_id')
+    .notNull()
+    .references(() => escapeRoom.id),
+  won: boolean('won').notNull(),
+  ms: integer('ms').notNull(),
+  hints: integer('hints').notNull(),
+  wrong: integer('wrong').notNull(),
+  team: integer('team').notNull(), // players
+  finishedAt: timestamp('finished_at').notNull(),
+});
+
+export const escapePlayer = games.table(
+  'escape_player',
+  {
+    runId: text('run_id')
+      .notNull()
+      .references(() => escapeRun.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    solved: integer('solved').notNull(),
+    shared: integer('shared').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.runId, t.userId] }),
+    index('escape_player_user_idx').on(t.userId),
   ],
 );

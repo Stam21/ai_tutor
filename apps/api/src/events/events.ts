@@ -19,6 +19,7 @@ export const eventSchema = z.discriminatedUnion('type', [
   ev('step_revealed'),
   ev('hint_used'),
   ev('battle_answered'),
+  ev('escape_solved'),
 ]);
 export type DomainEvent = z.input<typeof eventSchema>;
 

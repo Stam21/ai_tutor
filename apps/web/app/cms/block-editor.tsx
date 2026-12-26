@@ -408,13 +408,127 @@ export function StepsEditor({
 
 const lines = (s: string) => s.split('\n');
 const KINDS = ['numeric', 'free_text', 'mcq'] as const;
-const kindLabel = { numeric: el.cms.kindNumeric, free_text: el.cms.kindText, mcq: el.cms.kindMcq };
-const blank = (kind: (typeof KINDS)[number]): AnswerSpec =>
+type Kind = (typeof KINDS)[number] | 'fill_blank';
+const kindLabel = {
+  numeric: el.cms.kindNumeric,
+  free_text: el.cms.kindText,
+  mcq: el.cms.kindMcq,
+  fill_blank: el.cms.kindFill,
+};
+const blank = (kind: Kind): AnswerSpec =>
   kind === 'numeric'
     ? { kind, value: 0, tolerance: 0 }
     : kind === 'free_text'
       ? { kind, modelAnswer: ' ', rubric: [] }
-      : { kind, options: ['', ''], correct: 0 };
+      : kind === 'fill_blank'
+        ? { kind, blanks: [['']] }
+        : { kind, options: ['', ''], correct: 0 };
+
+/** The answer key of one question. `kinds` limits the types an author may choose. */
+export function AnswerFields({
+  a,
+  put,
+  kinds = KINDS,
+}: {
+  a: AnswerSpec;
+  put: (a: AnswerSpec) => void;
+  kinds?: readonly Kind[];
+}) {
+  return (
+    <>
+      <label>
+        {el.cms.answerKind}
+        <select value={a.kind} onChange={(e) => put(blank(e.target.value as Kind))}>
+          {!(kinds as readonly string[]).includes(a.kind) && (
+            <option value={a.kind}>{a.kind}</option>
+          )}
+          {kinds.map((k) => (
+            <option key={k} value={k}>
+              {kindLabel[k]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {a.kind === 'numeric' && (
+        <>
+          <label>
+            {el.cms.numValue}
+            <input
+              type="number"
+              step="any"
+              value={a.value}
+              onChange={(e) => put({ ...a, value: Number(e.target.value) })}
+            />
+          </label>
+          <label>
+            {el.cms.numTolerance}
+            <input
+              type="number"
+              step="any"
+              min="0"
+              value={a.tolerance}
+              onChange={(e) => put({ ...a, tolerance: Math.max(0, Number(e.target.value)) })}
+            />
+          </label>
+          <label>
+            {el.cms.numUnit}
+            <input
+              value={a.unit ?? ''}
+              onChange={(e) => put({ ...a, unit: e.target.value || undefined })}
+            />
+          </label>
+        </>
+      )}
+      {a.kind === 'free_text' && (
+        <>
+          <label>
+            {el.cms.modelAnswer}
+            <textarea
+              value={a.modelAnswer}
+              onChange={(e) => put({ ...a, modelAnswer: e.target.value })}
+            />
+          </label>
+          <label>
+            {el.cms.rubric}
+            <textarea
+              value={a.rubric.join('\n')}
+              onChange={(e) => put({ ...a, rubric: e.target.value ? lines(e.target.value) : [] })}
+            />
+          </label>
+        </>
+      )}
+      {a.kind === 'mcq' && (
+        <>
+          <label>
+            {el.cms.options}
+            <textarea
+              value={a.options.join('\n')}
+              onChange={(e) => put({ ...a, options: lines(e.target.value) })}
+            />
+          </label>
+          <label>
+            {el.cms.correctIndex}
+            <input
+              type="number"
+              min="1"
+              value={a.correct + 1}
+              onChange={(e) => put({ ...a, correct: Math.max(0, Number(e.target.value) - 1) })}
+            />
+          </label>
+        </>
+      )}
+      {a.kind === 'fill_blank' && kinds.includes('fill_blank') && (
+        <label>
+          {el.cms.accepted}
+          <textarea
+            value={a.blanks[0].join('\n')}
+            onChange={(e) => put({ ...a, blanks: [lines(e.target.value)] })}
+          />
+        </label>
+      )}
+    </>
+  );
+}
 
 export function AnswerSpecEditor({
   parts,
@@ -439,94 +553,7 @@ export function AnswerSpecEditor({
             style={{ border: 0, marginBottom: '.75rem' }}
           >
             <legend>{el.cms.answerFor(label)}</legend>
-            <label>
-              {el.cms.answerKind}
-              <select
-                value={a.kind}
-                onChange={(e) => put(blank(e.target.value as (typeof KINDS)[number]))}
-              >
-                {!(KINDS as readonly string[]).includes(a.kind) && (
-                  <option value={a.kind}>{a.kind}</option>
-                )}
-                {KINDS.map((k) => (
-                  <option key={k} value={k}>
-                    {kindLabel[k]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {a.kind === 'numeric' && (
-              <>
-                <label>
-                  {el.cms.numValue}
-                  <input
-                    type="number"
-                    step="any"
-                    value={a.value}
-                    onChange={(e) => put({ ...a, value: Number(e.target.value) })}
-                  />
-                </label>
-                <label>
-                  {el.cms.numTolerance}
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    value={a.tolerance}
-                    onChange={(e) => put({ ...a, tolerance: Math.max(0, Number(e.target.value)) })}
-                  />
-                </label>
-                <label>
-                  {el.cms.numUnit}
-                  <input
-                    value={a.unit ?? ''}
-                    onChange={(e) => put({ ...a, unit: e.target.value || undefined })}
-                  />
-                </label>
-              </>
-            )}
-            {a.kind === 'free_text' && (
-              <>
-                <label>
-                  {el.cms.modelAnswer}
-                  <textarea
-                    value={a.modelAnswer}
-                    onChange={(e) => put({ ...a, modelAnswer: e.target.value })}
-                  />
-                </label>
-                <label>
-                  {el.cms.rubric}
-                  <textarea
-                    value={a.rubric.join('\n')}
-                    onChange={(e) =>
-                      put({ ...a, rubric: e.target.value ? lines(e.target.value) : [] })
-                    }
-                  />
-                </label>
-              </>
-            )}
-            {a.kind === 'mcq' && (
-              <>
-                <label>
-                  {el.cms.options}
-                  <textarea
-                    value={a.options.join('\n')}
-                    onChange={(e) => put({ ...a, options: lines(e.target.value) })}
-                  />
-                </label>
-                <label>
-                  {el.cms.correctIndex}
-                  <input
-                    type="number"
-                    min="1"
-                    value={a.correct + 1}
-                    onChange={(e) =>
-                      put({ ...a, correct: Math.max(0, Number(e.target.value) - 1) })
-                    }
-                  />
-                </label>
-              </>
-            )}
+            <AnswerFields a={a} put={put} />
           </fieldset>
         );
       })}

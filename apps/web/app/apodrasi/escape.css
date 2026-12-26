@@ -308,6 +308,28 @@ label.esc-pick {
 .esc-log .wrong {
   color: var(--err);
 }
+.esc-past {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.esc-past li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s3);
+}
+.esc-past small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.esc-past .solved {
+  color: var(--ok);
+}
+.esc-past .wrong {
+  color: var(--err);
+}
 .esc-leave {
   justify-self: start;
 }

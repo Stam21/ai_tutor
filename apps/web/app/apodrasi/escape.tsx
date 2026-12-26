@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import type { EscapeAction, EscapeRoomInfo } from '@ai-tutor/content-schema';
 import { authClient } from '@/lib/auth-client';
@@ -12,7 +12,7 @@ import { GameTabs } from '../game-tabs';
 import { Letter, PageHead } from '../letters';
 import { FocusHeading, ShareCode } from '../monomaxies/parts';
 import { End } from './end';
-import { FACES, nameOf } from './names';
+import { clock, FACES, nameOf } from './names';
 import { Play } from './play';
 import './escape.css';
 
@@ -23,6 +23,47 @@ const Head = ({ title = T.title }: { title?: string }) => (
     <GameTabs />
   </>
 );
+
+type PastRun = {
+  id: string;
+  title: string;
+  won: boolean;
+  ms: number;
+  team: number;
+  solved: number;
+  finishedAt: string;
+};
+
+function Past() {
+  const [runs, setRuns] = useState<PastRun[]>([]);
+  useEffect(() => {
+    // Only extra information: without it the page still works, so a failure stays silent.
+    fetch('/api/games/escape/me')
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setRuns)
+      .catch(() => {});
+  }, []);
+  if (!runs.length) return null;
+  return (
+    <section className="card" data-testid="past">
+      <h2>{T.past}</h2>
+      <ul className="esc-past">
+        {runs.map((r) => (
+          <li key={r.id}>
+            <strong>{r.title}</strong>
+            <span className={r.won ? 'solved' : 'wrong'}>
+              {r.won ? T.pastWon(clock(r.ms)) : T.pastLost}
+            </span>
+            <small>
+              {T.pastDetail(r.team, r.solved)} ·{' '}
+              {new Date(r.finishedAt).toLocaleDateString('el-GR')}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function Setup({
   rooms,
@@ -162,10 +203,19 @@ function Lobby({
   );
 }
 
-export function Escape({ rooms, code: raw }: { rooms: EscapeRoomInfo[]; code?: string }) {
+export function Escape({ code: raw }: { code?: string }) {
   const { data: session, isPending } = authClient.useSession();
   const { view, create, quick, join, send, stop } = useEscape();
   const [invited, setInvited] = useState(parseCode(raw ?? ''));
+  const [rooms, setRooms] = useState<EscapeRoomInfo[] | 'error' | null>(null);
+  const load = useCallback(() => {
+    setRooms(null);
+    fetch('/api/games/escape/rooms')
+      .then((r) => (r.ok ? r.json() : 'error'))
+      .then(setRooms)
+      .catch(() => setRooms('error'));
+  }, []);
+  useEffect(load, [load]);
 
   useEffect(() => {
     if (isPending) return;
@@ -174,6 +224,22 @@ export function Escape({ rooms, code: raw }: { rooms: EscapeRoomInfo[]; code?: s
   }, [isPending, session, invited]);
 
   if (isPending) return null;
+  const noRooms =
+    rooms === null ? (
+      <p role="status" aria-busy="true">
+        {el.parent.loading}
+      </p>
+    ) : rooms === 'error' ? (
+      <div role="alert" className="notice">
+        <p>{T.loadError}</p>
+        <button type="button" className="btn secondary" onClick={load}>
+          {T.retry}
+        </button>
+      </div>
+    ) : (
+      !rooms.length && <p className="notice">{T.noRooms}</p>
+    );
+  const list = Array.isArray(rooms) ? rooms : [];
   if (!session || session.user.role === 'parent')
     return (
       <div className="esc-page">
@@ -189,8 +255,9 @@ export function Escape({ rooms, code: raw }: { rooms: EscapeRoomInfo[]; code?: s
             </Link>
           </div>
         )}
+        {noRooms}
         <ul className="esc-rooms">
-          {rooms.map((r, i) => (
+          {list.map((r, i) => (
             <li key={r.id} className={`esc-pick esc-${i % 4}`}>
               <span className="esc-pick-text">
                 <strong>{r.title}</strong>
@@ -236,7 +303,10 @@ export function Escape({ rooms, code: raw }: { rooms: EscapeRoomInfo[]; code?: s
           </button>
         </section>
       )}
-      <Setup rooms={rooms} error={view.error} onCreate={create} onQuick={quick} onJoin={join} />
+      {noRooms || (
+        <Setup rooms={list} error={view.error} onCreate={create} onQuick={quick} onJoin={join} />
+      )}
+      <Past />
     </div>
   );
 }

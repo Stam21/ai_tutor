@@ -9,7 +9,10 @@ import {
   type AnswerSpec,
   type BankFile,
   type ExerciseBody,
+  type EscapeGame,
 } from '@ai-tutor/content-schema';
+import { buildRoom, escapeDraft, type EscapeDraft } from '@ai-tutor/content-schema/escape-draft';
+import { ESCAPE_DRAFTS } from '@ai-tutor/content-schema/escape-rooms';
 import { DEV_BATTLE } from '../../api/src/content/seed-battle';
 import type { Played } from '../lib/battle';
 import fixtures from './fixtures.json';
@@ -55,6 +58,16 @@ type State = {
   comments: { id: number; versionId: number; authorId: string; text: string; createdAt: string }[];
   exercises: Exercise[];
   matches: Match[];
+  rooms: EscapeRow[];
+  runs: Json[];
+};
+type EscapeRow = {
+  id: string;
+  draft: EscapeDraft;
+  live: EscapeDraft | null;
+  status: string;
+  editedBy: string;
+  updatedAt: string;
 };
 type Match = {
   id: number;
@@ -206,7 +219,7 @@ export const battleExercises = DEV_BATTLE.map(
   },
 );
 
-const KEY = 'preview-state-4'; // new name whenever State or the exercises change
+const KEY = 'preview-state-5'; // new name whenever State or the exercises change
 const initial = (p: string): State => ({
   persona: p,
   user: PERSONAS[p].user,
@@ -219,6 +232,11 @@ const initial = (p: string): State => ({
   comments: [],
   exercises: [...seedExercises(), ...battleExercises],
   matches: [],
+  rooms: ESCAPE_DRAFTS.map(({ id, draft }) => ({
+    ...{ id, draft, live: draft, status: 'published', editedBy: 'escape-seed' },
+    updatedAt: '2026-12-26T10:00:00.000Z',
+  })),
+  runs: [],
 });
 const load = (): State => {
   try {
@@ -513,6 +531,56 @@ export function storeMatch(kind: Match['kind'], questions: number[], answers: Pl
   return { matchId: id, scores, deltas: [delta, delta && -delta] };
 }
 
+/** For the fake escape room (colyseus.ts): the room as it is played, and what to remember of a run. */
+export const escapeContent = (id = ESCAPE_DRAFTS[0].id) =>
+  buildRoom(id, state.rooms.find((r) => r.id === id)!.live!);
+export function storeRun(r: ReturnType<EscapeGame['result']>, me: string) {
+  state.runs.unshift({
+    ...{ id: crypto.randomUUID(), title: escapeContent(r.room).title, won: r.won, ms: r.ms },
+    team: r.players.length,
+    solved: r.players.find((p) => p.id === me)!.solved.length,
+    finishedAt: new Date().toISOString(),
+  });
+  save();
+}
+const playable = (r: EscapeRow) => !!r.live && r.status !== 'archived';
+
+function cmsRooms(method: string, path: string, body: Json): Reply {
+  const now = new Date().toISOString();
+  const me = String(state.user!.id);
+  const [, id, action] = path.split('/');
+  if (!id && method === 'GET')
+    return [
+      200,
+      state.rooms.map((r) => ({
+        ...{ id: r.id, status: r.status, updatedAt: r.updatedAt, playable: playable(r) },
+        ...{ title: r.draft.title, subjects: r.draft.subjects },
+      })),
+    ];
+  const old = state.rooms.find((r) => r.id === id);
+  if (id && !old) return fail(404);
+  if (method === 'GET') return [200, old];
+  const problems = (d: unknown): Reply | null => {
+    const p = escapeDraft.safeParse(d);
+    return p.success ? null : [400, { errors: p.error.issues }];
+  };
+  if (action === 'transition') {
+    const to = String(body.to);
+    if (!TRANSITIONS[old!.status]?.includes(to)) return fail(409);
+    const bad = to === 'review' || to === 'published' ? problems(old!.draft) : null;
+    if (bad) return bad;
+    if (to === 'published' && old!.editedBy === me) return fail(403);
+    if (to === 'published') old!.live = old!.draft;
+    return [200, Object.assign(old!, { status: to, updatedAt: now })];
+  }
+  if (!body.title) return [400, { errors: [{ path: ['title'], message: '' }] }];
+  const set = { draft: body as EscapeDraft, status: 'draft', editedBy: me, updatedAt: now };
+  if (old) return [200, Object.assign(old, set)];
+  const row = { id: crypto.randomUUID().slice(0, 8), live: null, ...set };
+  state.rooms.unshift(row);
+  return [201, row];
+}
+
 const OPPONENT = 'Μαθητής #a1b2c3d4';
 export const battleRating = () => 1500 + state.matches.reduce((s, m) => s + (m.delta ?? 0), 0);
 function games(path: string, q: URLSearchParams): Reply {
@@ -530,8 +598,16 @@ function games(path: string, q: URLSearchParams): Reply {
       ],
     ];
   }
+  if (path === '/escape/rooms')
+    return [
+      200,
+      state.rooms.filter(playable).map(({ id, live }) => ({
+        ...{ id, title: live!.title, subjects: live!.subjects, story: live!.story },
+      })),
+    ];
   if (!state.user) return fail(401);
   if (state.user.role === 'parent') return fail(403);
+  if (path === '/escape/me') return [200, state.runs.slice(0, 10)];
   if (path === '/token') return [200, { token: 'preview', url: 'preview' }];
   const summary = (m: Match) => ({
     ...{ id: m.id, kind: m.kind, scores: m.scores, delta: m.delta, startedAt: m.startedAt },
@@ -752,6 +828,8 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   if (path.startsWith('/practice/')) return practice(method, path.slice(9), body);
   if (path.startsWith('/progress/')) return progress(path.slice(9), q);
   if (path.startsWith('/billing/')) return billing(method, path.slice(8), q, body);
+  if (path.startsWith('/cms/escape-rooms') && state.user.role === 'author')
+    return cmsRooms(method, path.slice('/cms/escape-rooms'.length), body);
   if (path.startsWith('/cms/'))
     return state.user.role === 'author' ? cms(method, path.slice(4), q, body) : fail(403);
   if (path === '/parent-link/children')

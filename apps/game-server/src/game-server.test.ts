@@ -47,6 +47,10 @@ const stub = http.createServer(async (req, res) => {
       })),
       bot: body.kind === 'bot' ? Array(QUESTIONS).fill({ ms: 20, correct: true }) : null,
     });
+  if (path === 'escape/open') {
+    const room = ESCAPE_ROOMS.find((r) => r.id === body.room);
+    return json(room ? 200 : 404, room ?? {});
+  }
   if (path.endsWith('/result')) return json(resultStatus, { scores: [1, 0], deltas: [24, -24] });
   res.writeHead(204).end();
 });
@@ -147,6 +151,18 @@ describe('escape room', () => {
       await until(() => cards(logs[0], id).state === 'solved');
     }
     expect(last(logs[0])!.phase).toBe('won');
+    await until(() => called('escape/runs').length);
+    await rooms[0].leave();
+    const runs = called('escape/runs');
+    expect(runs).toHaveLength(1);
+    expect(runs[0].body).toMatchObject({ room: 'analysi', won: true });
+    expect(
+      runs[0].body.players.map((p: { id: string; solved: unknown[] }) => [p.id, p.solved.length]),
+    ).toEqual([
+      ['x', 0],
+      ['y', 6],
+      ['z', 0],
+    ]);
   });
 
   it('gives a dropped player the same place and clues back', async () => {

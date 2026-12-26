@@ -1,32 +1,36 @@
 import { type Client, CloseCode, ErrorCode, Room, ServerError } from '@colyseus/core';
 import { z } from 'zod';
 import { escapeAction, EscapeGame } from '@ai-tutor/content-schema';
-import { ESCAPE_ROOMS } from '@ai-tutor/content-schema/escape-rooms';
+import { api } from './api.ts';
 import { newCode } from './battle-room.ts';
 import { timing } from './config.ts';
 import { type Player, verifyToken } from './token.ts';
 
-const options = z.object({ room: z.enum(ESCAPE_ROOMS.map((r) => r.id)) });
+const options = z.object({ room: z.string().min(1).max(40) });
 const idOf = (client: Client) => (client.auth as Player).sub;
 
 /**
  * One co-op escape. The rules live in EscapeGame; this class adds connections and the clock.
  * Every change sends each player their own `state`, which holds only the clues that player may see.
- * shortcut: a run lives in memory only and is not stored, add a table and mastery credit when results must count.
+ * A finished run is reported to the API once. A run that is cut off by a server restart is lost.
  */
 export class EscapeRoom extends Room {
   patchRate = null; // no synced state: views differ per player
   maxMessagesPerSecond = 10;
   private game!: EscapeGame;
   private clients_ = new Map<string, Client>();
+  private reported = false;
 
   static onAuth = verifyToken;
 
-  onCreate(raw: unknown) {
+  async onCreate(raw: unknown) {
     const p = options.safeParse(raw);
     if (!p.success) throw new ServerError(ErrorCode.APPLICATION_ERROR, 'bad room');
+    const room = await api.escape(p.data.room).catch((e: Error) => {
+      throw new ServerError(ErrorCode.APPLICATION_ERROR, e.message);
+    });
     this.roomId = newCode();
-    this.game = new EscapeGame(ESCAPE_ROOMS.find((r) => r.id === p.data.room)!);
+    this.game = new EscapeGame(room);
     this.onMessage('action', (client, msg) => this.action(client, msg));
     this.clock.setInterval(() => this.game.tick(Date.now()) && this.show(), 500);
   }
@@ -39,6 +43,12 @@ export class EscapeRoom extends Room {
   }
 
   private show() {
+    if (this.game.over && !this.reported) {
+      this.reported = true;
+      api
+        .escapeRun({ id: crypto.randomUUID(), ...this.game.result() })
+        .catch((e: Error) => console.error('escape run not stored:', e.message));
+    }
     for (const [id, client] of this.clients_) client.send('state', this.game.view(id, Date.now()));
   }
 
@@ -80,8 +90,8 @@ export class EscapeRoom extends Room {
 
 /** The same game for a team of friends: never offered to strangers, reachable by code only. */
 export class PrivateEscapeRoom extends EscapeRoom {
-  onCreate(raw: unknown) {
-    super.onCreate(raw);
+  async onCreate(raw: unknown) {
+    await super.onCreate(raw);
     void this.setPrivate(true);
   }
 }
