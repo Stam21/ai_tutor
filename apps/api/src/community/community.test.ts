@@ -435,6 +435,8 @@ describe('community', () => {
     const item = val(await queue(db, mod)).find((x) => x.image)!;
     val(await decide(db, mod, item.id, { decision: 'keep' }));
     expect(val(await thread(db, nikos, p.id)).image).toContain(id);
+    val(await removeOwn(db, maria, p.id)); // the file goes too
+    expect(await db.select().from(media).where(eq(media.id, id))).toEqual([]);
     expect(why(await ask(db, maria, { ...question, image: crypto.randomUUID() }))).toBeTypeOf(
       'object',
     );
