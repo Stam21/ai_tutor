@@ -12,7 +12,8 @@ export type Detail = Card & {
   exerciseVersionId: number;
   inputs: Record<string, Input>;
 };
-export const loadExercise = (id: string | number) => api<Detail>(`/exercises/${id}`);
+export const loadExercise = (id: string | number, cookie?: string) =>
+  api<Detail>(`/exercises/${id}`, cookie);
 
 /** Title row, meta, statement, player and note. `h2` demotes the title when the host page owns the h1. */
 export function ExerciseView({ ex, h2 }: { ex: Detail; h2?: boolean }) {

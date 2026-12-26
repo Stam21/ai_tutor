@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { el } from '@ai-tutor/i18n';
@@ -6,7 +7,9 @@ import { subjects } from '../../../../lib/lysari';
 import { Breadcrumb } from '../../breadcrumb';
 import { ExerciseView, loadExercise } from './exercise-view';
 
-const load = async (id: string) => (/^\d+$/.test(id) ? loadExercise(id) : notFound());
+// The cookie lets a student open a battle question they have already met.
+const load = async (id: string) =>
+  /^\d+$/.test(id) ? loadExercise(id, (await cookies()).toString()) : notFound();
 
 export async function generateMetadata({
   params,

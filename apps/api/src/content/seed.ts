@@ -1,8 +1,11 @@
+import { BATTLE_TAG } from '@ai-tutor/content-schema';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../db';
 import { user } from '../identity/schema';
+import { subjectObjectivesInOrder } from '../curriculum/curriculum';
 import { searchTextOf } from './exercises';
-import { exercise, exerciseVersion } from './schema';
+import { exercise, exerciseObjective, exerciseVersion } from './schema';
+import { DEV_BATTLE } from './seed-battle';
 
 // Dev-only fixtures: never call this in production (db.module guards it). No password, so the account cannot log in.
 export const DEV_AUTHOR_ID = 'dev-author';
@@ -92,6 +95,7 @@ async function seedOne(
   title: string,
   b: typeof body,
   steps: { markdown: string }[],
+  extra: { difficulty?: number; tags?: string[]; objectiveIds?: number[] } = {},
 ) {
   const [existing] = await db.select().from(exercise).where(eq(exercise.slug, slug));
   if (existing) return;
@@ -101,8 +105,8 @@ async function seedOne(
       slug,
       title,
       subject: 'math',
-      difficulty: 2,
-      tags: ['dev'],
+      difficulty: extra.difficulty ?? 2,
+      tags: ['dev', ...(extra.tags ?? [])],
       status: 'published',
       searchText: searchTextOf(title, b),
     })
@@ -120,6 +124,10 @@ async function seedOne(
     })
     .returning();
   await db.update(exercise).set({ currentVersionId: v.id }).where(eq(exercise.id, ex.id));
+  if (extra.objectiveIds?.length)
+    await db
+      .insert(exerciseObjective)
+      .values(extra.objectiveIds.map((objectiveId) => ({ exerciseId: ex.id, objectiveId })));
 }
 
 /** Idempotent: keyed on the fixed user id and exercise slugs. The original exercise is seeded first so it keeps id 1. */
@@ -157,6 +165,20 @@ export async function seedDevContent(db: Db) {
         answers: m.answers,
       } as never,
       [{ markdown: 'Λύση βήμα προς βήμα.' }],
+    );
+  }
+  // One objective of each of the first two math chapters (none when the curriculum is not seeded).
+  const objs = await subjectObjectivesInOrder(db, 'math');
+  const chapters = [...new Set(objs.map((o) => o.chapterId))];
+  for (const [i, [ch, difficulty, prompt, spec, step]] of DEV_BATTLE.entries()) {
+    const o = objs.find((x) => x.chapterId === chapters[ch]);
+    await seedOne(
+      db,
+      `dev-battle-${i + 1}`,
+      `Μονομαχία ${i + 1}`,
+      { blocks: [part('a', prompt)], answers: { a: spec } } as never,
+      [{ markdown: step }],
+      { difficulty, tags: [BATTLE_TAG], objectiveIds: o ? [o.id] : [] },
     );
   }
 }

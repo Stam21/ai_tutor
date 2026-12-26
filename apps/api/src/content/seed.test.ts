@@ -4,18 +4,19 @@ import { exerciseBody } from '@ai-tutor/content-schema';
 import { exercise, exerciseVersion } from './schema';
 import { user } from '../identity/schema';
 import { seedDevContent } from './seed';
-import { getPublished } from './public';
+import { battlePoolSizes, getPublished } from './public';
 
 let db: Awaited<ReturnType<typeof createDb>>;
 beforeAll(async () => {
   db = await createDb({ url: '', pgliteDir: 'memory://' });
 });
 
-it('seeding twice leaves eight published exercises with a title', async () => {
+it('seeding twice leaves eight published exercises and the battle pool', async () => {
   await seedDevContent(db);
   await seedDevContent(db);
   const rows = await db.select().from(exercise);
-  expect(rows).toHaveLength(8);
+  expect(rows.filter((r) => !r.tags.includes('battle_eligible'))).toHaveLength(8);
+  expect((await battlePoolSizes(db)).get('math')).toBeGreaterThanOrEqual(14);
   const pub = await getPublished(db, rows.find((r) => r.slug === 'dev-paragogos')!.id);
   expect(pub?.title).toBe('Παράγωγος');
   expect(pub?.blocks).toHaveLength(3);

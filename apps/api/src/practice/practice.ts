@@ -1,11 +1,12 @@
-import { BadRequestException } from '@nestjs/common';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { and, count, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { answerPayload } from '@ai-tutor/content-schema';
 import type { AnswerPayload } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
 import { parseAnswerPayload } from '../content/answer-payload';
 import {
+  battleVersionInfo,
   exerciseIdForVersion,
   getSolutionSteps,
   getVersionSpec,
@@ -83,6 +84,23 @@ async function gradeAttempt(
   }
 }
 
+/** False only for a battle question this user has not met in a battle yet (its attempts are stored by the battle itself). */
+export async function maySee(
+  db: Db,
+  userId: string | undefined,
+  what: { versionId: number } | { id: number },
+) {
+  const info = await battleVersionInfo(db, what);
+  if (!info?.battle) return true;
+  if (!userId || !info.versionIds.length) return false;
+  const met = await db
+    .select({ id: attempt.id })
+    .from(attempt)
+    .where(and(eq(attempt.userId, userId), inArray(attempt.exerciseVersionId, info.versionIds)))
+    .limit(1);
+  return met.length > 0;
+}
+
 /** Throws zod/Bad Request errors via callers; returns the stored attempt id (existing one on a retry). */
 export async function recordAttempt(db: Db, userId: string, input: z.infer<typeof attemptInput>) {
   if (input.answer === undefined && !input.answers)
@@ -95,6 +113,8 @@ export async function recordAttempt(db: Db, userId: string, input: z.infer<typeo
       .where(and(eq(session.id, input.sessionId), eq(session.userId, userId)));
     if (!s) return null;
   }
+  if (!(await maySee(db, userId, { versionId: input.exerciseVersionId })))
+    throw new NotFoundException();
   const { correct, freeText } = await gradeAttempt(db, input, answer);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omitted from the insert, replaced below
   const { answer: _a, answers, correct: _c, ...rest } = input;
