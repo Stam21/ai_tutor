@@ -8,8 +8,8 @@ export default defineConfig({
   workers: 2,
   use: { baseURL: URL, screenshot: 'on' },
   webServer: {
-    command: 'npm run preview:build && npm run preview:serve -- --port 4173 --strictPort',
-    env: { PREVIEW_BASE: 'ai_tutor' },
+    command:
+      'npm run preview:build -- --base=/ai_tutor/ && npm run preview:serve -- --base=/ai_tutor/ --port 4173 --strictPort',
     url: URL,
     reuseExistingServer: false,
   },

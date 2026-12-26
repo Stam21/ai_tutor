@@ -3,12 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const at = (p: string) => fileURLToPath(new URL(p, import.meta.url));
-// Sub-path the site is served from, e.g. /ai_tutor/ on GitHub Pages.
-const base = `/${(process.env.PREVIEW_BASE ?? '').replace(/^\/|\/$/g, '')}/`.replace('//', '/');
+let base = '/'; // set with --base, e.g. /ai_tutor/ on GitHub Pages
 
 export default defineConfig({
   root: at('.'),
-  base,
   publicDir: at('../public'),
   define: { 'process.env.API_URL': '""', 'process.env.E2E_FIXTURES': 'undefined' },
   resolve: {
@@ -29,6 +27,7 @@ export default defineConfig({
     {
       name: 'preview-paths',
       enforce: 'pre',
+      configResolved: (c) => void (base = c.base),
       // window.location cannot be patched at run time, so app code gets a base-aware assign and font path here.
       transform(code, id) {
         if (!id.startsWith(at('../app/')) || !/\.tsx?$/.test(id)) return;
