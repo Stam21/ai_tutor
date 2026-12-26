@@ -57,6 +57,54 @@ export const LoadError = ({ onRetry }: { onRetry: () => void }) => (
   </>
 );
 
+/** The code of a room, with buttons that send a link to the page the player is on. */
+export function ShareCode({
+  code,
+  text,
+  dropped,
+}: {
+  code: string;
+  text: string;
+  dropped: boolean;
+}) {
+  const [note, setNote] = useState('');
+  const link = () => new URL(`?kodikos=${code}`, location.href).href;
+  return (
+    <>
+      <p className="card battle-code">
+        <small>{T.code}</small>
+        <strong data-testid="code">{code}</strong>
+      </p>
+      <div className="row stack-sm">
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            navigator.clipboard.writeText(link()).then(
+              () => setNote(T.copied),
+              () => setNote(T.copyFailed),
+            )
+          }
+        >
+          {T.copy}
+        </button>
+        {'share' in navigator && (
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => navigator.share({ text, url: link() }).catch(() => {})}
+          >
+            {T.share}
+          </button>
+        )}
+      </div>
+      <p role="status" className="hint">
+        {dropped ? T.reconnecting : note}
+      </p>
+    </>
+  );
+}
+
 /** An answer as the student would read it. */
 export function AnswerText({
   input,

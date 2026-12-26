@@ -1,0 +1,101 @@
+{
+  "chapter": "2",
+  "section": "2.1",
+  "exercises": [
+    {
+      "slug": "physics-2-1-01",
+      "title": "Δοκός με άρθρωση και νήμα",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["2.1.1", "2.1.2"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Ομογενής οριζόντια δοκός $AB$ μήκους $4\\,m$ και βάρους $200\\,N$ στηρίζεται με άρθρωση στο άκρο $A$ σε κατακόρυφο τοίχο. Το άκρο $B$ συνδέεται με νήμα που σχηματίζει γωνία $30^\\circ$ με τη δοκό και δένεται ψηλότερα στον τοίχο. Σώμα βάρους $100\\,N$ κρέμεται από τη δοκό σε απόσταση $3\\,m$ από το $A$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την τάση του νήματος.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το μέτρο της κατακόρυφης συνιστώσας της δύναμης της άρθρωσης.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το μέτρο της δύναμης της άρθρωσης, με προσέγγιση ακεραίου.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Το νήμα σπάει όταν η τάση του ξεπεράσει τα $380\\,N$. Μέχρι ποια απόσταση από το $A$ μπορεί να κρεμαστεί το σώμα;",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 350,
+            "tolerance": 0.5,
+            "unit": "N"
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 125,
+            "tolerance": 0.5,
+            "unit": "N"
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 328,
+            "tolerance": 1,
+            "unit": "N"
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 3.6,
+            "tolerance": 0.01,
+            "unit": "m"
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Ροπές ως προς το $A$: $T\\sin30^\\circ\\cdot4=200\\cdot2+100\\cdot3\\Rightarrow2T=700\\Rightarrow T=350\\,N$."
+          },
+          {
+            "markdown": "β) $F_y+T\\sin30^\\circ=300\\Rightarrow F_y=300-175=125\\,N$."
+          },
+          {
+            "markdown": "γ) $F_x=T\\cos30^\\circ\\approx303{,}1\\,N$, άρα $F=\\sqrt{303{,}1^2+125^2}\\approx328\\,N$."
+          },
+          {
+            "markdown": "δ) $380\\cdot\\frac12\\cdot4=200\\cdot2+100x\\Rightarrow760=400+100x\\Rightarrow x=3{,}6\\,m$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "(200*2+100*3)/(4*sin(pi/6))"
+        },
+        "b": {
+          "py": "300-350*sin(pi/6)"
+        },
+        "c": {
+          "py": "sqrt(125**2+(350*cos(pi/6))**2)"
+        },
+        "d": {
+          "py": "(380*sin(pi/6)*4-200*2)/100"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "chapter": "3",
+  "section": "3.3",
+  "exercises": [
+    {
+      "slug": "latin-3-3-01",
+      "title": "Τρία είδη υποθετικών λόγων",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["3.3.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνονται τρεις υποθετικοί λόγοι."
+          },
+          {
+            "type": "code",
+            "language": "text",
+            "source": "1. Si hoc dicis, erras.\n2. Si hoc diceres, errares.\n3. Si hoc dixisses, erravisses."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να αντιστοιχίσετε κάθε λόγο με τη σημασία του.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να μετατρέψετε τον πρώτο λόγο ώστε να δηλώνει υπόθεση δυνατή ή πιθανή: Si hoc ___ , ___ .",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Ποια είναι η αρνητική μορφή του πρώτου λόγου όταν η άρνηση αφορά όλη την υπόθεση;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Ποια είναι η σωστή μετάφραση του τρίτου λόγου;",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "matching",
+            "left": ["1", "2", "3"],
+            "right": [
+              "ανοιχτή υπόθεση για το παρόν",
+              "αντίθετη του πραγματικού στο παρόν",
+              "αντίθετη του πραγματικού στο παρελθόν"
+            ],
+            "pairs": [
+              [0, 0],
+              [1, 1],
+              [2, 2]
+            ]
+          },
+          "b": {
+            "kind": "fill_blank",
+            "blanks": [["dicas"], ["erres"]]
+          },
+          "c": {
+            "kind": "mcq",
+            "options": [
+              "Nisi hoc dicis, erras",
+              "Si ne hoc dicis, erras",
+              "Ut non hoc dicis, erras",
+              "Ne hoc dicis, erras"
+            ],
+            "correct": 0
+          },
+          "d": {
+            "kind": "mcq",
+            "options": [
+              "Αν το έλεγες αυτό, θα έκανες λάθος",
+              "Αν το πεις αυτό, θα κάνεις λάθος",
+              "Αν το είχες πει αυτό, θα είχες κάνει λάθος",
+              "Επειδή το είπες αυτό, έκανες λάθος"
+            ],
+            "correct": 2
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Οριστική: ανοιχτή υπόθεση. Υποτακτική παρατατικού: μη πραγματικό στο παρόν. Υποτακτική υπερσυντελίκου: μη πραγματικό στο παρελθόν."
+          },
+          {
+            "markdown": "β) Η δυνατή ή πιθανή υπόθεση εκφέρεται με υποτακτική ενεστώτα και στις δύο προτάσεις: dicas, erres (α΄ συζυγία)."
+          },
+          {
+            "markdown": "γ) Το nisi αρνείται ολόκληρη την υπόθεση, το si non μία μόνο λέξη."
+          },
+          {
+            "markdown": "δ) dixisses και erravisses είναι υποτακτική υπερσυντελίκου, άρα παρελθόν που δεν συνέβη."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    },
+    {
+      "slug": "latin-3-3-02",
+      "title": "Από τον ευθύ στον πλάγιο λόγο",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["3.3.2"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Marcus dixit: «Ego epistulam scripsi quam tu legis»."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να συμπληρώσετε τον πλάγιο λόγο: Marcus dixit ___ epistulam ___ quam ille legeret. (Η πρώτη λέξη είναι αντωνυμία, στη δεύτερη θέση μπαίνει το απαρέμφατο.)",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Γιατί το «legis» έγινε «legeret»;",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Αν η εξάρτηση γινόταν «Marcus dicit», ποιοι τύποι θα έμπαιναν;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Ο ευθύς λόγος «Epistulam scribam» (θα γράψω επιστολή) του ίδιου ομιλητή γίνεται: Marcus dixit se epistulam ___ .",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "fill_blank",
+            "blanks": [["se"], ["scripsisse"]]
+          },
+          "b": {
+            "kind": "mcq",
+            "options": [
+              "Δηλώνει σκοπό",
+              "Δηλώνει το προτερόχρονο",
+              "Οι αναφορικές προτάσεις παίρνουν πάντα υποτακτική",
+              "Οι δευτερεύουσες του πλαγίου λόγου παίρνουν υποτακτική και η εξάρτηση είναι από ιστορικό χρόνο"
+            ],
+            "correct": 3
+          },
+          "c": {
+            "kind": "mcq",
+            "options": [
+              "se scribere … legeret",
+              "eum scripsit … legit",
+              "se scripsisse … legat",
+              "se scripsisse … legisset"
+            ],
+            "correct": 2
+          },
+          "d": {
+            "kind": "fill_blank",
+            "blanks": [["scripturum esse", "scripturum"]]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Η κύρια πρόταση κρίσης γίνεται ειδικό απαρέμφατο. Ο παρακείμενος scripsi γίνεται απαρέμφατο παρακειμένου scripsisse και το υποκείμενο μπαίνει σε αιτιατική. Υπάρχει ταυτοπροσωπία, άρα se."
+          },
+          {
+            "markdown": "β) Σύγχρονο σε εξάρτηση από ιστορικό χρόνο (dixit): υποτακτική παρατατικού."
+          },
+          {
+            "markdown": "γ) Το απαρέμφατο δηλώνει το προτερόχρονο και δεν αλλάζει. Η δευτερεύουσα παίρνει υποτακτική ενεστώτα, γιατί η εξάρτηση είναι από αρκτικό χρόνο."
+          },
+          {
+            "markdown": "δ) Ο μέλλοντας γίνεται απαρέμφατο μέλλοντα, με τη μετοχή να συμφωνεί με το se (Marcus): scripturum esse."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    }
+  ]
+}

@@ -102,6 +102,7 @@ export type Solution = z.infer<typeof solution>;
 export * from './answer-payload.ts';
 export * from './battle.ts';
 export * from './check.ts';
+export * from './escape.ts';
 
 // Exercise bank file format: one JSON file per § (apps/api/seed/bank). body/solution reuse the content format as is.
 // `checks` is the quality-gate input: every answer key must be re-derivable with sympy (see seed/bank/README.md).

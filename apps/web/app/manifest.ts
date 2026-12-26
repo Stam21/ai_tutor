@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/pinakas',
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: '#1c1f24',
+    theme_color: '#2b3fe0',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

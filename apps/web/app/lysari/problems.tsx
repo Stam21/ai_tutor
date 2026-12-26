@@ -17,11 +17,13 @@ export function Problems({
   from,
   solved = [],
   label,
+  subjects,
 }: {
-  items: Pick<Card, 'id' | 'title' | 'source' | 'difficulty' | 'tags'>[];
+  items: (Pick<Card, 'id' | 'title' | 'source' | 'difficulty' | 'tags'> & { subject?: string })[];
   from: string; // where the exercise page goes back to
   solved?: number[];
   label?: string;
+  subjects?: Subject[]; // for lists that mix subjects: names the subject instead of the section
 }) {
   return (
     <div className={solved.length ? 'problems' : 'problems no-state'}>
@@ -45,8 +47,9 @@ export function Problems({
               </span>
               <strong>{x.title}</strong>
               <span className="ex-tags">
-                {x.tags.map(T.tagName).filter(Boolean).join(' · ') ||
-                  (x.source && T.sourceName(x.source))}
+                {subjects?.find((s) => s.slug === x.subject)?.name ??
+                  (x.tags.map(T.tagName).filter(Boolean).join(' · ') ||
+                    (x.source && T.sourceName(x.source)))}
               </span>
               <Level d={x.difficulty} />
             </Link>

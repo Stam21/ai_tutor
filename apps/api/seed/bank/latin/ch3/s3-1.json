@@ -1,0 +1,322 @@
+{
+  "chapter": "3",
+  "section": "3.1",
+  "exercises": [
+    {
+      "slug": "latin-3-1-01",
+      "title": "Απόλυτη αφαιρετική και cum",
+      "level": "G",
+      "difficulty": 4,
+      "objectives": ["3.1.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Urbe capta Caesar legatos ad senatum misit."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Ποια είναι η σωστή μετάφραση;",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να αναγνωρίσετε συντακτικά το «capta».",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Ποια δευτερεύουσα πρόταση με ιστορικό cum ισοδυναμεί με το «Urbe capta»;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να γράψετε το απαρέμφατο παρακειμένου ενεργητικής φωνής του «misit».",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "mcq",
+            "options": [
+              "Η πόλη κυριεύτηκε από τους απεσταλμένους του Καίσαρα",
+              "Ο Καίσαρας κυρίευσε την πόλη για να στείλει απεσταλμένους",
+              "Ενώ η πόλη πολιορκείται, ο Καίσαρας στέλνει απεσταλμένους",
+              "Αφού κυριεύτηκε η πόλη, ο Καίσαρας έστειλε απεσταλμένους στη σύγκλητο"
+            ],
+            "correct": 3
+          },
+          "b": {
+            "kind": "mcq",
+            "options": [
+              "Αφαιρετική του τόπου",
+              "Επιθετική μετοχή στο «Urbe»",
+              "Κατηγορηματική μετοχή στο «Caesar»",
+              "Χρονική μετοχή, γνήσια αφαιρετική απόλυτη με υποκείμενο το «Urbe», δηλώνει το προτερόχρονο"
+            ],
+            "correct": 3
+          },
+          "c": {
+            "kind": "mcq",
+            "options": [
+              "Cum urbs capta sit",
+              "Cum urbs capta esset",
+              "Cum urbs caperetur",
+              "Cum urbs capiatur"
+            ],
+            "correct": 1
+          },
+          "d": {
+            "kind": "fill_blank",
+            "blanks": [["misisse"]]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Η αφαιρετική απόλυτη με μετοχή παρακειμένου δηλώνει πράξη που έχει ολοκληρωθεί πριν από την κύρια."
+          },
+          {
+            "markdown": "β) Το υποκείμενο της μετοχής, urbe, δεν έχει άλλο ρόλο στην πρόταση, άρα η μετοχή είναι απόλυτη."
+          },
+          {
+            "markdown": "γ) Η εξάρτηση είναι από ιστορικό χρόνο (misit) και η πράξη προτερόχρονη, άρα υποτακτική υπερσυντελίκου: capta esset."
+          },
+          {
+            "markdown": "δ) mitto, misi, missum, mittere. Θέμα παρακειμένου mis- και κατάληξη -isse."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    },
+    {
+      "slug": "latin-3-1-02",
+      "title": "Τρεις τρόποι για τον σκοπό",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["3.1.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Legati ad Caesarem venerunt ut pacem peterent."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Ποιες φράσεις μπορούν να αντικαταστήσουν σωστά το «ut pacem peterent»;",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Στη φράση «ad pacem petendam» έγινε:",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Γιατί το ρήμα «peterent» είναι σε υποτακτική παρατατικού;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να αποδώσετε την ίδια πρόταση αρνητικά: Legati venerunt ___ bellum gererent (= για να μην κάνουν πόλεμο).",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "multi_select",
+            "options": [
+              "ad pacem petendam",
+              "pace petita",
+              "pacis petendae causa",
+              "ad pacem petendum est",
+              "pacem petitum"
+            ],
+            "correct": [0, 2, 4]
+          },
+          "b": {
+            "kind": "mcq",
+            "options": [
+              "παθητική περιφραστική συζυγία",
+              "απόλυτη αφαιρετική",
+              "γερουνδιακή έλξη, υποχρεωτική επειδή το γερούνδιο με αντικείμενο θα ήταν εμπρόθετο",
+              "χρήση σουπίνου σε -um"
+            ],
+            "correct": 2
+          },
+          "c": {
+            "kind": "mcq",
+            "options": [
+              "Εξαρτάται από ιστορικό χρόνο και ο σκοπός είναι ιδωμένος τη στιγμή της εμφάνισής του",
+              "Δηλώνει το προτερόχρονο",
+              "Εξαρτάται από αρκτικό χρόνο",
+              "Δηλώνει το αντίθετο του πραγματικού"
+            ],
+            "correct": 0
+          },
+          "d": {
+            "kind": "fill_blank",
+            "blanks": [["ne"]]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Σκοπός δηλώνεται με ad και αιτιατική, με causa και γενική πριν από αυτό και με σουπίνο σε -um μετά από ρήμα κίνησης (venerunt)."
+          },
+          {
+            "markdown": "β) Αντί για ad petendum pacem, το ουσιαστικό παίρνει την πτώση του γερουνδίου και το γερουνδιακό συμφωνεί μαζί του."
+          },
+          {
+            "markdown": "γ) Στις τελικές προτάσεις η ακολουθία των χρόνων είναι ιδιόμορφη: μετά από ιστορικό χρόνο μπαίνει πάντα παρατατικός."
+          },
+          {
+            "markdown": "δ) Οι τελικές προτάσεις εισάγονται με ut όταν είναι καταφατικές και με ne όταν είναι αρνητικές."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    },
+    {
+      "slug": "latin-3-1-03",
+      "title": "Παθητική περιφραστική συζυγία",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["3.1.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Milites pontem facere debent."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Ποια είναι η ισοδύναμη σύνταξη με γερουνδιακό;",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Σε ποια πτώση μπαίνει το πρόσωπο που πρέπει να ενεργήσει στην παθητική περιφραστική συζυγία;",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Ποια είναι τα γένη και οι αριθμοί του γερουνδιακού σε «Libri legendi sunt»;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να συμπληρώσετε με το ρήμα pugno: Nobis fortiter ___ est (= πρέπει να πολεμήσουμε γενναία).",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "mcq",
+            "options": [
+              "Pontem militibus faciendum est",
+              "Pontis militum faciendi sunt",
+              "Pons a militibus facit",
+              "Pons militibus faciendus est"
+            ],
+            "correct": 3
+          },
+          "b": {
+            "kind": "mcq",
+            "options": [
+              "Σε κλητική",
+              "Σε αιτιατική",
+              "Σε δοτική (ποιητικό αίτιο ή δοτική προσωπική)",
+              "Σε γενική κτητική"
+            ],
+            "correct": 2
+          },
+          "c": {
+            "kind": "mcq",
+            "options": [
+              "Ουδέτερο, πληθυντικός, απρόσωπη σύνταξη",
+              "Αρσενικό, ενικός, γενική του «liber»",
+              "Θηλυκό, πληθυντικός",
+              "Αρσενικό, πληθυντικός, συμφωνεί με το «Libri»"
+            ],
+            "correct": 3
+          },
+          "d": {
+            "kind": "fill_blank",
+            "blanks": [["pugnandum"]]
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Το αντικείμενο pontem γίνεται υποκείμενο pons και το γερουνδιακό συμφωνεί: faciendus (αρσενικό). Το milites γίνεται δοτική militibus."
+          },
+          {
+            "markdown": "β) Η δοτική δηλώνει το πρόσωπο που δρα. Εμπρόθετη αφαιρετική χρησιμοποιείται μόνο για να αποφευχθεί ασάφεια."
+          },
+          {
+            "markdown": "γ) Όταν το ρήμα είναι μεταβατικό με αιτιατική, η σύνταξη είναι προσωπική και το γερουνδιακό συμφωνεί με το υποκείμενο."
+          },
+          {
+            "markdown": "δ) Το pugno είναι αμετάβατο, άρα η σύνταξη είναι απρόσωπη, με γερουνδιακό σε ουδέτερο ενικού: pugnandum est."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "knowledge question, for a teacher to review"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "chapter": "1",
+  "section": "1.2",
+  "exercises": [
+    {
+      "slug": "informatics-1-2-01",
+      "title": "Πολλαπλασιασμός αλά ρωσικά",
+      "level": "D",
+      "difficulty": 4,
+      "objectives": ["1.2.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Δίνεται το τμήμα αλγορίθμου για θετικούς ακεραίους α και β:"
+          },
+          {
+            "type": "code",
+            "language": "ΓΛΩΣΣΑ",
+            "source": "s <- 0\nΟΣΟ α > 0 ΕΠΑΝΑΛΑΒΕ\n  ΑΝ α MOD 2 = 1 ΤΟΤΕ\n    s <- s + β\n  ΤΕΛΟΣ_ΑΝ\n  α <- α DIV 2\n  β <- β * 2\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΡΑΨΕ s"
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Για α = 45 και β = 12, πόσες φορές εκτελείται η επανάληψη;",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Για τις ίδιες τιμές, πόσες φορές εκτελείται η εντολή s <- s + β;",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Ποια παράσταση έχει την ίδια τιμή στην αρχή κάθε επανάληψης;",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Για ποια τιμή του α, από 1 έως 1000, εκτελείται η επανάληψη τις περισσότερες φορές και ταυτόχρονα η πρόσθεση μία μόνο φορά;",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 6,
+            "tolerance": 0.01
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 4,
+            "tolerance": 0.01
+          },
+          "c": {
+            "kind": "mcq",
+            "options": ["s + α * β", "s + α + β", "α * β", "s - α * β"],
+            "correct": 0
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 512,
+            "tolerance": 0.01
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) Το α παίρνει τις τιμές 45, 22, 11, 5, 2, 1, 0. Άρα 6 επαναλήψεις."
+          },
+          {
+            "markdown": "β) Περιττές είναι οι τιμές 45, 11, 5, 1. Άρα 4 προσθέσεις: 12 + 48 + 96 + 384 = 540 = 45·12."
+          },
+          {
+            "markdown": "γ) Αν το α είναι άρτιο, το μισό α επί το διπλάσιο β δίνει το ίδιο γινόμενο. Αν είναι περιττό, το β που χάνεται προστίθεται στο s. Άρα το s + α·β δεν αλλάζει."
+          },
+          {
+            "markdown": "δ) Η πρόσθεση γίνεται μία φορά όταν το α είναι δύναμη του 2. Η μεγαλύτερη δύναμη του 2 έως το 1000 είναι το 512, που δίνει 10 επαναλήψεις, όσες το πολύ δίνει κάθε α έως το 1000."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        },
+        "b": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        },
+        "c": {
+          "unchecked": "knowledge question, for a teacher to review"
+        },
+        "d": {
+          "unchecked": "traced or counted by hand, for a teacher to review"
+        }
+      }
+    }
+  ]
+}

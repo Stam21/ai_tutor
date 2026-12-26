@@ -65,7 +65,7 @@ export default function SignUp() {
       window.location.assign(
         parent
           ? (takeReturn('/goneis/syndesi?') ?? '/goneis/paidia')
-          : (takeReturn('/monomaxies?') ?? '/pinakas'),
+          : (takeReturn('/monomaxies?', '/apodrasi?') ?? '/pinakas'),
       ); // hard nav: a client push races the stale session atom and bounces to /syndesi
   }
 

@@ -23,7 +23,11 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['guest', 'lysari/math/tree', 'Μαθηματικά'],
   ['student', '', 'Μαρία'],
   ['student', 'lysari', el.lysari.title],
+  ['student', 'lysari/physics', 'Φυσική'],
+  ['student', 'lysari/ancient-greek', 'Αρχαία Ελληνικά'],
   ['student', 'lysari/askisi/1', 'Από τη σύνθεση στον τύπο'],
+  ['student', 'lysari/askisi/38', ''], // ngl: a text with verses
+  ['student', 'lysari/askisi/112', ''], // informatics: code
   ['student', 'lysari/anazitisi?q=παραγωγος', el.search.title],
   ['student', 'lysari/gia-mena?subject=math', el.adaptive.title],
   ['student', 'lysari/apothikevmena', el.library.bookmarksTitle],
@@ -33,6 +37,8 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['student', 'monomaxies', el.battle.title],
   ['student', 'monomaxies/katataxi', el.battle.leaderboard],
   ['parent', 'monomaxies', el.battle.title],
+  ['guest', 'apodrasi?kodikos=ABC234', el.escape.invitedTitle],
+  ['student', 'apodrasi', el.escape.title],
   ['student', 'katataxi', el.gamification.title],
   ['student', 'logariasmos', el.account.title],
   ['student', 'syndromi', el.billing.title],

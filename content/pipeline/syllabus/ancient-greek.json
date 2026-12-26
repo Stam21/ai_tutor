@@ -1,0 +1,44 @@
+{
+  "subject": "ancient-greek",
+  "fek": "Υ.Α. 90176/Δ2, ΦΕΚ Β' 4210/13-07-2026",
+  "verified": false,
+  "note": "shortcut: § list derived from the curriculum tree, not read from the ΦΕΚ; verify against ΦΕΚ Β' 4210/2026 (set verified:true per § and mark excluded/starred ones), when the owner supplies the official text",
+  "sections": [
+    {
+      "id": "1.1",
+      "title": "1.1 Γιατί φιλοσοφεί ο άνθρωπος",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "2.1",
+      "title": "2.1 Ο πρωταγόρειος μύθος",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "3.1",
+      "title": "3.1 Η αλληγορία του σπηλαίου",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "4.1",
+      "title": "4.1 Η ηθική αρετή",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "5.1",
+      "title": "5.1 Η πόλις και ο πολίτης",
+      "status": "included",
+      "verified": false
+    },
+    {
+      "id": "6.1",
+      "title": "6.1 Γραμματική και συντακτικό",
+      "status": "included",
+      "verified": false
+    }
+  ]
+}

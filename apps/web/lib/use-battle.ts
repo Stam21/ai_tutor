@@ -10,15 +10,9 @@ import {
   type Summary,
   type View,
 } from './battle';
+import { connectError, gameClient } from './game-client';
 
 export type Choice = { subject: string; chapter?: number };
-
-const NO_ROOM = 522; // Colyseus ErrorCode.MATCHMAKE_INVALID_ROOM_ID: unknown code, or the battle is full
-class Refused extends Error {
-  constructor(readonly key: ErrorKey) {
-    super(key);
-  }
-}
 
 /** One battle at a time: connects, turns the room's messages into a View, and finds out how a lost battle ended. */
 export function useBattle() {
@@ -68,30 +62,10 @@ export function useBattle() {
       };
       act({ type: 'connecting' });
       try {
-        const res = await fetch('/api/games/token', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(choice ?? {}),
-        });
-        if (res.status === 409) throw new Refused((await res.json()).message);
-        if (res.status === 503) throw new Refused('off');
-        if (!res.ok) throw new Refused('generic');
-        const { token, url } = await res.json();
-        const sdk = await import('@colyseus/sdk');
-        const client = new sdk.Client(url);
-        client.auth.token = token;
+        const client = await gameClient(choice ?? {});
         await open(client, enter);
       } catch (e) {
-        const { message, code } = e as { message?: string; code?: number };
-        const error =
-          e instanceof Refused
-            ? e.key
-            : message === 'self'
-              ? 'self'
-              : code === NO_ROOM
-                ? 'no-room'
-                : 'generic';
-        act({ type: 'reset', error });
+        act({ type: 'reset', error: connectError(e) as ErrorKey });
       }
     },
     [leave],

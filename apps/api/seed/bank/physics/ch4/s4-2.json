@@ -1,0 +1,100 @@
+{
+  "chapter": "4",
+  "section": "4.2",
+  "exercises": [
+    {
+      "slug": "physics-4-2-01",
+      "title": "Χορδή με ένα ελεύθερο άκρο",
+      "level": "D",
+      "difficulty": 5,
+      "objectives": ["4.2.1", "4.2.2"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Σε οριζόντια χορδή μήκους $L=2{,}25\\,m$ με το άκρο $x=0$ ελεύθερο και το άλλο άκρο σταθερό έχει δημιουργηθεί στάσιμο κύμα με εξίσωση $y=0{,}08\\,\\cos(2\\pi x)\\,\\sin(20\\pi t)$ (SI)."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την ταχύτητα διάδοσης των κυμάτων που το δημιούργησαν.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Πόσοι δεσμοί υπάρχουν στη χορδή, μαζί με το σταθερό άκρο;",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Να βρείτε το πλάτος ταλάντωσης του σημείου $x=\\frac16\\,m$.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Να βρείτε την αμέσως μεγαλύτερη συχνότητα για την οποία δημιουργείται στάσιμο κύμα στην ίδια χορδή.",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 10,
+            "tolerance": 0.01,
+            "unit": "m/s"
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 5,
+            "tolerance": 0.01
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 0.04,
+            "tolerance": 0.0005,
+            "unit": "m"
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 12.22,
+            "tolerance": 0.03,
+            "unit": "Hz"
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $\\dfrac{2\\pi}{\\lambda}=2\\pi\\Rightarrow\\lambda=1\\,m$ και $2\\pi f=20\\pi\\Rightarrow f=10\\,Hz$. Άρα $\\upsilon=\\lambda f=10\\,m/s$."
+          },
+          {
+            "markdown": "β) Δεσμοί: $\\cos(2\\pi x)=0\\Rightarrow x=\\dfrac{2k+1}{4}\\le2{,}25\\Rightarrow k\\le4$. Για $k=0,1,2,3,4$ έχουμε $5$ δεσμούς."
+          },
+          {
+            "markdown": "γ) $A^{\\prime}=0{,}08\\left|\\cos\\dfrac{\\pi}{3}\\right|=0{,}04\\,m$."
+          },
+          {
+            "markdown": "δ) Με κοιλία στο ένα άκρο και δεσμό στο άλλο: $L=(2N-1)\\dfrac{\\lambda}{4}$, όπου $N$ το πλήθος των δεσμών. Τώρα $N=5$. Για $N=6$: $\\lambda^{\\prime}=\\dfrac{4\\cdot2{,}25}{11}=\\dfrac{9}{11}\\,m$ και $f^{\\prime}=\\dfrac{\\upsilon}{\\lambda^{\\prime}}=\\dfrac{110}{9}\\approx12{,}22\\,Hz$."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "1*10"
+        },
+        "b": {
+          "py": "floor((S(9)/4-S(1)/4)*2)+1"
+        },
+        "c": {
+          "py": "0.08*cos(2*pi/6)"
+        },
+        "d": {
+          "py": "11*10/(4*S(9)/4)"
+        }
+      }
+    }
+  ]
+}

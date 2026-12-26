@@ -45,7 +45,7 @@ for (const [persona, path] of PAGES)
     expect(problems).toEqual([]);
   });
 
-const GROUPS = 4; // run side by side
+const GROUPS = 9; // run side by side
 for (let group = 1; group <= GROUPS; group++)
   test(`every exercise and its solution fit on a phone, part ${group}`, async ({ page }, info) => {
     test.setTimeout(120_000);
@@ -53,16 +53,20 @@ for (let group = 1; group <= GROUPS; group++)
     await as(page, 'student', 'lysari/math');
     await page.locator('.cookie .btn').click();
     const total = await page.evaluate(
-      async () => (await (await fetch('/api/exercises?subject=math')).json()).total as number,
+      async () => (await (await fetch('/api/exercises')).json()).total as number,
     );
-    expect(total).toBeGreaterThan(20);
+    expect(total).toBeGreaterThan(120);
     const problems: string[] = [];
     for (let id = group; id <= total; id += GROUPS) {
       await page.goto(`./lysari/askisi/${id}`);
       const part = page.getByTestId('part-a');
       const field = part.locator('math-field, textarea, input').first();
-      await expect(field).toBeVisible();
-      if ((await field.getAttribute('type')) === 'checkbox') await field.check();
+      const left = part.getByTestId('match-left-a-0');
+      await expect(field.or(left).first()).toBeVisible();
+      if (await left.count()) {
+        await left.click();
+        await part.getByTestId('match-right-a-0').click();
+      } else if ((await field.getAttribute('type')) === 'checkbox') await field.check();
       else {
         await field.click();
         if (await part.locator('math-field').count()) await page.waitForTimeout(800); // MathLive drops keystrokes sent in its first moments

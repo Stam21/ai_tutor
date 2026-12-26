@@ -17,11 +17,16 @@ const walk = (d: string): string[] =>
     return statSync(p).isDirectory() ? walk(p) : /^s\d.*\.json$/.test(n) ? [p] : [];
   });
 
+/** Every subject folder of seed/bank. */
+export const bankSubjects = readdirSync(path.join(seedDir, 'bank'), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name);
+
 /** Loads the bank files of a subject (seed/bank/<subjectSlug>) as `review` items; never publishes. Idempotent by slug.
  * Objective keys resolve through the roadmap text, so the curriculum must be seeded first. */
 export async function importBank(
   db: Db,
-  subjectSlug = 'math',
+  subjectSlug: string,
   bankDir = path.join(seedDir, 'bank', subjectSlug),
 ) {
   const trees = JSON.parse(readFileSync(path.join(seedDir, 'curriculum/trees.json'), 'utf8'));

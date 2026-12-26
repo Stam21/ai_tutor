@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 import { AccountMenu } from './account-menu';
+import { Letter } from './letters';
 import { TabBar } from './tab-bar';
 
 export function SiteHeader() {
@@ -17,9 +18,7 @@ export function SiteHeader() {
         {el.nav.skip}
       </a>
       <Link href={isParent ? '/goneis/paidia' : '/'} className="brand">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M8 11h16M12.5 11v11M19.5 11v8.5q0 2.5 2.5 2.5" />
-        </svg>
+        <Letter name="pi" tone="sun" />
         <span>{el.appName}</span>
       </Link>
       {!isPending && !isParent && <TabBar signedIn={!!data} canCms={canCms} />}

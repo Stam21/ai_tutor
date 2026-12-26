@@ -1,0 +1,98 @@
+{
+  "chapter": "5",
+  "section": "5.1",
+  "exercises": [
+    {
+      "slug": "economics-5-1-01",
+      "title": "Αύξηση της ζήτησης",
+      "level": "B",
+      "difficulty": 3,
+      "objectives": ["5.1.1"],
+      "body": {
+        "blocks": [
+          {
+            "type": "text",
+            "markdown": "Σε μια αγορά ισχύουν $Q_D=120-4P$ και $Q_S=20+6P$."
+          },
+          {
+            "type": "part",
+            "label": "α",
+            "prompt": "Να βρείτε την τιμή ισορροπίας.",
+            "answerRef": "a"
+          },
+          {
+            "type": "part",
+            "label": "β",
+            "prompt": "Να βρείτε το έλλειμμα στην αγορά όταν $P=8$.",
+            "answerRef": "b"
+          },
+          {
+            "type": "part",
+            "label": "γ",
+            "prompt": "Αυξάνεται ο αριθμός των καταναλωτών και ζητούνται 50 μονάδες περισσότερες σε κάθε τιμή. Να βρείτε τη νέα τιμή ισορροπίας.",
+            "answerRef": "c"
+          },
+          {
+            "type": "part",
+            "label": "δ",
+            "prompt": "Πόσο αυξήθηκε η συνολική δαπάνη των καταναλωτών;",
+            "answerRef": "d"
+          }
+        ],
+        "answers": {
+          "a": {
+            "kind": "numeric",
+            "value": 10,
+            "tolerance": 0.01
+          },
+          "b": {
+            "kind": "numeric",
+            "value": 20,
+            "tolerance": 0.01
+          },
+          "c": {
+            "kind": "numeric",
+            "value": 15,
+            "tolerance": 0.01
+          },
+          "d": {
+            "kind": "numeric",
+            "value": 850,
+            "tolerance": 0.01,
+            "unit": "ευρώ"
+          }
+        }
+      },
+      "solution": {
+        "steps": [
+          {
+            "markdown": "α) $120-4P=20+6P\\Rightarrow P=10$, $Q=80$."
+          },
+          {
+            "markdown": "β) $Q_D=88$ και $Q_S=68$, άρα έλλειμμα $20$ μονάδων."
+          },
+          {
+            "markdown": "γ) $170-4P=20+6P\\Rightarrow P=15$, $Q=110$."
+          },
+          {
+            "markdown": "δ) $15\\cdot110-10\\cdot80=1650-800=850$ ευρώ."
+          }
+        ]
+      },
+      "checks": {
+        "a": {
+          "py": "S(100)/10"
+        },
+        "b": {
+          "py": "(120-32)-(20+48)"
+        },
+        "c": {
+          "py": "S(150)/10"
+        },
+        "d": {
+          "py": "15*110-10*80"
+        }
+      }
+    }
+  ]
+}

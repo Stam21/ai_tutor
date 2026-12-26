@@ -7,11 +7,11 @@ import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 import { BattleIcon, BookIcon, DashIcon, HomeIcon, MenuIcon } from './icons';
 
-const ITEMS = [
+const ITEMS: { href: string; label: string; Icon: () => React.ReactNode; also?: string }[] = [
   { href: '/', label: el.nav.home, Icon: HomeIcon },
   { href: '/lysari', label: el.nav.lysari, Icon: BookIcon },
+  { href: '/monomaxies', label: el.nav.games, Icon: BattleIcon, also: '/apodrasi' },
   { href: '/pinakas', label: el.nav.dashboard, Icon: DashIcon },
-  { href: '/monomaxies', label: el.nav.battles, Icon: BattleIcon },
 ];
 
 // One <nav>: fixed bottom tab bar below 768px, inline header nav above (CSS only).
@@ -19,7 +19,7 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
   const path = usePathname();
   const dlg = useRef<HTMLDialogElement>(null);
   const [failed, setFailed] = useState(false);
-  const items = signedIn ? ITEMS : ITEMS.slice(0, 2);
+  const items = signedIn ? ITEMS : ITEMS.slice(0, 3);
   const active = (h: string) => (h === '/' ? path === '/' : path === h || path.startsWith(`${h}/`));
 
   async function signOut() {
@@ -38,9 +38,12 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
   return (
     <nav aria-label={el.nav.main} className={signedIn ? 'tabs on' : 'tabs'}>
       <ul>
-        {items.map(({ href, label, Icon }) => (
+        {items.map(({ href, label, Icon, also }) => (
           <li key={href}>
-            <Link href={href} aria-current={active(href) ? 'page' : undefined}>
+            <Link
+              href={href}
+              aria-current={active(href) || (also && active(also)) ? 'page' : undefined}
+            >
               <Icon />
               <span>{label}</span>
             </Link>

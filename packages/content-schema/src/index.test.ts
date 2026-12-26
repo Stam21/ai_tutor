@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exerciseBody, solution } from './index.ts';
+import { checkLocal, exerciseBody, solution } from './index.ts';
 
 const sample = () => ({
   blocks: [
@@ -38,5 +38,21 @@ describe('solution', () => {
   it('requires at least one step', () => {
     expect(solution.safeParse({ steps: [] }).success).toBe(false);
     expect(solution.safeParse({ steps: [{ markdown: 'x' }] }).success).toBe(true);
+  });
+});
+
+describe('gap answers', () => {
+  const spec = { kind: 'fill_blank', blanks: [['ἐλύθησαν'], ['γενική απόλυτη']] } as const;
+  const check = (...blanks: string[]) =>
+    checkLocal(
+      { kind: 'fill_blank', blanks: spec.blanks.map((b) => [...b]) },
+      {
+        type: 'fill_blank',
+        blanks,
+      },
+    );
+  it('ignore accents, breathings, case, final sigma and extra spaces, and nothing else', () => {
+    expect(check('ελύθησαν', ' Γενικη  ΑΠΟΛΥΤΗ ')).toBe(true);
+    expect(check('ελύθησα', 'γενική απόλυτη')).toBe(false);
   });
 });

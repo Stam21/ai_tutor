@@ -49,7 +49,13 @@ export default async function Page({
           {el.library.mistakesTitle}
         </Link>
       </div>
-      <Problems items={res.items} from={href(page)} solved={solved} label={el.lysari.title} />
+      <Problems
+        items={res.items}
+        from={href(page)}
+        solved={solved}
+        label={el.lysari.title}
+        subjects={list}
+      />
       {res.total > PAGE && <Pager page={page} last={Math.ceil(res.total / PAGE)} href={href} />}
     </>
   );

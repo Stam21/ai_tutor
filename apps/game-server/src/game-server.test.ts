@@ -4,7 +4,13 @@ import { matchMaker, type Server } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
 import { SignJWT } from 'jose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { AnswerPayload } from '@ai-tutor/content-schema';
+import {
+  answerOf,
+  type AnswerPayload,
+  type EscapeAction,
+  type EscapeView,
+} from '@ai-tutor/content-schema';
+import { ESCAPE_ROOMS } from '@ai-tutor/content-schema/escape-rooms';
 import { config, QUESTIONS, timing } from './config.ts';
 import { band, pairUp } from './queue-room.ts';
 import { startServer } from './server.ts';
@@ -107,6 +113,75 @@ beforeEach(() => {
 afterAll(async () => {
   await server.gracefullyShutdown(false).catch(() => {});
   stub.close();
+});
+
+describe('escape room', () => {
+  type State = EscapeView;
+  const last = (log: Log) => of(log, 'state').at(-1)?.msg as State | undefined;
+  const cards = (log: Log, id: string) => last(log)!.puzzles.find((p) => p.id === id)!;
+  const answerFor = (id: string) =>
+    answerOf(ESCAPE_ROOMS.flatMap((r) => r.puzzles).find((p) => p.id === id)!.spec);
+  const act = (room: Room, a: EscapeAction) => room.send('action', a);
+
+  async function team(...names: string[]) {
+    const first = await (await client(names[0])).create('escape-friends', { room: 'analysi' });
+    const rooms = [first];
+    for (const n of names.slice(1)) rooms.push(await (await client(n)).joinById(first.roomId));
+    const logs = rooms.map(record);
+    await until(() => logs.every((l) => last(l)?.players.length === names.length));
+    act(first, { type: 'start' });
+    await until(() => logs.every((l) => last(l)?.phase === 'play'));
+    return { rooms, logs };
+  }
+
+  it('lets three players finish when one of them leaves', async () => {
+    const { rooms, logs } = await team('x', 'y', 'z');
+    const texts = logs.map((l) => cards(l, 'paragogos').clues!.map((c) => !!c.text));
+    expect(texts.map((t) => t.filter(Boolean).length)).toEqual([1, 1, 1]); // split between them
+    await rooms[2].leave();
+    await until(() => logs.slice(0, 2).every((l) => last(l)!.players.every((p) => p.n !== 3)));
+    const [a, b] = logs.map((l) => cards(l, 'paragogos').clues!);
+    expect(a.every((c, i) => c.text || b[i].text)).toBe(true);
+    for (const { id } of ESCAPE_ROOMS[0].puzzles) {
+      act(rooms[1], { type: 'answer', puzzle: id, answer: answerFor(id)! });
+      await until(() => cards(logs[0], id).state === 'solved');
+    }
+    expect(last(logs[0])!.phase).toBe('won');
+  });
+
+  it('gives a dropped player the same place and clues back', async () => {
+    const { rooms, logs } = await team('x', 'y');
+    const mine = cards(logs[0], 'orio').clues!.map((c) => !!c.text);
+    rooms[0].connection.close();
+    await until(() => last(logs[1])!.players[0].at === 'away');
+    await until(() => last(logs[1])!.players[0].at === 'here');
+    await until(() => last(logs[0])!.players[0].at === 'here');
+    expect(cards(logs[0], 'orio').clues!.map((c) => !!c.text)).toEqual(mine);
+  });
+
+  it('finds team mates for the same room, ignores nonsense and wrong tokens', async () => {
+    const [p, q] = [await client('p'), await client('q')];
+    const one = await p.joinOrCreate('escape', { room: 'arxeio' });
+    const other = await q.joinOrCreate('escape', { room: 'kentro' });
+    expect(other.roomId).not.toBe(one.roomId);
+    const two = await (await client('r')).joinOrCreate('escape', { room: 'arxeio' });
+    expect(two.roomId).toBe(one.roomId);
+    const log = record(one);
+    one.send('action', { type: 'start', extra: 1 });
+    await until(() => last(log)?.phase === 'play');
+    one.send('action', { type: 'say', phrase: 99 });
+    one.send('action', 'boo');
+    act(one, { type: 'say', phrase: 0 });
+    await until(() => last(log)!.log.some((e) => e.kind === 'say' && e.phrase === 0));
+    expect(last(log)!.log.filter((e) => e.kind === 'say')).toHaveLength(1);
+    const late = await (await client('s')).joinOrCreate('escape', { room: 'arxeio' });
+    expect(late.roomId).not.toBe(one.roomId); // a started game is not offered to strangers
+    await expect(p.create('escape', { room: 'nope' })).rejects.toThrow();
+    await expect((await client('p')).joinById(one.roomId)).rejects.toThrow('self');
+    const bad = new Client(`ws://localhost:${PORT}`);
+    bad.auth.token = 'x';
+    await expect(bad.create('escape', { room: 'arxeio' })).rejects.toThrow();
+  });
 });
 
 describe('battle', () => {

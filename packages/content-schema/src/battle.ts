@@ -33,3 +33,15 @@ export function answerOf(spec: AnswerSpec): AnswerPayload | null {
       return null;
   }
 }
+
+/** What a learner needs to answer: the spec without its key. */
+export const inputOf = (a: AnswerSpec) =>
+  a.kind === 'mcq' || a.kind === 'multi_select'
+    ? { kind: a.kind, options: a.options }
+    : a.kind === 'numeric'
+      ? { kind: a.kind, unit: a.unit }
+      : a.kind === 'fill_blank'
+        ? { kind: a.kind, blanks: a.blanks.length }
+        : a.kind === 'matching'
+          ? { kind: a.kind, left: a.left, right: a.right }
+          : { kind: a.kind };
