@@ -61,6 +61,22 @@ for (const [persona, path, text] of PAGES)
     expect(errors).toEqual([]);
   });
 
+test('dashboard, leaderboard, library and parent pages show their data', async ({ page }) => {
+  await as(page, 'student', 'pinakas?subject=math');
+  await expect(page.getByTestId('heat-cell')).toHaveCount(3);
+  await expect(page.getByTestId('weak-item')).toHaveCount(3);
+  await page.goto('./katataxi');
+  await expect(page.getByTestId('rank-row')).toHaveCount(51);
+  await page.goto('./lysari/apothikevmena');
+  await expect(page.getByTestId(/^library-row-/)).toHaveCount(2);
+  await as(page, 'parent', 'syndromi');
+  await expect(page.getByTestId('child-plan')).toHaveCount(2);
+  await page.goto('./goneis/paidia/child-anna');
+  await expect(page.getByTestId('summary-attempts')).toHaveText('20');
+  await page.goto('./cms/1'); // a parent has no CMS access
+  await expect(page).toHaveURL(/ai_tutor\/$/);
+});
+
 test('filters, paging, exercise and back link work on client navigation', async ({ page }) => {
   await as(page, 'student', 'lysari/math');
   await expect(page.locator('.ex-row')).toHaveCount(10);
