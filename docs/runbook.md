@@ -60,7 +60,7 @@ Target: lose at most 5 minutes of data (needs point-in-time recovery, a paid Sup
 ## Load tests
 
 - **API:** GitHub > Actions > API load test. Students practising against Postgres with half a million attempts. It fails above 300 ms (95%) or 0.1% errors, and lists the slowest queries.
-- **What one API process can do:** measured on a small shared GitHub runner. 400 students practising at once: 95% of answers under 30 ms. 2,000 at once: no errors, but it stops at about 570 requests a second and answers take 3 seconds. One process uses one processor core, so add API instances before the exam season.
+- **What one API process can do:** measured on a small shared GitHub runner. 600 students practising at once: 95% of answers under 25 ms. 2,000 at once: no errors, but it stops at 470 to 570 requests a second, most answers take 2 to 5 seconds and the slowest took 29. One process uses one processor core, so add API instances before the exam season.
 - **Battles:** GitHub > Actions > Game server load test.
 - A runner is one small machine. The test for the exam season (20,000 at once) has to run against staging with production sizes.
 
