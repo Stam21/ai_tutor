@@ -18,7 +18,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Response } from 'express';
 import { DB } from '../db.module';
 import type { Db } from '../db';
-import { AuthorGuard } from '../identity/author.guard';
+import { WriterGuard } from './writer.guard';
 import { createMedia, localDir, MAX_BYTES, MIME_BY_EXT, storeLocal } from './media';
 
 async function readBody(req: IncomingMessage) {
@@ -33,7 +33,7 @@ async function readBody(req: IncomingMessage) {
 }
 
 @Controller('cms/media')
-@UseGuards(AuthorGuard)
+@UseGuards(WriterGuard)
 export class MediaController {
   constructor(@Inject(DB) private readonly db: Db) {}
 

@@ -155,6 +155,13 @@
       "when": 1798317812096,
       "tag": "0021_community_outside",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798329828908,
+      "tag": "0022_marketplace",
+      "breakpoints": true
     }
   ]
 }

@@ -15,7 +15,7 @@ import {
 } from './block-editor';
 import { authClient } from '@/lib/auth-client';
 import { ReviewPanel } from './review-panel';
-import { Badge, type Subject } from './shared';
+import { Badge, isStaff, type Subject } from './shared';
 
 // shortcut: fixed licence list, move to a server-provided list when legal defines the set.
 const LICENSES = ['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0'];
@@ -56,7 +56,8 @@ let firstSavedId: number | undefined;
 
 export function ExerciseEditor({ id: initialId }: { id?: number }) {
   const router = useRouter();
-  const userId = authClient.useSession().data?.user.id;
+  const user = authClient.useSession().data?.user;
+  const userId = user?.id;
   const [id] = useState(initialId);
   const [form, setForm] = useState<Form>(EMPTY);
   const [blocks, setBlocks] = useState<Item<Block>[]>([]);
@@ -82,7 +83,8 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
   const badge = useRef<HTMLSpanElement>(null);
   const root = useRef<HTMLDivElement>(null);
 
-  const isCreator = ver?.createdBy === userId;
+  // someone else on the staff approves; a teacher never does
+  const canApprove = isStaff(user?.role) && ver?.createdBy !== userId;
   const parts = blocks.flatMap((x) =>
     x.v.type === 'part' ? [{ label: x.v.label, ref: x.v.answerRef }] : [],
   );
@@ -501,10 +503,10 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
                       {busy ? el.cms.loading : el.cms.submit}
                     </button>
                   )}
-                  {status === 'review' && isCreator && (
+                  {status === 'review' && !canApprove && (
                     <p className="hint">{el.cms.creatorCannotApprove}</p>
                   )}
-                  {status === 'review' && !isCreator && (
+                  {status === 'review' && canApprove && (
                     <button
                       type="button"
                       className="btn"

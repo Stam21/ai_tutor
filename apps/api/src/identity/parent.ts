@@ -89,6 +89,14 @@ export async function childrenOf(db: Db, parentId: string): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
+export async function parentsOf(db: Db, studentId: string): Promise<string[]> {
+  const rows = await db
+    .select({ id: parentLink.parentId })
+    .from(parentLink)
+    .where(eq(parentLink.studentId, studentId));
+  return rows.map((r) => r.id);
+}
+
 export async function isParentOf(db: Db, parentId: string, studentId: string): Promise<boolean> {
   const rows = await db
     .select({ id: parentLink.studentId })

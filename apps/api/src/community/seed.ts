@@ -21,7 +21,7 @@ export async function seedDevCommunity(db: Db) {
         ...(student
           ? {
               role: 'student',
-              birthDate: new Date('2009-01-01'),
+              birthDate: new Date(Date.now() - 16.5 * 365.25 * 864e5), // stays under 18
               schoolType: 'GEL',
               schoolClass: 'C',
             }

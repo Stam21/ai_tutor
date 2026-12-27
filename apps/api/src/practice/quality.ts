@@ -63,8 +63,8 @@ export function answerText(raw: unknown): string {
 type Row = Stats & { version: number; wrong_answer: unknown };
 
 // shortcut: reads every first attempt on each visit of the page, keep the numbers in a table refreshed at night when it takes over a second.
-export async function itemQuality(db: Db) {
-  const versions = await publishedVersions(db);
+export async function itemQuality(db: Db, ownerId?: string) {
+  const versions = await publishedVersions(db, ownerId);
   if (!versions.size) return [];
   const { rows } = (await db.execute(sql`
     with first as (

@@ -1,0 +1,415 @@
+/* Marketplace pages. Colours, cards and buttons come from globals.css. */
+.mk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+
+  > * {
+    margin-block: 0;
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  dl,
+  dd {
+    margin: 0;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  h3 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .btn {
+    justify-self: start;
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+  }
+  fieldset:not(.card) {
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0 var(--s2);
+    margin-left: calc(-1 * var(--s2));
+    font-size: 18px;
+    font-weight: 700;
+  }
+  summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .page-head {
+    margin: 0;
+  }
+  .page-head .row {
+    margin-top: var(--s4);
+  }
+  .page-head .btn {
+    margin-top: 0;
+  }
+}
+.mk-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s4);
+}
+.mk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mk-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-width: 65ch;
+}
+.mk-found {
+  align-items: center;
+}
+.mk-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  align-items: end;
+}
+.mk-price {
+  font-family: var(--display);
+  font-size: 22px;
+  white-space: nowrap;
+}
+.mk-price.big {
+  font-size: 36px;
+}
+
+/* products */
+.mk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--s4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mk-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 2px solid var(--border);
+  border-radius: 28px;
+  background: var(--surface);
+  overflow: hidden;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.mk-card:hover {
+  border-color: var(--accent);
+}
+.mk-card a {
+  color: var(--fg);
+  text-decoration: none;
+}
+/* the whole card opens the product */
+.mk-card a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.mk-card a:focus-visible {
+  outline: none;
+}
+.mk-card:has(a:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.mk-band {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 112px;
+  padding: var(--s4) var(--s5);
+  font-weight: 700;
+  overflow: hidden;
+}
+.mk-band .letter {
+  width: 104px;
+  flex: none;
+}
+.mk-body {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+  padding: var(--s4) var(--s5) var(--s5);
+}
+.mk-body h2 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.mk-stars {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s2);
+}
+.mk-stars > [aria-hidden] {
+  background: linear-gradient(90deg, var(--sun-deep) var(--part), var(--border) var(--part));
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mk-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* one product */
+.mk-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  align-items: start;
+}
+.mk-buy {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s5);
+  border-color: var(--accent);
+  border-radius: 28px;
+}
+.mk .mk-buy .btn {
+  justify-self: stretch;
+}
+.mk-progress {
+  display: grid;
+  gap: var(--s2);
+}
+.mk-progress progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--accent);
+}
+.mk-pack,
+.mk-weeks,
+.mk-ex {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mk-weeks {
+  display: grid;
+  gap: var(--s5);
+}
+.mk-weeks > li {
+  position: relative;
+  display: grid;
+  gap: var(--s2);
+  padding-left: var(--s6);
+}
+/* the track that joins the weeks */
+.mk-weeks > li::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 14px;
+  bottom: calc(-1 * var(--s5) - 14px);
+  width: 4px;
+  background: var(--border);
+}
+.mk-weeks > li:last-child::before {
+  display: none;
+}
+.mk-weeks > li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.mk-weeks > li.finished::after {
+  background: var(--accent);
+}
+.mk-weeks small {
+  display: block;
+  color: var(--muted);
+}
+.mk-weeks .badge {
+  margin-left: var(--s2);
+}
+.mk-ex li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 48px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.mk-ex li > a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+.mk-ex li > span {
+  color: var(--muted);
+}
+.mk-ex small {
+  flex: none;
+  max-width: 45%;
+  text-align: right;
+  color: var(--muted);
+}
+
+/* lists of purchases, products, sales */
+.mk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+}
+.mk-row > div:first-child {
+  display: grid;
+  flex: 1 1 15rem;
+  gap: var(--s1);
+  min-width: 0;
+}
+.mk-row form.row {
+  align-items: end;
+}
+.mk-sure {
+  display: grid;
+  gap: var(--s2);
+  flex-basis: 100%;
+}
+
+/* teachers */
+.mk-steps {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding-left: 1.4em;
+}
+.mk-steps li::marker {
+  color: var(--accent);
+  font-weight: 800;
+}
+.mk-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--s4);
+}
+.mk-totals > div {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s4) var(--s5);
+  border-radius: 28px;
+  background: var(--sky);
+  color: var(--ink);
+}
+.mk-totals > div:nth-child(2) {
+  background: var(--sun);
+}
+.mk-totals > div:nth-child(3) {
+  background: var(--card);
+  color: var(--fg);
+}
+.mk-totals dd {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+}
+.mk-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 0 var(--s3);
+}
+.mk-scroll {
+  overflow-x: auto;
+}
+.mk-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.mk-scroll th,
+.mk-scroll td {
+  padding: var(--s3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.mk-scroll td {
+  font-variant-numeric: tabular-nums;
+}
+.mk-chosen {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mk-chosen li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.mk-chosen li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mk-chosen .btn {
+  min-width: 44px;
+  padding-inline: 0;
+}
+.mk-found-list {
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mk-found-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s2) var(--s3);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mk-found-list button:hover {
+  background: var(--accent-soft);
+}
+.mk-found-list small {
+  flex: none;
+  color: var(--muted);
+}
+.mk-actions {
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .mk-two {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .mk-buy {
+    position: sticky;
+    top: 88px;
+  }
+}

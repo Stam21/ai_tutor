@@ -1,16 +1,21 @@
+import { randomUUID } from 'node:crypto';
 import {
+  Body,
   Controller,
   Headers as HeadersParam,
   Inject,
+  NotFoundException,
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
 import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
-import { entitlement, stripeSubscription } from './schema';
+import { feeOf, forSale, markPaid } from './sales';
+import { entitlement, purchase, stripeSubscription } from './schema';
 
 // Dev only (never registered in production): makes the signed-in user premium for 20 days with a live (not cancelling) subscription.
 // Idempotent: replaces the user's entitlement rows each call.
@@ -35,6 +40,25 @@ export class DevSeedPremiumController {
       .values({ id, userId })
       .onConflictDoUpdate({ target: stripeSubscription.id, set: { cancelAtPeriodEnd: false } });
     return { validUntil: validUntil.toISOString() };
+  }
+
+  /** Buys a product without Stripe. */
+  @Post('seed-purchase')
+  async purchase(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    const session = await this.auth.api.getSession({ headers: new Headers(headers) });
+    if (!session) throw new UnauthorizedException();
+    const { productId } = z.object({ productId: z.number().int() }).parse(raw);
+    const p = await forSale(this.db, productId);
+    if (!p) throw new NotFoundException();
+    const { title, priceCents } = p.live;
+    const id = randomUUID();
+    const userId = session.user.id;
+    await this.db.insert(purchase).values({
+      ...{ id, productId, title, studentId: userId, buyerId: userId },
+      ...{ amountCents: priceCents, feeCents: feeOf(priceCents) },
+    });
+    await markPaid(this.db, id, `pi_dev_${id}`, new Date());
+    return { id };
   }
 }
 

@@ -9,7 +9,16 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
-      disallow: ['/api/', '/cms', '/goneis', '/koinotita', '/logariasmos', '/pinakas'],
+      disallow: [
+        '/api/',
+        '/agora/mou',
+        '/cms',
+        '/didasko/proion',
+        '/goneis',
+        '/koinotita',
+        '/logariasmos',
+        '/pinakas',
+      ],
     },
     sitemap: new URL('/sitemap.xml', web).href,
   };

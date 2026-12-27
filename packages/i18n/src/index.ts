@@ -1,5 +1,6 @@
 // All UI strings (el-GR). Keys for classes/groups must match the codes the API validates.
 import { community } from './community';
+import { market } from './market';
 
 export const el = {
   appName: 'Πανελλαδικές Prep',
@@ -538,6 +539,7 @@ export const el = {
     cancel: 'Άκυρο',
     archiveConfirm: 'Να αρχειοθετηθεί η άσκηση; Δεν αναιρείται.',
     saveFirst: 'Αποθήκευσε πρώτα τις αλλαγές',
+    ofTeacher: 'καθηγητή της Αγοράς',
     creatorCannotApprove: 'Δεν μπορείς να εγκρίνεις τη δική σου έκδοση. Ζήτησε από άλλον συντάκτη.',
     archivedNote: 'Η άσκηση είναι αρχειοθετημένη',
     statusChanged: 'Η κατάσταση άλλαξε',
@@ -981,4 +983,5 @@ export const el = {
     chapterN: (i: number) => `Κεφάλαιο ${i}`,
   },
   community,
+  market,
 } as const;

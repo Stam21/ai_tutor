@@ -28,7 +28,7 @@ import {
 } from './billing';
 
 const body = z.object({ studentId: z.string().min(1).max(100).optional() });
-const fail = (e: unknown): never => {
+export const fail = (e: unknown): never => {
   if (e instanceof BillingError)
     throw new HttpException({ statusCode: e.status, code: e.code }, e.status);
   throw e;

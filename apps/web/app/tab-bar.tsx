@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
 import { useMe } from '@/lib/community';
+import { useMarketOn } from '@/lib/market';
 import { BattleIcon, BookIcon, DashIcon, HomeIcon, MenuIcon } from './icons';
 
 const ITEMS: { href: string; label: string; Icon: () => React.ReactNode; also?: string }[] = [
@@ -23,6 +24,7 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
   const items = signedIn ? ITEMS : ITEMS.slice(0, 3);
   const me = useMe(signedIn);
   const community = me && me.state !== 'off' && me.state !== 'role';
+  const market = useMarketOn();
   const unread = me?.state === 'ok' ? me.unread : 0;
   const count = unread > 0 && (
     <b className="count">
@@ -90,6 +92,13 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
                 <Link href="/koinotita" onClick={() => dlg.current?.close()}>
                   {el.community.title}
                   {count}
+                </Link>
+              </li>
+            )}
+            {market && (
+              <li>
+                <Link href="/agora" onClick={() => dlg.current?.close()}>
+                  {el.market.title}
                 </Link>
               </li>
             )}

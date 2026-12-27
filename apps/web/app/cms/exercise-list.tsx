@@ -3,14 +3,18 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
+import { authClient } from '@/lib/auth-client';
+import { useMarketOn } from '@/lib/market';
 import { ImportPanel } from './import-panel';
-import { Badge, statusLabel, type Row, type Subject } from './shared';
+import { Badge, isStaff, statusLabel, type Row, type Subject } from './shared';
 
 export function ExerciseList() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [error, setError] = useState('');
   const [importOpen, setImportOpen] = useState(false);
+  const staff = isStaff(authClient.useSession().data?.user.role);
+  const market = useMarketOn();
   const toggle = useRef<HTMLButtonElement>(null);
 
   const load = useCallback(async (q: URLSearchParams) => {
@@ -60,12 +64,25 @@ export function ExerciseList() {
           >
             {el.cms.import}
           </button>
-          <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/apodraseis">
-            {el.cmsRooms.title}
-          </Link>
-          <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/poiotita">
-            {el.cmsQuality.title}
-          </Link>
+          {staff ? (
+            <>
+              <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/apodraseis">
+                {el.cmsRooms.title}
+              </Link>
+              <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/poiotita">
+                {el.cmsQuality.title}
+              </Link>
+              {market && (
+                <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/agora">
+                  {el.market.desk.title}
+                </Link>
+              )}
+            </>
+          ) : (
+            <Link className="btn secondary" style={{ minHeight: 44 }} href="/didasko">
+              {el.market.teach.title}
+            </Link>
+          )}
           <Link className="btn" style={{ minHeight: 44 }} href="/cms/neo">
             {el.cms.new}
           </Link>
@@ -142,6 +159,7 @@ export function ExerciseList() {
             <small>
               {x.subject} · {el.lysari.difficultyOf(x.difficulty)} ·{' '}
               {new Date(x.updatedAt).toLocaleDateString('el-GR')}
+              {staff && x.ownerId && ` · ${el.cms.ofTeacher}`}
             </small>{' '}
             <Badge status={x.status} />
           </li>

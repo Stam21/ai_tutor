@@ -24,6 +24,8 @@ export const exercise = content.table(
     source: text('source'),
     tags: text('tags').array().notNull().default([]),
     license: text('license'),
+    // The teacher who sells it (identity user id); null = the platform's own. A teacher's exercise is in no public list.
+    ownerId: text('owner_id'),
     year: integer('year'), // exam year of past papers
     searchText: text('search_text'), // normalizeGreek(title + statement), set on publish
     status: text('status').notNull().default('draft'), // draft | review | published | archived
@@ -34,6 +36,7 @@ export const exercise = content.table(
   },
   (t) => [
     index('exercise_subject_idx').on(t.subject),
+    index('exercise_owner_idx').on(t.ownerId),
     index('exercise_search_trgm_idx').using('gin', t.searchText.op('gin_trgm_ops')),
   ],
 );

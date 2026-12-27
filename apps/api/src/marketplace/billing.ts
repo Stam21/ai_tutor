@@ -5,25 +5,14 @@ import type { Db } from '../db';
 import { ageOn } from '../identity/profile';
 import { birthDateOf } from '../identity/directory';
 import { isParentOf } from '../identity/parent';
+import { saleEvent } from './sales';
+import { BillingError, stripeConfig } from './stripe';
 import { deletedSubscription, entitlement, stripeEvent, stripeSubscription } from './schema';
 
 const TOLERANCE_S = 300;
 const DAY_MS = 864e5;
 
-export class BillingError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-  ) {
-    super(code);
-  }
-}
-
-export const stripeConfig = () => ({
-  key: process.env.STRIPE_SECRET_KEY,
-  secret: process.env.STRIPE_WEBHOOK_SECRET,
-  price: process.env.STRIPE_PRICE_ID,
-});
+export { BillingError, stripeConfig };
 
 /** Stripe-Signature: `t=<unix>,v1=<hex HMAC-SHA256(secret, "t.payload")>`; rejects stale timestamps. */
 export function verifyStripeSignature(
@@ -226,6 +215,16 @@ export async function handleWebhook(db: Db, raw: string, now = new Date()) {
   const env = envelope.safeParse(json);
   if (!env.success) throw new BillingError(400, 'BAD_PAYLOAD');
   const { id, type } = env.data;
+  const sale = saleEvent(type, env.data.data.object);
+  if (sale)
+    return db.transaction(async (tx) => {
+      const fresh = await tx
+        .insert(stripeEvent)
+        .values({ id })
+        .onConflictDoNothing()
+        .returning({ id: stripeEvent.id });
+      return { handled: fresh.length > 0 && (await sale(tx, now)) };
+    });
   if (!(type in handled)) return { handled: false };
   const kind = type as keyof typeof handled;
   const obj = handled[kind].safeParse(env.data.data.object);
