@@ -169,6 +169,13 @@
       "when": 1798330932596,
       "tag": "0023_ai_tutor",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798332661973,
+      "tag": "0024_invite",
+      "breakpoints": true
     }
   ]
 }

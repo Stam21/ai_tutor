@@ -73,6 +73,8 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['admin', 'cms/agora', el.market.desk.title],
   ['admin', 'cms/arithmoi', el.numbers.title],
   ['student', 'katataxi', el.gamification.title],
+  ['student', 'prosklisi', el.invite.title],
+  ['guest', 'eggrafi?filos=a1b2c3d4e5f6', el.nav.signUp],
   ['student', 'logariasmos', el.account.title],
   ['student', 'syndromi', el.billing.title],
   ['student', 'syndesi-gonea', el.parent.requestTitle],

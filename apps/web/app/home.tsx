@@ -68,6 +68,9 @@ export function Home({ name, next }: { name: string; next: Next | null }) {
         ))}
       </div>
       <Also />
+      <p>
+        <Link href="/prosklisi">{el.invite.title}</Link>
+      </p>
     </>
   );
 }

@@ -3110,3 +3110,14 @@ html {
     padding: 0 var(--s4) var(--s4);
   }
 }
+.invite {
+  display: grid;
+  gap: var(--s4);
+
+  p {
+    margin: 0;
+  }
+  input {
+    width: 100%;
+  }
+}

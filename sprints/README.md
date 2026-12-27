@@ -2,7 +2,7 @@
 
 A Greek-language learning platform for students in Α', Β' and Γ' Λυκείου (ΓΕΛ first, ΕΠΑΛ later) preparing for the Πανελλαδικές Εξετάσεις.
 
-**Active sprint:** [sprint-10-scale-launch.md](sprint-10-scale-launch.md) (Sprint 8 and the rest of 9 wait for an accountant and an AI provider; open tasks of earlier sprints are tracked in Trello)
+**Active sprint:** [sprint-10-scale-launch.md](sprint-10-scale-launch.md) (everything that code alone can do is built. The marketplace, the AI explanations and the community are in the app but switched off: they wait for an accountant, an AI provider and moderators. What is open is tracked in Trello)
 
 Task status is tracked in each sprint's `## Task Tracker` section (format in `/CLAUDE.md`).
 

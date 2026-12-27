@@ -67,4 +67,9 @@
 - Depends on: S10-T03
 - Acceptance: `/voitheia` answers the common questions and says at once if the API is down. `/.well-known/security.txt` names an address once `CONTACT_EMAIL` is set. `docs/runbook.md` says what to do for each kind of failure, after a data leak and to restore the database. A load test of the API with half a million attempts runs in CI, fails above 300 ms (95%) or 0.1% errors and lists the slowest queries.
 
+### S10-T05: Invite a friend
+- Owner: backend and frontend
+- Depends on: S10-T03
+- Acceptance: a student has a link to send. When the friend, in a new account, has practised on 3 different days, both get 50 XP, for at most 10 friends. Nobody sees who signed up, only how many. Deleting an account removes its invitations.
+
 The rest of this sprint needs the real infrastructure (load at national scale, recovery drill, alerts), an outside tester, or a decision by the team.

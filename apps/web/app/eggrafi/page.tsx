@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
 import { AuthShell } from '../auth-shell';
 import { SocialButtons } from '../social-buttons';
 import { AccountTypeChoice, AdultConfirm, type AccountType } from '../account-type-choice';
+import { keepInvite } from '@/lib/invite';
 import { takeReturn } from '@/lib/return-to';
 import { authClient } from '@/lib/auth-client';
 import { authError } from '@/lib/auth-error';
@@ -33,6 +34,8 @@ export default function SignUp() {
   const parent = acct === 'parent';
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [invited, setInvited] = useState(false);
+  useEffect(() => setInvited(keepInvite()), []);
   const groups = schoolType === 'GEL' ? GROUPS[schoolClass] : [];
   const under15 = isUnder15(birthDate);
 
@@ -72,6 +75,7 @@ export default function SignUp() {
 
   return (
     <AuthShell title={el.nav.signUp}>
+      {invited && !parent && <p className="notice">{el.invite.welcome}</p>}
       <SocialButtons />
       <form onSubmit={onSubmit}>
         <AccountTypeChoice value={acct} onChange={setAcct} />

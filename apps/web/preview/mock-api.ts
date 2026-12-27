@@ -998,6 +998,12 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
       ...{ title: `${x.title} (παραλλαγή)`, slug: `v${Date.now()}`, body: content, solution },
     });
   }
+  if (path === '/progress/invite')
+    return state.user.role !== 'student'
+      ? fail(403)
+      : method === 'POST'
+        ? [201, { ok: true }]
+        : [200, { code: 'a1b2c3d4e5f6', friends: 3, rewarded: 2, xp: 50, days: 3, max: 10 }];
   if (path === '/progress/suggestions') return suggestions();
   if (path === '/cms/numbers') return state.user.role === 'admin' ? numbers(q) : fail(403);
   if (path.startsWith('/progress/')) return progress(path.slice(9), q);
