@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
 import { useMe } from '@/lib/community';
+import { useMarketOn } from '@/lib/market';
 import { Letter, PageHead, type LetterName, type Tone } from './letters';
 
 const DOORS: [href: string, title: string, text: string, letter: LetterName, tone: Tone][] = [
@@ -20,11 +21,24 @@ const COMMUNITY: (typeof DOORS)[number] = [
   'mint',
 ];
 
+const MARKET: (typeof DOORS)[number] = [
+  '/agora',
+  el.market.title,
+  el.market.door,
+  'omega',
+  'coral',
+];
+
 type Next = { reason: string; subject?: string; exercise: { id: number; title: string } };
 
 export function Home({ name, next }: { name: string; next: Next | null }) {
   const me = useMe(true);
-  const doors = me && me.state !== 'off' && me.state !== 'role' ? [...DOORS, COMMUNITY] : DOORS;
+  const market = useMarketOn();
+  const doors = [
+    ...DOORS,
+    ...(me && me.state !== 'off' && me.state !== 'role' ? [COMMUNITY] : []),
+    ...(market ? [MARKET] : []),
+  ];
   return (
     <>
       <PageHead title={el.dashboard.hello(name)} text={el.home.lead} tone="cobalt" letter="pi" />

@@ -11,7 +11,8 @@ import { DB } from '../db.module';
 import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
-import { hasFullReveal } from '../practice/practice';
+import { hasFullReveal, exerciseOfAttempt } from '../practice/practice';
+import { hasBought } from './access';
 import { athensDay, consume, refund } from './entitlements';
 
 const sessions = new WeakMap<object, Promise<Awaited<ReturnType<Auth['api']['getSession']>>>>();
@@ -36,7 +37,7 @@ export class EntitlementGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest<{
       url: string;
       headers: Record<string, string>;
-      body?: { level?: unknown; attemptId?: unknown };
+      body?: { level?: unknown; attemptId?: unknown; exerciseId?: unknown };
     }>();
     const isReveal = req.url.split('?')[0].endsWith('/reveal');
     if (isReveal && req.body?.level !== 'full') return true;
@@ -47,6 +48,18 @@ export class EntitlementGuard implements CanActivate {
       isReveal &&
       typeof attemptId === 'number' &&
       (await hasFullReveal(this.db, session.user.id, attemptId))
+    )
+      return true;
+    const exerciseId = !isReveal
+      ? req.body?.exerciseId
+      : typeof attemptId === 'number'
+        ? await exerciseOfAttempt(this.db, session.user.id, attemptId)
+        : undefined;
+    // what a teacher sold has no daily limit
+    if (
+      typeof exerciseId === 'number' &&
+      Number.isInteger(exerciseId) &&
+      (await hasBought(this.db, session.user.id, exerciseId))
     )
       return true;
     const kind = isReveal ? 'fullSolutions' : 'checks';

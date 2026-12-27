@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { api, subjects, type Card } from '../lib/lysari';
+import type { ProductCard } from '../lib/market';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
     total = r.total;
     paths.push(...r.items.map((x) => `/lysari/askisi/${x.id}`));
+  }
+  if ((await api<{ on: boolean }>('/market-state')).on) {
+    const products = await api<ProductCard[]>('/market/products');
+    paths.push(
+      '/agora',
+      '/didasko',
+      ...products.map((p) => `/agora/${p.id}`),
+      ...new Set(products.map((p) => `/agora/kathigitis/${p.teacher.id}`)),
+    );
   }
   const web = process.env.WEB_URL ?? 'http://localhost:3000';
   return paths.map((p) => ({ url: new URL(p, web).href }));

@@ -6,7 +6,11 @@ import type { Auth } from './auth';
 import { AUTH } from './auth.token';
 
 const signInBody = z
-  .object({ user: z.enum(['author', 'reviewer', 'moderator', 'maria', 'nikos']).default('author') })
+  .object({
+    user: z
+      .enum(['author', 'reviewer', 'moderator', 'maria', 'nikos', 'teacher', 'admin'])
+      .default('author'),
+  })
   .default({ user: 'author' });
 
 // Dev only: a real Better Auth session for a seeded account, no password. Never registered in production.

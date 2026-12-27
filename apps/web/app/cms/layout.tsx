@@ -1,24 +1,38 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
+import { isStaff } from './shared';
 
-// Role is checked before any CMS content renders; the API's AuthorGuard is the real enforcement.
+/** An approved teacher of the marketplace may use the exercise editor, and nothing else in the CMS. */
+const FOR_TEACHERS = /^\/cms(\/neo|\/\d+)?$/;
+
+// Role is checked before any CMS content renders; the API's guards are the real enforcement.
 export default function CmsLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const path = usePathname();
   const { data, isPending } = authClient.useSession();
-  const role = data?.user.role;
-  const allowed = role === 'admin' || role === 'author';
+  const [teacher, setTeacher] = useState<boolean>();
+  const staff = isStaff(data?.user.role);
+  const ask = !!data && !staff;
   useEffect(() => {
-    if (isPending) return;
+    if (!ask) return;
+    fetch('/api/market/teacher')
+      .then(async (r) => setTeacher(r.ok && (await r.json()).state === 'approved'))
+      .catch(() => setTeacher(false));
+  }, [ask]);
+  const pending = isPending || (ask && teacher === undefined);
+  const allowed = staff || (!!teacher && FOR_TEACHERS.test(path));
+  useEffect(() => {
+    if (pending) return;
     if (!data) router.replace('/syndesi');
     else if (!allowed) router.replace('/');
-  }, [isPending, data, allowed, router]);
+  }, [pending, data, allowed, router]);
   return (
     <div className="cms">
-      {allowed ? children : <p role="status">{isPending ? el.cms.loading : el.cms.forbidden}</p>}
+      {allowed ? children : <p role="status">{pending ? el.cms.loading : el.cms.forbidden}</p>}
     </div>
   );
 }

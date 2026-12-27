@@ -106,6 +106,7 @@ export async function createExercise(
   db: Db,
   raw: unknown,
   userId: string,
+  ownerId?: string,
 ): Promise<Result<unknown>> {
   const p = createInput.safeParse(raw);
   if (!p.success) return bad(p.error);
@@ -114,7 +115,10 @@ export async function createExercise(
   const { objectiveIds, ...cols } = p.data;
   if (await db.query.exercise.findFirst({ where: eq(exercise.slug, cols.slug) }))
     return { ok: false, status: 409, error: 'slug exists' };
-  const [ex] = await db.insert(exercise).values(cols).returning();
+  const [ex] = await db
+    .insert(exercise)
+    .values({ ...cols, ownerId })
+    .returning();
   await insertVersion(db, ex.id, 1, p.data, userId);
   await setObjectives(db, ex.id, objectiveIds);
   return { ok: true, value: await getExercise(db, ex.id) };
@@ -192,10 +196,15 @@ export async function getExercise(db: Db, id: number) {
 }
 
 // shortcut: unpaginated, add limit/offset when the bank grows past a few hundred exercises.
-export async function listExercises(db: Db, raw: unknown): Promise<Result<unknown>> {
+export async function listExercises(
+  db: Db,
+  raw: unknown,
+  ownerId?: string,
+): Promise<Result<unknown>> {
   const p = listQuery.safeParse(raw);
   if (!p.success) return bad(p.error);
   const f: (SQL | undefined)[] = [
+    ownerId ? eq(exercise.ownerId, ownerId) : undefined,
     p.data.subject ? eq(exercise.subject, p.data.subject) : undefined,
     p.data.status ? eq(exercise.status, p.data.status) : undefined,
     p.data.difficulty ? eq(exercise.difficulty, p.data.difficulty) : undefined,

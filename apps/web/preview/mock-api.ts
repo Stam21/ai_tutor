@@ -17,6 +17,7 @@ import { DEV_BATTLE } from '../../api/src/content/seed-battle';
 import type { Played } from '../lib/battle';
 import fixtures from './fixtures.json';
 import { community, communityStart, type Community } from './mock-community';
+import { market, marketDesk, marketStart, type Market } from './mock-market';
 import { sameFormula } from './latex';
 
 type Json = Record<string, unknown>;
@@ -62,6 +63,7 @@ type State = {
   rooms: EscapeRow[];
   runs: Json[];
   community: Community;
+  market: Market;
 };
 type EscapeRow = {
   id: string;
@@ -119,6 +121,14 @@ export const PERSONAS: Record<string, { label: string; user: Json | null }> = {
   moderator: {
     label: 'Community moderator',
     user: { ...student, id: 'moderator', name: 'Συντονιστής Δοκιμαστικός', role: 'moderator' },
+  },
+  teacher: {
+    label: 'Teacher who sells in the marketplace',
+    user: { ...student, id: 'dev-teacher', name: 'Άννα Δοκιμαστική', role: 'parent' },
+  },
+  admin: {
+    label: 'Administrator',
+    user: { ...student, id: 'admin', name: 'Διαχειριστής Δοκιμαστικός', role: 'admin' },
   },
   reviewer: {
     label: 'CMS reviewer',
@@ -225,7 +235,7 @@ export const battleExercises = DEV_BATTLE.map(
   },
 );
 
-const KEY = 'preview-state-7'; // new name whenever State or the exercises change
+const KEY = 'preview-state-8'; // new name whenever State or the exercises change
 const initial = (p: string): State => ({
   persona: p,
   user: PERSONAS[p].user,
@@ -244,6 +254,7 @@ const initial = (p: string): State => ({
   })),
   runs: [],
   community: communityStart(),
+  market: marketStart(seedExercises()),
 });
 const load = (): State => {
   try {
@@ -868,15 +879,36 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   if (open) return open;
   if (path.startsWith('/games/')) return games(path.slice(6), q);
   if (path === '/consent/confirm') return [200, { ok: true }];
+  const isStaff = () => state.user?.role === 'author' || state.user?.role === 'admin';
+  if (path === '/market-state') return [200, { on: true }];
+  if (path.startsWith('/market/'))
+    return market(
+      ...([state.market, state.user, state.exercises, state.solved] as const),
+      ...([method, path.slice('/market'.length), q, body] as const),
+    );
   if (!state.user) return fail(401);
+  if (path.startsWith('/cms/market') && isStaff())
+    return marketDesk(
+      ...([state.market, state.user, state.exercises] as const),
+      ...([method, path.slice('/cms/market'.length), body] as const),
+    );
+  if (path.startsWith('/cms/exercises') && state.user.id === 'dev-teacher') {
+    const [status, found] = cms(method, path.slice(4), q, body);
+    const { own } = state.market;
+    if (method === 'GET' && Array.isArray(found))
+      return [status, found.filter((x: Exercise) => own.includes(x.id))];
+    if (method === 'POST' && path === '/cms/exercises' && status < 300)
+      own.push((found as Exercise).id);
+    return [status, found];
+  }
   if (path.startsWith('/community/'))
     return community(state.community, state.user, method, path.slice('/community'.length), q, body);
   if (path.startsWith('/practice/')) return practice(method, path.slice(9), body);
   if (path.startsWith('/progress/')) return progress(path.slice(9), q);
   if (path.startsWith('/billing/')) return billing(method, path.slice(8), q, body);
-  if (path.startsWith('/cms/escape-rooms') && state.user.role === 'author')
+  if (path.startsWith('/cms/escape-rooms') && isStaff())
     return cmsRooms(method, path.slice('/cms/escape-rooms'.length), body);
-  if (path === '/cms/quality' && state.user.role === 'author') {
+  if (path === '/cms/quality' && isStaff()) {
     const stats = (i: number, over: Json) => ({
       ...{ id: state.exercises[i].id, title: state.exercises[i].title, subject: 'math' },
       ...{ students: 46, solved: 0.58, medianMs: 214_000, helped: 0.31, sameWrong: 0.22 },
@@ -892,8 +924,7 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
       ],
     ];
   }
-  if (path.startsWith('/cms/'))
-    return state.user.role === 'author' ? cms(method, path.slice(4), q, body) : fail(403);
+  if (path.startsWith('/cms/')) return isStaff() ? cms(method, path.slice(4), q, body) : fail(403);
   if (path === '/parent-link/children')
     return state.user.role === 'parent' ? [200, CHILDREN] : fail(403);
   if (path.startsWith('/parent-link/')) return [200, { ok: true }];

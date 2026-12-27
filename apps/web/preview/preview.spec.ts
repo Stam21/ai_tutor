@@ -343,3 +343,43 @@ test('the study plan follows the exam date and leads to a battle in that chapter
   await battle.click();
   await expect(page.getByLabel(el.battle.chapter)).toHaveValue(chapter);
 });
+
+test('marketplace: a parent buys what the child asked for, and a teacher sends a pack for review', async ({
+  page,
+}) => {
+  const M = el.market;
+  await as(page, 'parent', 'agora/mou');
+  await page.getByTestId('requests').getByRole('link', { name: M.mine.see }).click();
+  await page.getByRole('button', { name: M.product.buyFor('Νίκος') }).click();
+  await expect(page.getByText(M.mine.thanks)).toBeVisible();
+  await expect(page.getByTestId('requests')).toHaveCount(0);
+  await expect(page.getByTestId('purchases').getByRole('listitem')).toHaveCount(2);
+
+  await as(page, 'teacher', 'didasko/proion/neo?eidos=pack');
+  await page.getByLabel(M.editor.title).fill('Πέντε θέματα με παράμετρο');
+  await page.getByRole('button', { name: M.editor.submit }).click();
+  await expect(page).toHaveURL(/proion\/\d+$/); // saved, at its own address, and still says what is missing
+  await expect(page.getByText(M.editor.needs.description)).toBeVisible();
+  await page
+    .getByLabel(M.editor.description)
+    .fill('Για όσους θέλουν να δουν πώς αλλάζει μια άσκηση όταν μπαίνει παράμετρος.');
+  await page.getByText(M.editor.add).click();
+  const picks = page.locator('.mk-found-list button');
+  await expect(picks.first()).toBeVisible();
+  for (let i = 1; i <= 5; i++) {
+    await picks.first().click();
+    await expect(page.locator('.mk-chosen > li')).toHaveCount(i);
+  }
+  await page.getByRole('button', { name: M.editor.submit }).click();
+  await expect(page.getByText(M.editor.submitted)).toBeVisible();
+
+  await as(page, 'admin', 'cms/agora');
+  const row = page
+    .getByTestId('desk-products')
+    .locator(':scope > li')
+    .filter({ hasText: 'Πέντε θέματα με παράμετρο' });
+  await row.getByRole('button', { name: M.desk.approve }).click();
+  await expect(row).toHaveCount(0);
+  await as(page, 'guest', 'agora');
+  await expect(page.getByRole('link', { name: 'Πέντε θέματα με παράμετρο' })).toBeVisible();
+});

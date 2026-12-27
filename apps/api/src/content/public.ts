@@ -5,6 +5,7 @@ import {
   eq,
   inArray,
   isNotNull,
+  isNull,
   ne,
   not,
   notInArray,
@@ -54,9 +55,10 @@ export type PublicQuery = z.infer<typeof publicQuery>;
 // Visible = has a published version and was not archived. A draft/review edit keeps showing the old published version.
 const live = and(isNotNull(exercise.currentVersionId), ne(exercise.status, 'archived'))!;
 const isBattle = arrayContains(exercise.tags, [BATTLE_TAG]);
-// Battle questions are a separate pool that the Λυσάρι never lists.
-const visible = and(live, not(isBattle))!;
-const battlePool = and(live, isBattle)!;
+const platform = isNull(exercise.ownerId);
+// Battle questions and the exercises teachers sell are separate pools that the Λυσάρι never lists.
+const visible = and(live, platform, not(isBattle))!;
+const battlePool = and(live, platform, isBattle)!;
 
 // Statement only: answers (answer spec) and solution are never selected into the response.
 const card = {
@@ -186,8 +188,8 @@ export function publicInputs(spec: Record<string, AnswerSpec>) {
   );
 }
 
-/** `battle` also finds battle questions: pass it only for a student who has already met this one. */
-export async function getPublished(db: Db, id: number, battle = false) {
+/** `hidden` also finds battle questions and teachers' exercises: pass it only after `maySee` said yes. */
+export async function getPublished(db: Db, id: number, hidden = false) {
   const [row] = await db
     .select({
       ...card,
@@ -200,7 +202,7 @@ export async function getPublished(db: Db, id: number, battle = false) {
     .from(exercise)
     .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
     .where(
-      and(eq(exercise.id, id), battle ? live : visible, isNotNull(exerciseVersion.publishedAt)),
+      and(eq(exercise.id, id), hidden ? live : visible, isNotNull(exerciseVersion.publishedAt)),
     );
   if (!row) return null;
   const { body, spec, ...rest } = row;
@@ -212,13 +214,13 @@ export async function getPublished(db: Db, id: number, battle = false) {
 }
 
 /** Server-side only: answer specs (keyed by answerRef) of the published version. Never return this to clients. */
-export async function getPublishedAnswers(db: Db, id: number, battle = false) {
+export async function getPublishedAnswers(db: Db, id: number, hidden = false) {
   const [row] = await db
     .select({ spec: exerciseVersion.answerSpec })
     .from(exercise)
     .innerJoin(exerciseVersion, eq(exerciseVersion.id, exercise.currentVersionId))
     .where(
-      and(eq(exercise.id, id), battle ? live : visible, isNotNull(exerciseVersion.publishedAt)),
+      and(eq(exercise.id, id), hidden ? live : visible, isNotNull(exerciseVersion.publishedAt)),
     );
   return row ? (row.spec as Record<string, AnswerSpec>) : null;
 }
@@ -280,10 +282,8 @@ export async function subjectForVersion(db: Db, versionId: number) {
   return r?.subject;
 }
 
-/** Published, visible exercises of a subject slug with their objective ids (for the adaptive picker). */
-// shortcut: loads every published exercise of the subject; push the candidate filter into SQL when subjects exceed a few thousand exercises.
-/** The versions students see now, for statistics about them. */
-export async function publishedVersions(db: Db) {
+/** The versions students see now, for statistics about them: the platform's own, or those of one teacher. */
+export async function publishedVersions(db: Db, ownerId?: string) {
   const rows = await db
     .select({
       version: exercise.currentVersionId,
@@ -292,10 +292,12 @@ export async function publishedVersions(db: Db) {
       subject: exercise.subject,
     })
     .from(exercise)
-    .where(visible);
+    .where(ownerId ? and(live, eq(exercise.ownerId, ownerId)) : visible);
   return new Map(rows.map(({ version, ...e }) => [version!, e]));
 }
 
+/** Published, visible exercises of a subject slug with their objective ids (for the adaptive picker). */
+// shortcut: loads every published exercise of the subject; push the candidate filter into SQL when subjects exceed a few thousand exercises.
 export async function publishedForSubject(db: Db, subject: string, battle = false) {
   const rows = await db
     .select({
@@ -323,8 +325,8 @@ export async function publishedForSubject(db: Db, subject: string, battle = fals
   }));
 }
 
-/** Whether this version belongs to a battle question, and all versions of the same exercise. */
-export async function battleVersionInfo(db: Db, where: { versionId: number } | { id: number }) {
+/** What decides who may open an exercise, and all versions of it. */
+export async function accessInfo(db: Db, where: { versionId: number } | { id: number }) {
   const [ex] =
     'id' in where
       ? await db.select().from(exercise).where(eq(exercise.id, where.id))
@@ -340,8 +342,27 @@ export async function battleVersionInfo(db: Db, where: { versionId: number } | {
     .select({ id: exerciseVersion.id })
     .from(exerciseVersion)
     .where(eq(exerciseVersion.exerciseId, ex.id));
-  return { battle: ex.tags.includes(BATTLE_TAG), versionIds: versions.map((v) => v.id) };
+  return {
+    id: ex.id,
+    ownerId: ex.ownerId,
+    battle: ex.tags.includes(BATTLE_TAG),
+    versionIds: versions.map((v) => v.id),
+  };
 }
+
+/** Published exercises by id, without battle questions. Titles only: `ownerId` is for the server. */
+export async function cardsOf(db: Db, ids: number[]) {
+  if (!ids.length) return new Map<number, ExerciseCard>();
+  const rows = await db
+    .select({ ...card, ownerId: exercise.ownerId })
+    .from(exercise)
+    .where(and(live, not(isBattle), inArray(exercise.id, ids)));
+  return new Map(rows.map((r) => [r.id, r]));
+}
+type ExerciseCard = Pick<
+  typeof exercise.$inferSelect,
+  'id' | 'slug' | 'title' | 'subject' | 'difficulty' | 'source' | 'tags' | 'ownerId'
+>;
 
 /** Number of battle questions per subject slug. */
 export async function battlePoolSizes(db: Db) {

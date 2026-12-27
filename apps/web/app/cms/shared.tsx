@@ -1,5 +1,7 @@
 import { el } from '@ai-tutor/i18n';
 
+export const isStaff = (role?: string | null) => role === 'admin' || role === 'author';
+
 export type Subject = { slug: string; name: string };
 export type Row = {
   id: number;
@@ -8,6 +10,7 @@ export type Row = {
   difficulty: number;
   status: string;
   updatedAt: string;
+  ownerId?: string | null; // the teacher who sells it
 };
 
 export const statusLabel: Record<string, string> = {

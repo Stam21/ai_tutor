@@ -115,6 +115,7 @@ export async function importDrafts(
   rawQuery: unknown,
   buf: Buffer,
   userId: string,
+  ownerId?: string,
 ): Promise<Result<unknown>> {
   const q = importQuery.safeParse(rawQuery);
   if (!q.success) return { ok: false, status: 400, error: z.flattenError(q.error) };
@@ -156,6 +157,7 @@ export async function importDrafts(
         solution: { steps: [{ markdown: 'Προς συμπλήρωση' }] }, // placeholder: reviewers must write it before publish
       },
       userId,
+      ownerId,
     );
     if (!r.ok) return r;
     drafts.push(r.value);

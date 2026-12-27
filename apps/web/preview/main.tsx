@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import RootLayout from '../app/layout';
 import CmsLayout from '../app/cms/layout';
 import CommunityLayout from '../app/koinotita/layout';
+import MarketLayout from '../app/agora/layout';
 import LysariLayout from '../app/lysari/layout';
 import LysariError from '../app/lysari/error';
 import Loading from '../app/lysari/loading';
@@ -66,7 +67,9 @@ function Page() {
       ? LysariLayout
       : pathname.startsWith('/koinotita')
         ? CommunityLayout
-        : null;
+        : /^\/(agora|didasko)/.test(pathname)
+          ? MarketLayout
+          : null;
   return Layout ? <Layout>{el}</Layout> : el;
 }
 

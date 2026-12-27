@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../db';
 import { AuthorGuard } from '../identity/author.guard';
+import { WriterGuard } from './writer.guard';
 import { ExercisesController } from './exercises.controller';
 import {
   addComment,
@@ -151,6 +152,6 @@ describe('author guard', () => {
   });
 
   it('guards every /cms route via the controller', () => {
-    expect(Reflect.getMetadata('__guards__', ExercisesController)).toContain(AuthorGuard);
+    expect(Reflect.getMetadata('__guards__', ExercisesController)).toContain(WriterGuard);
   });
 });

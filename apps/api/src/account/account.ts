@@ -1,5 +1,6 @@
 import type { Db } from '../db';
 import { eraseUser as eraseCommunity } from '../community/erase';
+import { eraseUser as eraseContent } from '../content/erase';
 import { eraseUser as eraseEvents } from '../events/erase';
 import { eraseUser as eraseGames } from '../games/erase';
 import { eraseUser as eraseIdentity } from '../identity/erase';
@@ -15,5 +16,6 @@ export async function eraseAccount(db: Db, userId: string, fetchFn: typeof fetch
   await eraseProgress(db, userId);
   await eraseEvents(db, userId, fetchFn);
   await eraseMarketplace(db, userId, fetchFn);
+  await eraseContent(db, userId);
   await eraseIdentity(db, userId);
 }

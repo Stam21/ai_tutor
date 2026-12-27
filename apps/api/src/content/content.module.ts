@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/identity.module';
 import { ExercisesController, ImportController } from './exercises.controller';
-import { AuthorGuard } from '../identity/author.guard';
+import { WriterGuard } from './writer.guard';
 import { PublicContentController } from './public.controller';
 import { MediaController, MediaServeController } from './media.controller';
 
@@ -14,6 +14,6 @@ import { MediaController, MediaServeController } from './media.controller';
     MediaController,
     MediaServeController,
   ],
-  providers: [AuthorGuard],
+  providers: [WriterGuard],
 })
 export class ContentModule {}

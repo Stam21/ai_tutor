@@ -5,7 +5,7 @@ const URL = 'http://localhost:4173/ai_tutor/';
 export default defineConfig({
   testDir: 'preview',
   fullyParallel: true,
-  workers: 2,
+  workers: 4, // the cores of a GitHub runner
   use: { baseURL: URL, screenshot: 'on' },
   webServer: {
     command:

@@ -6,14 +6,16 @@ import type { AnswerPayload } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
 import { parseAnswerPayload } from '../content/answer-payload';
 import {
-  battleVersionInfo,
+  accessInfo,
   exerciseIdForVersion,
+  exerciseIdsByVersion,
   getSolution,
   getVersionSpec,
   objectiveIdsForVersion,
   subjectForVersion,
 } from '../content/public';
 import { emit } from '../events/events';
+import { mayOpenSold } from '../marketplace/access';
 import { checkAnswers } from './check';
 import { attempt, reveal, session } from './schema';
 
@@ -89,13 +91,14 @@ async function gradeAttempt(
   }
 }
 
-/** False only for a battle question this user has not met in a battle yet (its attempts are stored by the battle itself). */
+/** False for a battle question this user has not met in a battle yet (its attempts are stored by the battle itself), and for a teacher's exercise they have not bought. */
 export async function maySee(
   db: Db,
   userId: string | undefined,
   what: { versionId: number } | { id: number },
 ) {
-  const info = await battleVersionInfo(db, what);
+  const info = await accessInfo(db, what);
+  if (info?.ownerId) return mayOpenSold(db, userId, info.id, info.ownerId);
   if (!info?.battle) return true;
   if (!userId || !info.versionIds.length) return false;
   const met = await db
@@ -203,6 +206,28 @@ export async function solvedVersionIds(db: Db, userId: string): Promise<number[]
     .from(attempt)
     .where(and(eq(attempt.userId, userId), eq(attempt.correct, true)));
   return rows.map((r) => r.id);
+}
+
+/** Exercise of the user's own attempt. */
+export async function exerciseOfAttempt(db: Db, userId: string, attemptId: number) {
+  const [a] = await db
+    .select({ v: attempt.exerciseVersionId })
+    .from(attempt)
+    .where(and(eq(attempt.id, attemptId), eq(attempt.userId, userId)));
+  return a && exerciseIdForVersion(db, a.v);
+}
+
+/** Exercise ids the user has tried at least once. */
+export async function tried(db: Db, userId: string) {
+  const rows = await db
+    .selectDistinct({ v: attempt.exerciseVersionId })
+    .from(attempt)
+    .where(eq(attempt.userId, userId));
+  const ids = await exerciseIdsByVersion(
+    db,
+    rows.map((r) => r.v),
+  );
+  return new Set(ids.values());
 }
 
 /** Slug of the subject this student practised last; undefined before the first attempt. */

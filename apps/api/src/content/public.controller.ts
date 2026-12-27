@@ -27,7 +27,6 @@ import {
 import { subject } from '../curriculum/schema';
 import { getPublished, listPublished, publicQuery, searchPublished, searchQuery } from './public';
 
-// shortcut: no paid tier exists yet, so all published content is "free" and cacheable; gate it before adding paid content.
 const pub = (res: Response, maxAge: number) =>
   res.setHeader('Cache-Control', `public, max-age=${maxAge}`);
 
@@ -102,9 +101,9 @@ export class PublicContentController {
   ) {
     let ex = await getPublished(this.db, id);
     if (!ex) {
-      // A battle question: only for a student who has met it, and never in a shared cache.
+      // A battle question the student has met, or a teacher's exercise they may open. Never in a shared cache.
       const session = await this.auth.api.getSession({ headers: new Headers(headers) });
-      if (session && (await maySee(this.db, session.user.id, { id })))
+      if (await maySee(this.db, session?.user.id, { id }))
         ex = await getPublished(this.db, id, true);
       if (!ex) throw new NotFoundException();
       res.setHeader('Cache-Control', 'private, no-store');

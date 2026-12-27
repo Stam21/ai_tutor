@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
+import { useMarketOn } from '@/lib/market';
 
 // Desktop account popover (hidden below 768px, where the tab bar sheet takes over).
 export function AccountMenu({
@@ -17,6 +18,7 @@ export function AccountMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const market = useMarketOn();
   const first = name.trim().split(/\s+/)[0] ?? '';
 
   async function signOut() {
@@ -62,6 +64,13 @@ export function AccountMenu({
               </Link>
             )}
           </li>
+          {market && (
+            <li>
+              <Link href="/agora" onClick={() => setOpen(false)}>
+                {el.market.title}
+              </Link>
+            </li>
+          )}
           {canCms && (
             <li>
               <Link href="/cms" onClick={() => setOpen(false)}>

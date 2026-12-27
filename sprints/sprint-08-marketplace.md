@@ -43,3 +43,29 @@
 - Tax and legal: get a Greek accountant/lawyer to sign off on the invoicing and DAC7 flow before launch.
 - Low-quality content harms the brand. Keep the review gate and use ratings.
 - Public-school teachers are restricted by law from paid private tutoring. Get legal advice on whether selling content counts as tutoring or as authorship income (πνευματικά δικαιώματα), and have teachers declare their status at onboarding.
+
+## Design decisions
+
+- Everything is built behind `MARKETPLACE` (off in production) with the tax model above as an assumption. What people have to do before opening is in `docs/marketplace.md`.
+- A teacher's exercise is a normal exercise with an owner. Lists, search, the adaptive picker and battles leave it out; one function decides who may open it.
+- No teacher role: approval is a row in `marketplace.teacher`, so a parent who sells keeps the pages about their children.
+- Left out until someone asks: PDF attachments, bundles in the subscription, signed picture addresses, a myDATA connection (the number is typed in).
+
+## Task Tracker
+
+### S08-T01 Marketplace, switched off
+- Status: done
+- Owner: backend, frontend
+- Depends on: -
+- Acceptance criteria:
+  - An adult applies, an administrator approves, and the teacher writes exercises, packs and roadmaps that staff review before sale.
+  - Someone who has not bought a product opens only its samples, on the pages and through the API.
+  - An adult or a linked parent pays once. Repeated webhooks credit nobody twice, and refunds and disputes close the exercises.
+  - Buyers rate, teachers see sales and results from 10 students up, administrators see sales, missing receipts and yearly income.
+
+### S08-T02 Open it
+- Status: blocked (accountant, lawyer, Stripe Connect account, reviewers)
+- Owner: product
+- Depends on: S08-T01
+- Acceptance criteria:
+  - The steps in `docs/marketplace.md` are done, and a test purchase with real Stripe test keys passes.

@@ -18,7 +18,7 @@ import {
 import type { IncomingMessage } from 'node:http';
 import { DB } from '../db.module';
 import type { Db } from '../db';
-import { AuthorGuard } from '../identity/author.guard';
+import { WriterGuard } from './writer.guard';
 import {
   addComment,
   createExercise,
@@ -44,7 +44,8 @@ async function readUpload(req: IncomingMessage) {
   return Buffer.concat(chunks);
 }
 
-const uid = (req: { user: { id: string } }) => req.user.id;
+type Req = { user: { id: string }; ownerId?: string };
+const uid = (req: Req) => req.user.id;
 
 export function unwrap<T>(r: Result<T>): T {
   if (r.ok) return r.value;
@@ -56,29 +57,26 @@ export function unwrap<T>(r: Result<T>): T {
 
 // Raw-body upload: POST /api/cms/import?format=docx|tex&subject=...; body is the file bytes.
 @Controller('cms/import')
-@UseGuards(AuthorGuard)
+@UseGuards(WriterGuard)
 export class ImportController {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  @Post() async import(
-    @Query() q: unknown,
-    @Req() req: IncomingMessage & { user: { id: string } },
-  ) {
-    return importDrafts(this.db, q, await readUpload(req), uid(req)).then(unwrap);
+  @Post() async import(@Query() q: unknown, @Req() req: IncomingMessage & Req) {
+    return importDrafts(this.db, q, await readUpload(req), uid(req), req.ownerId).then(unwrap);
   }
 }
 
 @Controller('cms/exercises')
-@UseGuards(AuthorGuard)
+@UseGuards(WriterGuard)
 export class ExercisesController {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  @Post() create(@Body() raw: unknown, @Req() req: never) {
-    return createExercise(this.db, raw, uid(req)).then(unwrap);
+  @Post() create(@Body() raw: unknown, @Req() req: Req) {
+    return createExercise(this.db, raw, uid(req), req.ownerId).then(unwrap);
   }
 
-  @Get() list(@Query() q: unknown) {
-    return listExercises(this.db, q).then(unwrap);
+  @Get() list(@Query() q: unknown, @Req() req: Req) {
+    return listExercises(this.db, q, req.ownerId).then(unwrap);
   }
 
   @Get(':id') async get(@Param('id', ParseIntPipe) id: number) {
