@@ -391,6 +391,10 @@ function auth(path: string, body: Json): Reply {
     };
     return [200, { token: 't', user: state.user }];
   }
+  if (path === '/reset-password' && body.token === 'expired')
+    return [400, { code: 'INVALID_TOKEN' }];
+  if (['/request-password-reset', '/reset-password', '/send-verification-email'].includes(path))
+    return [200, { status: true }];
   if (path === '/sign-in/social') {
     setPersona('profile');
     return [200, { redirect: true, url: `${import.meta.env.BASE_URL}sinexeia-profilou` }];

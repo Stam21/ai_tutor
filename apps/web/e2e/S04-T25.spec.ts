@@ -120,7 +120,7 @@ test('student practices, sees mastery and a weak pick; parent sees the child and
   const token = () =>
     fs
       .readFileSync(API_LOG, 'utf8')
-      .match(new RegExp(`to=${parentEmail}[\\s\\S]*?token=([\\w-]+)`))?.[1];
+      .match(new RegExp(`to=${parentEmail}[\\s\\S]*?goneis/syndesi\\?token=([\\w-]+)`))?.[1];
   await expect.poll(token).toBeTruthy();
   expect(
     (await parent.request.post('/api/parent-link/accept', { data: { token: token() } })).ok(),

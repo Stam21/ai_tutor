@@ -47,7 +47,7 @@ async function setup(page: Page, browser: Browser, kids: { name: string; premium
       [
         ...fs
           .readFileSync(API_LOG, 'utf8')
-          .matchAll(new RegExp(`to=${parentEmail}[\\s\\S]*?token=([\\w-]+)`, 'g')),
+          .matchAll(new RegExp(`to=${parentEmail}[\\s\\S]*?goneis/syndesi\\?token=([\\w-]+)`, 'g')),
       ][kids.indexOf(k)]?.[1];
     await expect.poll(find).toBeTruthy();
     expect(

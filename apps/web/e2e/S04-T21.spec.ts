@@ -49,7 +49,7 @@ async function requestToken(child: Page, parentEmail: string) {
   const find = () =>
     fs
       .readFileSync(API_LOG, 'utf8')
-      .match(new RegExp(`to=${parentEmail}[\\s\\S]*?token=([\\w-]+)`))?.[1];
+      .match(new RegExp(`to=${parentEmail}[\\s\\S]*?goneis/syndesi\\?token=([\\w-]+)`))?.[1];
   await expect.poll(find).toBeTruthy();
   return find()!;
 }

@@ -57,4 +57,9 @@
 - Depends on: S01
 - Acceptance: behind Vercel and Render, sign-in limits count each visitor and each email separately (before: 3 sign-ins per 10 seconds for the whole site). The address is not stored. Every page sends headers against framing, type sniffing and referrer leaks. Sign-in errors are in Greek.
 
+### S10-T03: Forgotten password, confirmed email
+- Owner: backend and frontend
+- Depends on: S10-T02
+- Acceptance: a one-hour link by email sets a new password, works once and signs out every device. The answer is the same when no account has the address. A new account gets a link that confirms its address, and the account page can send it again. At most 5 of each an hour per address. Signing in works without confirmation; notices and digests go to confirmed addresses only.
+
 The rest of this sprint needs the real infrastructure (load at national scale, recovery drill, alerts), an outside tester, or a decision by the team.
