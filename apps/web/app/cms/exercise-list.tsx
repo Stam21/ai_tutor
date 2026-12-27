@@ -13,7 +13,8 @@ export function ExerciseList() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [error, setError] = useState('');
   const [importOpen, setImportOpen] = useState(false);
-  const staff = isStaff(authClient.useSession().data?.user.role);
+  const role = authClient.useSession().data?.user.role;
+  const staff = isStaff(role);
   const market = useMarketOn();
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -72,6 +73,11 @@ export function ExerciseList() {
               <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/poiotita">
                 {el.cmsQuality.title}
               </Link>
+              {role === 'admin' && (
+                <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/arithmoi">
+                  {el.numbers.title}
+                </Link>
+              )}
               {market && (
                 <Link className="btn secondary" style={{ minHeight: 44 }} href="/cms/agora">
                   {el.market.desk.title}

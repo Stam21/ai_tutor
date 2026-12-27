@@ -497,6 +497,59 @@ function tutor(body: Json): Reply {
   return [200, { id: 1, text: SAMPLE[kind], helpful: null, distress: false }];
 }
 
+function suggestions(): Reply {
+  if (state.persona !== 'student') return [200, {}];
+  const math = fixtures.trees.find((t) => t.slug === 'math')!;
+  const { id, title } = math.books[0].chapters[1];
+  return [
+    200,
+    {
+      battle: { slug: 'math', subject: math.name, chapter: { id, title } },
+      room: { id: 'analysi', title: ESCAPE_DRAFTS[0].draft.title },
+    },
+  ];
+}
+
+function numbers(q: URLSearchParams): Reply {
+  const days = Number(q.get('days') ?? 90);
+  const of = (x: number) => Math.round((x * days) / 90);
+  const month = (ago: number) => {
+    const d = new Date();
+    return new Date(Date.UTC(d.getFullYear(), d.getMonth() - ago, 15)).toISOString().slice(0, 7);
+  };
+  const students = [0, 0, 38, 61, 97, 142, 171, 120, 64, 188, 263, 311];
+  return [
+    200,
+    {
+      days,
+      funnel: {
+        ...{ joined: of(420), ready: of(388), tried: of(301), returned: of(196), regular: of(88) },
+        ...{ paid: of(19), of1: of(415), kept1: of(203), of7: of(377), kept7: of(141) },
+        ...{ of30: of(268), kept30: of(71) },
+      },
+      features: [
+        { feature: 'practice', students: of(290) },
+        { feature: 'battles', students: of(167) },
+        { feature: 'escape', students: of(74) },
+        { feature: 'community', students: of(52) },
+        { feature: 'explanations', students: of(41) },
+        { feature: 'market', students: of(12) },
+      ],
+      ...{ active: of(312), subscribers: 34 },
+      money: { sales: of(12), cents: of(13_800), feeCents: of(2760), refunds: 1 },
+      months: students.map((n, i) => ({
+        ...{ month: month(11 - i), students: n, exercises: n * 23 },
+        cents: i < 8 ? 0 : (i - 7) * 2300,
+      })),
+      test: {
+        withIt: { students: 158, mean: 27.4 },
+        without: { students: 154, mean: 24.1 },
+        sure: false,
+      },
+    },
+  ];
+}
+
 function progress(path: string, q: URLSearchParams): Reply {
   const uid = state.user!.id;
   if (path === '/me') return [200, { xp: 340, level: 3, streak: 4, badges: ['first_exercise'] }];
@@ -940,6 +993,8 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
       ...{ title: `${x.title} (παραλλαγή)`, slug: `v${Date.now()}`, body: content, solution },
     });
   }
+  if (path === '/progress/suggestions') return suggestions();
+  if (path === '/cms/numbers') return state.user.role === 'admin' ? numbers(q) : fail(403);
   if (path.startsWith('/progress/')) return progress(path.slice(9), q);
   if (path.startsWith('/billing/')) return billing(method, path.slice(8), q, body);
   if (path.startsWith('/cms/escape-rooms') && isStaff())
