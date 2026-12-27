@@ -949,6 +949,7 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   const open = content(path, q);
   if (open) return open;
   if (path.startsWith('/games/')) return games(path.slice(6), q);
+  if (path === '/health') return [200, { status: 'ok' }];
   if (path === '/consent/confirm') return [200, { ok: true }];
   const isStaff = () => state.user?.role === 'author' || state.user?.role === 'admin';
   if (path === '/market-state') return [200, { on: true }];

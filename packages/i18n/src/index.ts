@@ -1,5 +1,6 @@
 // All UI strings (el-GR). Keys for classes/groups must match the codes the API validates.
 import { community } from './community';
+import { help } from './help';
 import { market } from './market';
 import { numbers } from './numbers';
 import { tutor } from './tutor';
@@ -1013,6 +1014,7 @@ export const el = {
   },
   community,
   market,
+  help,
   numbers,
   tutor,
 } as const;

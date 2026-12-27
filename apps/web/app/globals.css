@@ -3083,3 +3083,30 @@ html {
   min-height: 44px;
   font-weight: 700;
 }
+/* help page */
+.faq {
+  display: grid;
+  gap: var(--s4);
+
+  > section {
+    display: grid;
+    gap: var(--s3);
+  }
+  h2,
+  p {
+    margin: 0;
+  }
+  details {
+    padding: 0;
+  }
+  summary {
+    min-height: 48px;
+    padding: var(--s3) var(--s4);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  details p {
+    max-width: 44rem;
+    padding: 0 var(--s4) var(--s4);
+  }
+}

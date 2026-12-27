@@ -17,6 +17,7 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['guest', 'neos-kodikos', el.newPassword.title],
   ['guest', 'neos-kodikos?token=abc', el.newPassword.title],
   ['guest', 'epivevaiosi-email', el.confirmEmail.title],
+  ['guest', 'voitheia', el.help.title],
   ['guest', 'oroi', el.legal.terms],
   ['guest', 'aporrito', el.legal.privacy],
   ['guest', 'goneis/epivevaiosi?token=abc', ''],

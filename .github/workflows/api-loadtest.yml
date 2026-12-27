@@ -1,0 +1,49 @@
+name: API load test
+# Students practising against the built API and a real Postgres with half a million attempts, all on one runner.
+on:
+  workflow_dispatch:
+    inputs:
+      students: { description: Students at the same time, default: '2000' }
+  pull_request:
+    paths: ['apps/api/loadtest/**', .github/workflows/api-loadtest.yml]
+permissions: { contents: read }
+concurrency: { group: 'api-loadtest-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  api-loadtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: |
+          docker run -d --name db --network host -e POSTGRES_PASSWORD=postgres postgres:17 \
+            -c shared_preload_libraries=pg_stat_statements -c shared_buffers=1GB
+          for i in $(seq 1 30); do docker exec db pg_isready -h localhost -U postgres && break; sleep 1; done
+          docker exec db psql -h localhost -U postgres -c 'create extension pg_stat_statements'
+      - run: npm run bank:import -w api
+      - run: node loadtest/seed.ts
+        working-directory: apps/api
+      - name: start the API
+        run: |
+          FREE_DAILY_CHECKS=1000000 node dist/main.js > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS localhost:4000/api/health && exit 0; sleep 1; done
+          cat /tmp/api.log; exit 1
+        working-directory: apps/api
+        env: { NODE_ENV: production, RESEND_API_KEY: dummy, EMAIL_FROM: ci@example.com }
+      - run: docker exec db psql -h localhost -U postgres -c 'select pg_stat_statements_reset()'
+      - run: |
+          docker run --rm --network host -v "$PWD/apps/api/loadtest:/t:ro" -e VUS="$VUS" \
+            grafana/k6:1.0.0 run --quiet /t/practice.js
+        env: { VUS: "${{ inputs.students || '2000' }}" }
+      - name: slowest queries
+        if: always()
+        run: |
+          docker exec db psql -h localhost -U postgres -c "select calls, round(mean_exec_time::numeric, 1) mean_ms,
+            round(total_exec_time) total_ms, left(regexp_replace(query, '\s+', ' ', 'g'), 220) query
+            from pg_stat_statements order by total_exec_time desc limit 15"
+          tail -20 /tmp/api.log

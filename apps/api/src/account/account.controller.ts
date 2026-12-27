@@ -47,6 +47,7 @@ export class AccountController {
     if (role === 'author' || role === 'admin') throw new ConflictException('STAFF_ACCOUNT');
     try {
       await eraseAccount(this.db, session.user.id);
+      this.log.log(`account erased id=${session.user.id}`); // a restored backup has it again: docs/runbook.md
     } catch (e) {
       this.log.error(`erasure failed: ${(e as Error).message}`);
       throw new InternalServerErrorException();
