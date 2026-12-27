@@ -44,7 +44,9 @@ test('a pack: samples are open, the rest opens after the purchase', async ({ pag
   // someone else still cannot open it, on the page or through the API
   await as(page, 'maria', pack);
   await expect(contents.getByRole('link')).toHaveCount(2);
-  expect((await page.goto(paid))!.status()).toBe(404);
+  await page.goto(paid);
+  await expect(page.getByText(el.lysari.notFound)).toBeVisible();
+  await expect(page.getByTestId('part-a')).toHaveCount(0);
   expect((await page.request.get(`/api/exercises/${paid.split('/').pop()}`)).status()).toBe(404);
 });
 
