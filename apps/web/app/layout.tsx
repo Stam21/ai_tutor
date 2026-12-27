@@ -23,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/lysari">{el.nav.lysari}</Link>
             <Link href="/monomaxies">{el.nav.battles}</Link>
             <Link href="/apodrasi">{el.nav.escape}</Link>
+            <Link href="/voitheia">{el.help.title}</Link>
             <Link href="/oroi">{el.legal.terms}</Link>
             <Link href="/aporrito">{el.legal.privacy}</Link>
           </div>

@@ -236,7 +236,7 @@ export async function lastSubject(db: Db, userId: string) {
     .select({ v: attempt.exerciseVersionId })
     .from(attempt)
     .where(eq(attempt.userId, userId))
-    .orderBy(desc(attempt.id))
+    .orderBy(desc(attempt.createdAt), desc(attempt.id)) // the order of an index
     .limit(1);
   return a && subjectForVersion(db, a.v);
 }

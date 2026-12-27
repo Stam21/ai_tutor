@@ -108,6 +108,11 @@ export function TabBar({ signedIn, canCms }: { signedIn: boolean; canCms: boolea
               </Link>
             </li>
             <li>
+              <Link href="/voitheia" onClick={() => dlg.current?.close()}>
+                {el.help.title}
+              </Link>
+            </li>
+            <li>
               <Link href="/oroi" onClick={() => dlg.current?.close()}>
                 {el.legal.terms}
               </Link>

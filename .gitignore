@@ -11,3 +11,4 @@ next-env.d.ts
 
 .claude/agent-control/
 .claude/worktrees/
+apps/api/loadtest/data.json
