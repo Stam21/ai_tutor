@@ -44,6 +44,10 @@ export function ProductEditor({ id, kind }: { id: number | null; kind: Kind }) {
   );
 }
 
+type State = { busy?: boolean; ok?: string; error?: string; needs?: string[] };
+// A new product moves to its own address after the first save, with a new form: this takes the refusal along.
+let carried: State | undefined;
+
 function Form({
   saved,
   start,
@@ -57,12 +61,10 @@ function Form({
   const [p, setP] = useState(start);
   const [price, setPrice] = useState((start.priceCents / 100).toFixed(2).replace('.', ','));
   const [titles, setTitles] = useState<Record<string, string>>(saved?.titles ?? {});
-  const [state, setState] = useState<{
-    busy?: boolean;
-    ok?: string;
-    error?: string;
-    needs?: string[];
-  }>({});
+  const [state, setState] = useState<State>(carried ?? {});
+  useEffect(() => {
+    carried = undefined;
+  }, []);
   const [stopping, setStopping] = useState(false);
   const { data: subjects } = useJson<Subject[]>('/api/subjects');
   const set = (change: Partial<ProductBody>) => {
@@ -91,7 +93,9 @@ function Form({
     const r = await send('POST', `/market/teacher/products/${id}/move`, { to });
     if (r.ok) return true;
     const needs = [...new Set(r.issues)].filter((k) => T.needs[k]);
-    setState(needs.length ? { needs } : { error: r.error });
+    const refused = needs.length ? { needs } : { error: r.error };
+    setState(refused);
+    if (!saved) carried = refused;
     return false;
   }
   async function submit(e: React.FormEvent) {
