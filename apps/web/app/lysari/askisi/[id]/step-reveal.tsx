@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { el } from '@ai-tutor/i18n';
+import { Explain } from './explain';
 import { LimitReachedDialog } from './limit-dialog';
 import { Rich } from '../../../exercise-renderer';
 
@@ -14,10 +15,12 @@ export function StepReveal({
   attemptId,
   anon,
   counts,
+  tutor,
 }: {
   attemptId: number | null;
   anon: boolean;
   counts: MutableRefObject<{ hints: number; steps: number }>;
+  tutor: boolean;
 }) {
   const [hint, setHint] = useState<{ text?: string; none?: boolean } | null>(null);
   const [steps, setSteps] = useState<string[]>([]);
@@ -189,6 +192,7 @@ export function StepReveal({
             <p>
               <Rich src={m} />
             </p>
+            {tutor && attemptId !== null && <Explain ask={{ kind: 'step', attemptId, step: i }} />}
           </li>
         ))}
       </ol>

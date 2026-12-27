@@ -1,4 +1,5 @@
 'use client';
+import { Explain } from './explain';
 import { el } from '@ai-tutor/i18n';
 import type { AnswerPayload } from '@ai-tutor/content-schema';
 import { Rich } from '../../../exercise-renderer';
@@ -288,7 +289,17 @@ export type Free = {
   save: 'idle' | 'saving' | 'saved' | 'error';
 };
 
-export function RevealPanel({ part, f, onRetry }: { part: string; f: Free; onRetry: () => void }) {
+export function RevealPanel({
+  part,
+  f,
+  onRetry,
+  tutor,
+}: {
+  part: string;
+  f: Free;
+  onRetry: () => void;
+  tutor: boolean;
+}) {
   const id = `reveal-title-${part}`;
   return (
     <section
@@ -323,6 +334,9 @@ export function RevealPanel({ part, f, onRetry }: { part: string; f: Free; onRet
             ))}
           </ul>
           <p className="hint">{el.answer.revealNote}</p>
+          {tutor && f.attemptId && (
+            <Explain key={f.attemptId} ask={{ kind: 'feedback', attemptId: f.attemptId, part }} />
+          )}
         </>
       )}
     </section>

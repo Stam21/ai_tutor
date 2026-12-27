@@ -18,6 +18,7 @@ import {
   isBattleBody,
   type AnswerSpec,
   type Block,
+  type ExerciseBody,
   type Solution,
 } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
@@ -232,6 +233,19 @@ export async function getSolution(db: Db, versionId: number) {
     .from(exerciseVersion)
     .where(eq(exerciseVersion.id, versionId));
   return row ? (row.s as Solution) : null;
+}
+
+/** Server-side only, answers included: an exact version for the AI explanations. */
+export async function versionForTutor(db: Db, versionId: number) {
+  const [r] = await db
+    .select({
+      ...{ title: exercise.title, ownerId: exercise.ownerId },
+      ...{ body: exerciseVersion.body, solution: exerciseVersion.solution },
+    })
+    .from(exerciseVersion)
+    .innerJoin(exercise, eq(exercise.id, exerciseVersion.exerciseId))
+    .where(eq(exerciseVersion.id, versionId));
+  return r ? { ...r, body: r.body as ExerciseBody, solution: r.solution as Solution } : null;
 }
 
 /** Server-side only: answer specs of an exact version (reveal endpoint only). */

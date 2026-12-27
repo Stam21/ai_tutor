@@ -15,7 +15,9 @@ import {
   type SelfAssess,
   type Value,
 } from './answer-inputs';
+import { Explain } from './explain';
 import { StepReveal } from './step-reveal';
+import { useTutorOn } from '../../../../lib/tutor';
 import { timeSpentMs } from '../../../../lib/attempt-time';
 import { drain, enqueue, type QueuedAttempt } from '../../../../lib/attempt-queue';
 import { LimitReachedDialog, limitKind, type LimitKind } from './limit-dialog';
@@ -66,6 +68,7 @@ export function Player({
     window.addEventListener('online', flush);
     return () => window.removeEventListener('online', flush);
   }, []);
+  const tutor = useTutorOn(exerciseId);
   const summaryRef = useRef<HTMLParagraphElement>(null);
   const errRef = useRef<HTMLDivElement>(null);
 
@@ -299,10 +302,20 @@ export function Player({
           <div id={`fb-${p.ref}`} tabIndex={-1} role="status" data-testid={`fbwrap-${p.ref}`}>
             {results?.[p.ref] && <PartFeedback id={p.ref} verdict={results[p.ref]} />}
           </div>
+          {tutor && results?.[p.ref] === 'incorrect' && attemptId !== null && (
+            <Explain
+              key={JSON.stringify(vals[p.ref])}
+              ask={{
+                ...{ kind: 'mistake', attemptId },
+                answers: { [p.ref]: toPayload(inputs[p.ref], vals[p.ref])! },
+              }}
+            />
+          )}
           {free[p.ref] && (
             <RevealPanel
               part={p.ref}
               f={free[p.ref]}
+              tutor={tutor}
               onRetry={() =>
                 submitFree(
                   p.ref,
@@ -321,6 +334,7 @@ export function Player({
       ))}
       <StepReveal
         counts={counts}
+        tutor={tutor}
         key={attemptId ?? 'none'}
         attemptId={attemptId}
         anon={err === 'login'}
