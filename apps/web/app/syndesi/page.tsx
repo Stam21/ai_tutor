@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { el } from '@ai-tutor/i18n';
 import { AuthShell } from '../auth-shell';
 import { SocialButtons } from '../social-buttons';
@@ -50,6 +51,9 @@ export default function SignIn() {
           {el.form.submitSignIn}
         </button>
       </form>
+      <p>
+        <Link href="/neos-kodikos">{el.newPassword.forgot}</Link>
+      </p>
     </AuthShell>
   );
 }

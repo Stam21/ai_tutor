@@ -10,6 +10,8 @@ import { parseAccountType, validateProfile } from './profile';
 import * as schema from './schema';
 
 const SIGN_INS_PER_EMAIL = 10; // a minute, from any address
+const LINKS_PER_EMAIL = 5; // an hour, of each kind
+const MAILS_LINK = ['/request-password-reset', '/send-verification-email'];
 
 export function createAuth(
   db: Db,
@@ -17,6 +19,9 @@ export function createAuth(
   secondaryStorage?: SecondaryStorage,
 ) {
   const webUrl = WEB_URL();
+  // Not awaited: the answer must take as long, and be the same, when no account has this address. The sender logs failures.
+  const mail = async (to: string, subject: string, text: string) =>
+    void sendEmail(to, subject, text).catch(() => undefined);
   return betterAuth({
     baseURL: webUrl, // the web app proxies /api/* to us, so cookies live on the web origin
     secret: process.env.BETTER_AUTH_SECRET,
@@ -32,9 +37,35 @@ export function createAuth(
       customRules: {
         '/sign-in/*': { window: 60, max: 40 },
         '/sign-up/*': { window: 60, max: 40 },
+        '/request-password-reset': { window: 60, max: 20 },
+        '/send-verification-email': { window: 60, max: 20 },
       },
     },
-    emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 8,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: ({ user, token }) =>
+        mail(
+          user.email,
+          'Νέος κωδικός',
+          `Ζήτησες νέο κωδικό για τον λογαριασμό σου. Διάλεξέ τον εδώ:\n${webUrl}/neos-kodikos?token=${token}\n\n` +
+            'Ο σύνδεσμος λήγει σε μία ώρα. Αν δεν το ζήτησες εσύ, αγνόησε αυτό το μήνυμα: ο κωδικός σου μένει ίδιος.',
+        ),
+    },
+    // An address that nobody has confirmed gets no notices and no digests (emailsOf). Signing in works without it.
+    emailVerification: {
+      sendOnSignUp: true,
+      expiresIn: 7 * 24 * 60 * 60,
+      sendVerificationEmail: ({ user, token }) =>
+        mail(
+          user.email,
+          'Επιβεβαίωσε το email σου',
+          `Πάτησε τον σύνδεσμο για να επιβεβαιώσεις ότι το email είναι δικό σου:\n` +
+            `${webUrl}/api/auth/verify-email?token=${token}&callbackURL=%2Fepivevaiosi-email\n\n` +
+            'Ο σύνδεσμος λήγει σε 7 ημέρες. Αν δεν έφτιαξες εσύ λογαριασμό, αγνόησε αυτό το μήνυμα.',
+        ),
+    },
     // Providers stay off unless their credentials are in the environment.
     socialProviders: {
       ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -68,13 +99,17 @@ export function createAuth(
     hooks: {
       // Consent inputs are sign-up only (input:false would also block sign-up); a student must not edit them later.
       before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path === '/sign-in/email' && ctx.context.rateLimit.enabled) {
+        const link = MAILS_LINK.includes(ctx.path);
+        if ((ctx.path === '/sign-in/email' || link) && ctx.context.rateLimit.enabled) {
           // shortcut: needs Redis (production has it), add a memory counter if it ever runs without
           const email = String(ctx.body?.email ?? '')
             .trim()
             .toLowerCase();
-          const n = await secondaryStorage?.increment?.(`sign-in:${email}`, 60);
-          if (n && n > SIGN_INS_PER_EMAIL)
+          const n = await secondaryStorage?.increment?.(
+            `${link ? ctx.path.slice(1) : 'sign-in'}:${email}`,
+            link ? 3600 : 60,
+          );
+          if (n && n > (link ? LINKS_PER_EMAIL : SIGN_INS_PER_EMAIL))
             throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many sign-in attempts' });
         }
         if (ctx.path !== '/update-user') return;

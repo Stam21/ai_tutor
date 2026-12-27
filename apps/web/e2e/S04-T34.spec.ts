@@ -56,7 +56,7 @@ test('linked child is listed', async ({ page, browser }) => {
   const find = () =>
     fs
       .readFileSync(API_LOG, 'utf8')
-      .match(new RegExp(`to=${parentEmail}[\\s\\S]*?token=([\\w-]+)`))?.[1];
+      .match(new RegExp(`to=${parentEmail}[\\s\\S]*?goneis/syndesi\\?token=([\\w-]+)`))?.[1];
   await expect.poll(find).toBeTruthy();
   const a = await page.request.post('/api/parent-link/accept', { data: { token: find() } });
   expect(a.ok()).toBeTruthy();
