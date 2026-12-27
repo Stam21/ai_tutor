@@ -10,6 +10,7 @@ import { EventsModule } from './events/events.module';
 import { ProgressModule } from './progress/progress.module';
 import { GamesModule } from './games/games.module';
 import { CommunityModule } from './community/community.module';
+import { InsightsModule } from './insights/insights.module';
 import { TutorModule } from './tutor/tutor.module';
 import { AccountModule } from './account/account.module';
 
@@ -26,6 +27,7 @@ import { AccountModule } from './account/account.module';
     GamesModule,
     CommunityModule,
     TutorModule,
+    InsightsModule,
     AccountModule,
   ],
   controllers: [HealthController],

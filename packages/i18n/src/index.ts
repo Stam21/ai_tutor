@@ -1,6 +1,7 @@
 // All UI strings (el-GR). Keys for classes/groups must match the codes the API validates.
 import { community } from './community';
 import { market } from './market';
+import { numbers } from './numbers';
 import { tutor } from './tutor';
 
 export const el = {
@@ -53,6 +54,11 @@ export const el = {
     battles: '7 ερωτήσεις με χρόνο, ένας εναντίον ενός.',
     escape: 'Λύστε μαζί πέντε προβλήματα και ανοίξτε την πόρτα.',
     continue: 'Συνέχισε στο Λυσάρι',
+    alsoTitle: 'Ταιριάζει με όσα διαβάζεις',
+    alsoBattle: (subject: string, chapter?: string) =>
+      `Μονομαχία: ${chapter ? `${subject}, ${chapter}` : subject}`,
+    alsoRoom: (title: string) => `Απόδραση: ${title}`,
+    alsoProduct: (title: string) => `Από την Αγορά: ${title}`,
   },
   landing: {
     title: 'Προς το 20, μία άσκηση τη φορά',
@@ -985,5 +991,6 @@ export const el = {
   },
   community,
   market,
+  numbers,
   tutor,
 } as const;

@@ -67,6 +67,7 @@ export const PAGES: [persona: string, path: string, text: string][] = [
   ['teacher', 'didasko/proion/2', 'Ανάλυση σε τρεις εβδομάδες'],
   ['teacher', 'cms', el.cms.title],
   ['admin', 'cms/agora', el.market.desk.title],
+  ['admin', 'cms/arithmoi', el.numbers.title],
   ['student', 'katataxi', el.gamification.title],
   ['student', 'logariasmos', el.account.title],
   ['student', 'syndromi', el.billing.title],

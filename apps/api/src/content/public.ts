@@ -277,6 +277,18 @@ export async function objectiveIdsForVersion(db: Db, versionId: number) {
   return rows.map((r) => r.id);
 }
 
+/** Objective ids of each exercise. */
+export async function objectiveIdsByExercise(db: Db, ids: number[]) {
+  const out = new Map<number, number[]>();
+  if (!ids.length) return out;
+  const rows = await db
+    .select()
+    .from(exerciseObjective)
+    .where(inArray(exerciseObjective.exerciseId, ids));
+  for (const r of rows) out.set(r.exerciseId, [...(out.get(r.exerciseId) ?? []), r.objectiveId]);
+  return out;
+}
+
 /** Exercise id that owns this version (practice events). */
 export async function exerciseIdForVersion(db: Db, versionId: number) {
   const [r] = await db

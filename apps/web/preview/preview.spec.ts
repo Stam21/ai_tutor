@@ -140,6 +140,24 @@ test('an author gets a draft with other numbers, and sees how useful the explana
   await expect(page.getByTestId('tutor-report')).toContainText('77%');
 });
 
+test('an administrator reads the numbers, an author does not', async ({ page }) => {
+  const T = el.numbers;
+  await as(page, 'admin', 'cms/arithmoi');
+  await expect(page.locator('.nums-tiles').first()).toContainText('312');
+  await page.getByLabel(T.period).selectOption('30');
+  await expect(page.locator('.nums-tiles').first()).toContainText('104');
+  await page.getByText(T.months.table).click();
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(13);
+  await as(page, 'author', 'cms/arithmoi');
+  await expect(page.getByRole('alert')).toContainText(T.forbidden);
+});
+
+test('the home page suggests a battle in the weakest chapter', async ({ page }) => {
+  await as(page, 'student');
+  await page.getByTestId('also').getByRole('link').first().click();
+  await expect(page).toHaveURL(/monomaxies\?mathima=math&kefalaio=\d+/);
+});
+
 test('a formula in another form than the key is right', async ({ page }) => {
   await as(page, 'student', 'lysari/askisi/1');
   const field = page.getByTestId('part-a').locator('math-field');

@@ -3061,3 +3061,25 @@ html {
   font: 800 20px var(--display);
   color: var(--fg);
 }
+/* suggestions on the home page */
+.also {
+  margin-top: var(--s4);
+  border-radius: 28px;
+  padding: var(--s5);
+}
+.also h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted);
+}
+.also ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.also a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
