@@ -327,3 +327,18 @@ export async function revealFor(
   if (!ins.length) return { status: 409, message: 'Concurrent reveal, retry' };
   return { status: 200, body: { step: n + 1, total: steps.length, markdown: steps[n].markdown } };
 }
+
+/** What the AI explanations need to know about the user's own attempt. */
+export async function attemptForTutor(db: Db, userId: string, attemptId: number) {
+  const [a] = await db
+    .select({ versionId: attempt.exerciseVersionId, answer: attempt.answer })
+    .from(attempt)
+    .where(and(eq(attempt.id, attemptId), eq(attempt.userId, userId)));
+  if (!a) return null;
+  const seen = await db
+    .select({ level: reveal.level })
+    .from(reveal)
+    .where(eq(reveal.attemptId, attemptId));
+  const steps = seen.filter((r) => r.level === 'next_step').length;
+  return { ...a, stepsSeen: seen.some((r) => r.level === 'full') ? Infinity : steps };
+}

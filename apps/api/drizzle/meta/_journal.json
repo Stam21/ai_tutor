@@ -162,6 +162,13 @@
       "when": 1798329828908,
       "tag": "0022_marketplace",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798330932596,
+      "tag": "0023_ai_tutor",
+      "breakpoints": true
     }
   ]
 }

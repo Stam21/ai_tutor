@@ -38,7 +38,7 @@
 
 ## Design decisions
 
-- **Only the parts that need no contract are built now.** The AI tutor needs a provider, a data processing agreement and a budget. Redpanda, dbt and Metabase wait for traffic that Postgres cannot handle.
+- **What needs a contract is built but off.** The AI tutor starts when a provider key is set (`docs/ai-tutor.md`). It waits for a data processing agreement and a budget. Redpanda, dbt and Metabase wait for traffic that Postgres cannot handle.
 - **Exercise quality comes from first tries** of at least 10 different students, straight from Postgres. Nothing is shown below that number.
 - **The study plan is not stored.** It is worked out on every visit, so it always fits what the student has done. The exam date is an estimate until the student changes it, and stays in their browser.
 
@@ -66,3 +66,12 @@ Acceptance criteria:
 - Every bank exercise has its own hint, which points the way and gives no answer. The gate fails without one.
 - The hint button shows it after the first attempt, and the use is recorded. Authors can write one in the CMS.
 - The home page shows the next exercise in the subject practised last. A new student sees no card.
+
+### S09-T04 — AI explanations, off without a provider key
+Owner: backend and frontend. Depends on: S09-T03.
+Acceptance criteria:
+- An opened step, a wrong answer and a written answer can be explained, from the official solution. The right answer is never given away, and nothing is marked.
+- No name or id of the student is sent. Written answers with a phone number or an email are refused.
+- A daily limit per student and a daily ceiling for everybody. The same question is written once.
+- Students vote whether it helped, and the content team sees the result. Words of one student are shown to nobody else and are erased with the account.
+- Authors get a variant of an exercise as a draft. Without a key nothing of this can be seen.

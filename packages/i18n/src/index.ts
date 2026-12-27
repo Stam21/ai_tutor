@@ -1,6 +1,7 @@
 // All UI strings (el-GR). Keys for classes/groups must match the codes the API validates.
 import { community } from './community';
 import { market } from './market';
+import { tutor } from './tutor';
 
 export const el = {
   appName: 'Πανελλαδικές Prep',
@@ -984,4 +985,5 @@ export const el = {
   },
   community,
   market,
+  tutor,
 } as const;

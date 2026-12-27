@@ -10,6 +10,7 @@ import * as identity from './identity/schema';
 import * as practice from './practice/schema';
 import * as games from './games/schema';
 import * as community from './community/schema';
+import * as tutor from './tutor/schema';
 import * as events from './events/schema';
 import * as marketplace from './marketplace/schema';
 import * as progress from './progress/schema';
@@ -55,7 +56,7 @@ describe('migrations', () => {
     );
     const cols = (
       (await db.execute(
-        sql`select table_schema as s, table_name as t, column_name as c from information_schema.columns where table_schema in ('identity','curriculum','content','practice','progress','marketplace','events','games','community')`,
+        sql`select table_schema as s, table_name as t, column_name as c from information_schema.columns where table_schema in ('identity','curriculum','content','practice','progress','marketplace','events','games','community','tutor')`,
       )) as unknown as { rows: unknown[] }
     ).rows as { s: string; t: string; c: string }[];
     const actual = new Set(cols.map((r) => `${r.s}.${r.t}.${r.c}`));
@@ -70,6 +71,7 @@ describe('migrations', () => {
       events,
       games,
       community,
+      tutor,
     ])
       for (const v of Object.values(mod)) {
         if (typeof v !== 'object' || v === null || !(Symbol.for('drizzle:IsDrizzleTable') in v))

@@ -483,6 +483,20 @@ function practice(method: string, path: string, body: Json): Reply {
   return fail(404);
 }
 
+// Fixed texts: the preview never talks to an AI.
+const SAMPLE = {
+  step: "Κείμενο για δοκιμή: εδώ γράφει η τεχνητή νοημοσύνη.\n\nΤο βήμα στηρίζεται στον κανόνα της αλυσίδας: $(f \\circ g)'(x) = f'(g(x)) \\cdot g'(x)$. Παραγωγίζεις πρώτα την έξω συνάρτηση και μετά πολλαπλασιάζεις με την παράγωγο της μέσα.",
+  mistake:
+    'Κείμενο για δοκιμή: εδώ γράφει η τεχνητή νοημοσύνη.\n\nΜάλλον χάθηκε ένα πρόσημο όταν άνοιξες την παρένθεση. Ξαναδές το $-(x - 2)$ και αντικατάστησε πάλι.',
+  feedback:
+    'Κείμενο για δοκιμή: εδώ γράφει η τεχνητή νοημοσύνη.\n\nΑναφέρεις σωστά την ιδιότητα, αλλά δεν εξηγείς γιατί ισχύει εδώ. Πρόσθεσε τον ορισμό που χρησιμοποιείς.',
+};
+function tutor(body: Json): Reply {
+  if (state.persona === 'limit') return fail(402, 'FREE_LIMIT');
+  const kind = body.kind as keyof typeof SAMPLE;
+  return [200, { id: 1, text: SAMPLE[kind], helpful: null, distress: false }];
+}
+
 function progress(path: string, q: URLSearchParams): Reply {
   const uid = state.user!.id;
   if (path === '/me') return [200, { xp: 340, level: 3, streak: 4, badges: ['first_exercise'] }];
@@ -881,6 +895,7 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   if (path === '/consent/confirm') return [200, { ok: true }];
   const isStaff = () => state.user?.role === 'author' || state.user?.role === 'admin';
   if (path === '/market-state') return [200, { on: true }];
+  if (path === '/tutor/state') return [200, { on: true }];
   if (path.startsWith('/market/'))
     return market(
       ...([state.market, state.user, state.exercises, state.solved] as const),
@@ -904,6 +919,27 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   if (path.startsWith('/community/'))
     return community(state.community, state.user, method, path.slice('/community'.length), q, body);
   if (path.startsWith('/practice/')) return practice(method, path.slice(9), body);
+  if (path === '/tutor/explain') return tutor(body);
+  if (path === '/tutor/rate') return [204];
+  if (path === '/cms/tutor' && isStaff())
+    return [
+      200,
+      {
+        ...{ texts: 214, tokensIn: 268_000, tokensOut: 91_000, yes: 58, no: 17 },
+        useless: [{ id: 1, no: 4, exerciseId: state.exercises[0].id, text: SAMPLE.step }],
+      },
+    ];
+  const twin = /^\/cms\/tutor\/variants\/(\d+)$/.exec(path);
+  if (twin && isStaff()) {
+    const x = state.exercises.find((e) => e.id === Number(twin[1]));
+    if (!x) return fail(404);
+    const { body: content, solution } = x.versions[0];
+    const { subject, difficulty, tags, license } = x;
+    return cms('POST', '/exercises', q, {
+      ...{ subject, difficulty, tags, license, objectiveIds: [], source: 'original' },
+      ...{ title: `${x.title} (παραλλαγή)`, slug: `v${Date.now()}`, body: content, solution },
+    });
+  }
   if (path.startsWith('/progress/')) return progress(path.slice(9), q);
   if (path.startsWith('/billing/')) return billing(method, path.slice(8), q, body);
   if (path.startsWith('/cms/escape-rooms') && isStaff())
