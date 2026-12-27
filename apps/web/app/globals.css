@@ -2477,6 +2477,11 @@ html {
 .page-head p {
   margin: 0;
 }
+@media (max-width: 400px) {
+  .page-head h1 {
+    font-size: 25px; /* the longest words of our titles fit next to the letter */
+  }
+}
 .page-head p {
   margin-top: var(--s2);
   max-width: 32rem;

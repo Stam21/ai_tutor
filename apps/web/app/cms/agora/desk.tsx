@@ -87,7 +87,7 @@ export function MarketDesk() {
                         M.kind[p.body.kind],
                         p.teacher,
                         M.euro(p.body.priceCents),
-                      ].join('. ')}
+                      ].join(', ')}
                     </p>
                     <p className="mk-text">{p.body.description}</p>
                     <ol className="mk-stack">
@@ -130,7 +130,7 @@ export function MarketDesk() {
                   <li key={t.id} className="card mk-stack">
                     <h3>{t.displayName}</h3>
                     <p>
-                      {t.legalName}. {M.teach.form.afm} {t.afm}.{' '}
+                      {t.legalName}, {M.teach.form.afm} {t.afm}.{' '}
                       {M.teach.form.employments[t.employment]}.
                     </p>
                     <p className="mk-text">{t.qualifications}</p>
@@ -292,7 +292,7 @@ function Sales({
                   day(s.paidAt),
                   `${M.euro(s.amountCents)}, ${T.platform(M.euro(s.feeCents))}`,
                   M.mine.status[s.status],
-                ].join('. ')}
+                ].join(', ')}
               </p>
             </div>
             {s.receiptMark ? (

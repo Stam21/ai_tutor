@@ -358,6 +358,9 @@ test('marketplace: a parent buys what the child asked for, and a teacher sends a
   await as(page, 'teacher', 'didasko/proion/neo?eidos=pack');
   await page.getByLabel(M.editor.title).fill('Πέντε θέματα με παράμετρο');
   await page.getByRole('button', { name: M.editor.submit }).click();
+  await expect(page.getByText(M.editor.needs.priceCents)).toBeVisible();
+  await page.getByLabel(M.editor.price).fill('9,50');
+  await page.getByRole('button', { name: M.editor.submit }).click();
   await expect(page.getByText(M.editor.needs.description)).toBeVisible();
   await page
     .getByLabel(M.editor.description)
