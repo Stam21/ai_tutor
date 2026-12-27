@@ -15,6 +15,7 @@ import * as marketplace from './marketplace/schema';
 import * as identity from './identity/schema';
 import * as games from './games/schema';
 import * as community from './community/schema';
+import * as tutor from './tutor/schema';
 import * as events from './events/schema';
 
 const schema = {
@@ -26,6 +27,7 @@ const schema = {
   ...marketplace,
   ...games,
   ...community,
+  ...tutor,
   ...events,
 };
 

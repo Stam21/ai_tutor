@@ -10,7 +10,11 @@ let base = '/'; // set with --base, e.g. /ai_tutor/ on GitHub Pages
 export default defineConfig({
   root: at('.'),
   publicDir: at('../public'),
-  define: { 'process.env.API_URL': '""', 'process.env.E2E_FIXTURES': 'undefined' },
+  define: {
+    'process.env.API_URL': '""',
+    'process.env.E2E_FIXTURES': 'undefined',
+    'process.env.CONTACT_EMAIL': '"help@example.com"',
+  },
   resolve: {
     alias: [
       { find: /^next\/(link|navigation|headers)$/, replacement: at('./next.tsx') },

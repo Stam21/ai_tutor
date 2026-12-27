@@ -49,7 +49,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: `API_URL=http://localhost:${API_PORT} npm run build && E2E_FIXTURES=1 API_URL=http://localhost:${API_PORT} npm run start -- -p ${WEB_PORT}`,
+      command: `export CONTACT_EMAIL=help@example.com && API_URL=http://localhost:${API_PORT} npm run build && E2E_FIXTURES=1 API_URL=http://localhost:${API_PORT} npm run start -- -p ${WEB_PORT}`,
       url: WEB,
       timeout: 300_000,
       reuseExistingServer: false,

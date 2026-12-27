@@ -103,6 +103,61 @@ test('free text reveals the model answer', async ({ page }) => {
   await expect(page.getByText('Αποδεικνύει τη μονοτονία με τον ορισμό')).toBeVisible();
 });
 
+test('the AI explains a wrong answer, a step and a written answer', async ({ page }, info) => {
+  const T = el.tutor;
+  await as(page, 'student', 'lysari/askisi/4');
+  await page.getByTestId('part-a').locator('input').first().fill('5');
+  await page.getByTestId('check-btn').click();
+  const mistake = page.getByTestId('explain-mistake');
+  await mistake.getByRole('button', { name: T.explain.mistake }).click();
+  await expect(mistake).toContainText(T.byAi);
+  await mistake.getByRole('button', { name: T.yes }).click();
+  await expect(mistake).toContainText(T.thanks);
+  await page.getByTestId('reveal-next-btn').click();
+  const step = page.getByTestId('explain-step');
+  await step.getByRole('button', { name: T.explain.step }).click();
+  await expect(step.locator('.katex').first()).toBeVisible();
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.screenshot({ path: info.outputPath(`tutor-${width}.png`), fullPage: true });
+  }
+  await page.goto('./lysari/askisi/2');
+  await page.getByTestId('part-a').locator('textarea').fill('Είναι πολυώνυμο');
+  await page.getByTestId('check-btn').click();
+  const feedback = page.getByTestId('explain-feedback');
+  await feedback.getByRole('button', { name: T.explain.feedback }).click();
+  await expect(feedback).toContainText(T.notGrade);
+});
+
+test('an author gets a draft with other numbers, and sees how useful the explanations are', async ({
+  page,
+}) => {
+  await as(page, 'author', 'cms/1');
+  await page.getByRole('button', { name: el.tutor.variant }).click();
+  await expect(page).not.toHaveURL(/cms\/1$/);
+  await expect(page.locator('input[name=title]')).toHaveValue(/παραλλαγή/);
+  await page.goto('./cms/poiotita');
+  await expect(page.getByTestId('tutor-report')).toContainText('77%');
+});
+
+test('an administrator reads the numbers, an author does not', async ({ page }) => {
+  const T = el.numbers;
+  await as(page, 'admin', 'cms/arithmoi');
+  await expect(page.locator('.nums-tiles').first()).toContainText('312');
+  await page.getByLabel(T.period).selectOption('30');
+  await expect(page.locator('.nums-tiles').first()).toContainText('104');
+  await page.getByText(T.months.table).click();
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(13);
+  await as(page, 'author', 'cms/arithmoi');
+  await expect(page.getByRole('alert')).toContainText(T.forbidden);
+});
+
+test('the home page suggests a battle in the weakest chapter', async ({ page }) => {
+  await as(page, 'student');
+  await page.getByTestId('also').getByRole('link').first().click();
+  await expect(page).toHaveURL(/monomaxies\?mathima=math&kefalaio=\d+/);
+});
+
 test('a formula in another form than the key is right', async ({ page }) => {
   await as(page, 'student', 'lysari/askisi/1');
   const field = page.getByTestId('part-a').locator('math-field');

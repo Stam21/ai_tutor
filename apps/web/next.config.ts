@@ -23,6 +23,7 @@ const config: NextConfig = {
   // Same-origin proxy to the API, so auth cookies need no CORS setup.
   async rewrites() {
     return [
+      { source: '/.well-known/security.txt', destination: '/security.txt' },
       {
         source: '/api/:path*',
         destination: `${process.env.API_URL ?? 'http://localhost:4000'}/api/:path*`,

@@ -391,6 +391,10 @@ function auth(path: string, body: Json): Reply {
     };
     return [200, { token: 't', user: state.user }];
   }
+  if (path === '/reset-password' && body.token === 'expired')
+    return [400, { code: 'INVALID_TOKEN' }];
+  if (['/request-password-reset', '/reset-password', '/send-verification-email'].includes(path))
+    return [200, { status: true }];
   if (path === '/sign-in/social') {
     setPersona('profile');
     return [200, { redirect: true, url: `${import.meta.env.BASE_URL}sinexeia-profilou` }];
@@ -481,6 +485,73 @@ function practice(method: string, path: string, body: Json): Reply {
     }
   }
   return fail(404);
+}
+
+// Fixed texts: the preview never talks to an AI.
+const SAMPLE = {
+  step: "Κείμενο για δοκιμή: εδώ γράφει η τεχνητή νοημοσύνη.\n\nΤο βήμα στηρίζεται στον κανόνα της αλυσίδας: $(f \\circ g)'(x) = f'(g(x)) \\cdot g'(x)$. Παραγωγίζεις πρώτα την έξω συνάρτηση και μετά πολλαπλασιάζεις με την παράγωγο της μέσα.",
+  mistake:
+    'Κείμενο για δοκιμή: εδώ γράφει η τεχνητή νοημοσύνη.\n\nΜάλλον χάθηκε ένα πρόσημο όταν άνοιξες την παρένθεση. Ξαναδές το $-(x - 2)$ και αντικατάστησε πάλι.',
+  feedback:
+    'Κείμενο για δοκιμή: εδώ γράφει η τεχνητή νοημοσύνη.\n\nΑναφέρεις σωστά την ιδιότητα, αλλά δεν εξηγείς γιατί ισχύει εδώ. Πρόσθεσε τον ορισμό που χρησιμοποιείς.',
+};
+function tutor(body: Json): Reply {
+  if (state.persona === 'limit') return fail(402, 'FREE_LIMIT');
+  const kind = body.kind as keyof typeof SAMPLE;
+  return [200, { id: 1, text: SAMPLE[kind], helpful: null, distress: false }];
+}
+
+function suggestions(): Reply {
+  if (state.persona !== 'student') return [200, {}];
+  const math = fixtures.trees.find((t) => t.slug === 'math')!;
+  const { id, title } = math.books[0].chapters[1];
+  return [
+    200,
+    {
+      battle: { slug: 'math', subject: math.name, chapter: { id, title } },
+      room: { id: 'analysi', title: ESCAPE_DRAFTS[0].draft.title },
+    },
+  ];
+}
+
+function numbers(q: URLSearchParams): Reply {
+  const days = Number(q.get('days') ?? 90);
+  const of = (x: number) => Math.round((x * days) / 90);
+  const month = (ago: number) => {
+    const d = new Date();
+    return new Date(Date.UTC(d.getFullYear(), d.getMonth() - ago, 15)).toISOString().slice(0, 7);
+  };
+  const students = [0, 0, 38, 61, 97, 142, 171, 120, 64, 188, 263, 311];
+  return [
+    200,
+    {
+      days,
+      funnel: {
+        ...{ joined: of(420), ready: of(388), tried: of(301), returned: of(196), regular: of(88) },
+        ...{ paid: of(19), of1: of(415), kept1: of(203), of7: of(377), kept7: of(141) },
+        ...{ of30: of(268), kept30: of(71) },
+      },
+      features: [
+        { feature: 'practice', students: of(290) },
+        { feature: 'battles', students: of(167) },
+        { feature: 'escape', students: of(74) },
+        { feature: 'community', students: of(52) },
+        { feature: 'explanations', students: of(41) },
+        { feature: 'market', students: of(12) },
+      ],
+      ...{ active: of(312), subscribers: 34 },
+      money: { sales: of(12), cents: of(13_800), feeCents: of(2760), refunds: 1 },
+      months: students.map((n, i) => ({
+        ...{ month: month(11 - i), students: n, exercises: n * 23 },
+        cents: i < 8 ? 0 : (i - 7) * 2300,
+      })),
+      test: {
+        withIt: { students: 158, mean: 27.4 },
+        without: { students: 154, mean: 24.1 },
+        sure: false,
+      },
+    },
+  ];
 }
 
 function progress(path: string, q: URLSearchParams): Reply {
@@ -878,9 +949,11 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   const open = content(path, q);
   if (open) return open;
   if (path.startsWith('/games/')) return games(path.slice(6), q);
+  if (path === '/health') return [200, { status: 'ok' }];
   if (path === '/consent/confirm') return [200, { ok: true }];
   const isStaff = () => state.user?.role === 'author' || state.user?.role === 'admin';
   if (path === '/market-state') return [200, { on: true }];
+  if (path === '/tutor/state') return [200, { on: true }];
   if (path.startsWith('/market/'))
     return market(
       ...([state.market, state.user, state.exercises, state.solved] as const),
@@ -904,6 +977,35 @@ export function handle(method: string, path: string, q: URLSearchParams, body: J
   if (path.startsWith('/community/'))
     return community(state.community, state.user, method, path.slice('/community'.length), q, body);
   if (path.startsWith('/practice/')) return practice(method, path.slice(9), body);
+  if (path === '/tutor/explain') return tutor(body);
+  if (path === '/tutor/rate') return [204];
+  if (path === '/cms/tutor' && isStaff())
+    return [
+      200,
+      {
+        ...{ texts: 214, tokensIn: 268_000, tokensOut: 91_000, yes: 58, no: 17 },
+        useless: [{ id: 1, no: 4, exerciseId: state.exercises[0].id, text: SAMPLE.step }],
+      },
+    ];
+  const twin = /^\/cms\/tutor\/variants\/(\d+)$/.exec(path);
+  if (twin && isStaff()) {
+    const x = state.exercises.find((e) => e.id === Number(twin[1]));
+    if (!x) return fail(404);
+    const { body: content, solution } = x.versions[0];
+    const { subject, difficulty, tags, license } = x;
+    return cms('POST', '/exercises', q, {
+      ...{ subject, difficulty, tags, license, objectiveIds: [], source: 'original' },
+      ...{ title: `${x.title} (παραλλαγή)`, slug: `v${Date.now()}`, body: content, solution },
+    });
+  }
+  if (path === '/progress/invite')
+    return state.user.role !== 'student'
+      ? fail(403)
+      : method === 'POST'
+        ? [201, { ok: true }]
+        : [200, { code: 'a1b2c3d4e5f6', friends: 3, rewarded: 2, xp: 50, days: 3, max: 10 }];
+  if (path === '/progress/suggestions') return suggestions();
+  if (path === '/cms/numbers') return state.user.role === 'admin' ? numbers(q) : fail(403);
   if (path.startsWith('/progress/')) return progress(path.slice(9), q);
   if (path.startsWith('/billing/')) return billing(method, path.slice(8), q, body);
   if (path.startsWith('/cms/escape-rooms') && isStaff())

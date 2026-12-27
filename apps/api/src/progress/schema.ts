@@ -80,3 +80,22 @@ export const userBadge = progress.table(
   },
   (t) => [primaryKey({ columns: [t.userId, t.badge] })],
 );
+
+/** The code in a student's invitation link. */
+export const invite = progress.table('invite', {
+  userId: text('user_id').primaryKey(),
+  code: text('code').notNull().unique(),
+});
+
+/** Who came through whose link. Both get XP once the friend has practised on enough days (invite.ts). */
+export const referral = progress.table(
+  'referral',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull().unique(),
+    inviterId: text('inviter_id').notNull(),
+    rewardedAt: timestamp('rewarded_at'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('referral_inviter_idx').on(t.inviterId)],
+);

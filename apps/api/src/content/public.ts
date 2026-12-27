@@ -18,6 +18,7 @@ import {
   isBattleBody,
   type AnswerSpec,
   type Block,
+  type ExerciseBody,
   type Solution,
 } from '@ai-tutor/content-schema';
 import type { Db } from '../db';
@@ -234,6 +235,19 @@ export async function getSolution(db: Db, versionId: number) {
   return row ? (row.s as Solution) : null;
 }
 
+/** Server-side only, answers included: an exact version for the AI explanations. */
+export async function versionForTutor(db: Db, versionId: number) {
+  const [r] = await db
+    .select({
+      ...{ title: exercise.title, ownerId: exercise.ownerId },
+      ...{ body: exerciseVersion.body, solution: exerciseVersion.solution },
+    })
+    .from(exerciseVersion)
+    .innerJoin(exercise, eq(exercise.id, exerciseVersion.exerciseId))
+    .where(eq(exerciseVersion.id, versionId));
+  return r ? { ...r, body: r.body as ExerciseBody, solution: r.solution as Solution } : null;
+}
+
 /** Server-side only: answer specs of an exact version (reveal endpoint only). */
 export async function getVersionSpec(db: Db, versionId: number) {
   const [row] = await db
@@ -261,6 +275,18 @@ export async function objectiveIdsForVersion(db: Db, versionId: number) {
     .innerJoin(exerciseObjective, eq(exerciseObjective.exerciseId, exerciseVersion.exerciseId))
     .where(eq(exerciseVersion.id, versionId));
   return rows.map((r) => r.id);
+}
+
+/** Objective ids of each exercise. */
+export async function objectiveIdsByExercise(db: Db, ids: number[]) {
+  const out = new Map<number, number[]>();
+  if (!ids.length) return out;
+  const rows = await db
+    .select()
+    .from(exerciseObjective)
+    .where(inArray(exerciseObjective.exerciseId, ids));
+  for (const r of rows) out.set(r.exerciseId, [...(out.get(r.exerciseId) ?? []), r.objectiveId]);
+  return out;
 }
 
 /** Exercise id that owns this version (practice events). */

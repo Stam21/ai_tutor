@@ -47,6 +47,29 @@ export async function escapeRooms(db: Db): Promise<EscapeRoomInfo[]> {
   }));
 }
 
+/** For suggestions: the rooms, with the sections of the school book their puzzles are about. */
+export async function escapeRoomSections(db: Db) {
+  const rows = await db
+    .select({ id: escapeRoom.id, live: escapeRoom.live })
+    .from(escapeRoom)
+    .where(playable)
+    .orderBy(escapeRoom.id);
+  return rows.map(({ id, live }) => ({
+    ...{ id, title: live!.title },
+    sections: live!.puzzles.flatMap((p) => p.section ?? []),
+  }));
+}
+
+/** Rooms this player has already escaped from. */
+export async function wonRooms(db: Db, userId: string) {
+  const rows = await db
+    .selectDistinct({ id: escapeRun.roomId })
+    .from(escapePlayer)
+    .innerJoin(escapeRun, eq(escapeRun.id, escapePlayer.runId))
+    .where(and(eq(escapePlayer.userId, userId), eq(escapeRun.won, true)));
+  return new Set(rows.map((r) => r.id));
+}
+
 export async function myEscapes(db: Db, userId: string) {
   const rows = await db
     .select({ run: escapeRun, live: escapeRoom.live, solved: escapePlayer.solved })

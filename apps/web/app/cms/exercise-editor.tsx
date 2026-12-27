@@ -14,6 +14,7 @@ import {
   type Item,
 } from './block-editor';
 import { authClient } from '@/lib/auth-client';
+import { VariantButton } from './variant';
 import { ReviewPanel } from './review-panel';
 import { Badge, isStaff, type Subject } from './shared';
 
@@ -535,6 +536,7 @@ export function ExerciseEditor({ id: initialId }: { id?: number }) {
                   >
                     {el.cms.archive}
                   </button>
+                  {isStaff(user?.role) && <VariantButton id={id} />}
                   {dirty && <span className="hint">{el.cms.saveFirst}</span>}
                 </>
               )

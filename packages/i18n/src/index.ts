@@ -1,6 +1,9 @@
 // All UI strings (el-GR). Keys for classes/groups must match the codes the API validates.
 import { community } from './community';
+import { help } from './help';
 import { market } from './market';
+import { numbers } from './numbers';
+import { tutor } from './tutor';
 
 export const el = {
   appName: 'Πανελλαδικές Prep',
@@ -52,6 +55,11 @@ export const el = {
     battles: '7 ερωτήσεις με χρόνο, ένας εναντίον ενός.',
     escape: 'Λύστε μαζί πέντε προβλήματα και ανοίξτε την πόρτα.',
     continue: 'Συνέχισε στο Λυσάρι',
+    alsoTitle: 'Ταιριάζει με όσα διαβάζεις',
+    alsoBattle: (subject: string, chapter?: string) =>
+      `Μονομαχία: ${chapter ? `${subject}, ${chapter}` : subject}`,
+    alsoRoom: (title: string) => `Απόδραση: ${title}`,
+    alsoProduct: (title: string) => `Από την Αγορά: ${title}`,
   },
   landing: {
     title: 'Προς το 20, μία άσκηση τη φορά',
@@ -129,6 +137,42 @@ export const el = {
     wrongLogin: 'Λάθος email ή κωδικός.',
     emailTaken: 'Υπάρχει ήδη λογαριασμός με αυτό το email. Δοκίμασε να συνδεθείς.',
     tooMany: 'Πολλές προσπάθειες μαζί. Περίμενε ένα λεπτό και δοκίμασε ξανά.',
+  },
+  newPassword: {
+    forgot: 'Ξέχασες τον κωδικό σου;',
+    title: 'Νέος κωδικός',
+    ask: 'Γράψε το email του λογαριασμού σου. Θα σου στείλουμε σύνδεσμο για να διαλέξεις νέο κωδικό.',
+    send: 'Στείλε μου σύνδεσμο',
+    sent: 'Αν υπάρχει λογαριασμός με αυτό το email, ο σύνδεσμος έρχεται σε λίγο. Ισχύει για μία ώρα. Κοίτα και στα ανεπιθύμητα.',
+    choose: 'Διάλεξε νέο κωδικό. Θα αποσυνδεθείς από όλες τις συσκευές.',
+    save: 'Αποθήκευση κωδικού',
+    saved: 'Ο κωδικός σου άλλαξε. Συνδέσου με τον νέο.',
+    expired: 'Ο σύνδεσμος έληξε ή έχει χρησιμοποιηθεί. Ζήτησε καινούριο.',
+  },
+  invite: {
+    title: 'Κάλεσε έναν φίλο',
+    text: (xp: number, days: number) =>
+      `Στείλε τον σύνδεσμό σου. Μόλις ο φίλος σου λύσει ασκήσεις σε ${days} διαφορετικές μέρες, παίρνετε και οι δύο ${xp} XP.`,
+    limit: (max: number) => `XP παίρνεις για τους πρώτους ${max} φίλους.`,
+    link: 'Ο σύνδεσμός σου',
+    message: 'Κάνω εξάσκηση για τις Πανελλαδικές εδώ. Έλα κι εσύ:',
+    friends: 'Φίλοι που γράφτηκαν',
+    rewarded: 'Έλυσαν ασκήσεις αρκετές μέρες',
+    privacy: 'Δεν βλέπεις ποιοι γράφτηκαν, μόνο πόσοι.',
+    onlyStudents: 'Οι προσκλήσεις είναι για μαθητές.',
+    welcome:
+      'Σε κάλεσε ένας φίλος. Λύσε ασκήσεις σε 3 διαφορετικές μέρες και παίρνετε και οι δύο XP.',
+  },
+  confirmEmail: {
+    title: 'Επιβεβαίωση email',
+    done: 'Το email σου επιβεβαιώθηκε. Τώρα μπορούμε να σου στέλνουμε όσες ειδοποιήσεις διαλέξεις.',
+    expired: 'Ο σύνδεσμος έληξε. Ζήτησε καινούριο από τον λογαριασμό σου.',
+    toAccount: 'Στον λογαριασμό μου',
+    goOn: 'Συνέχισε',
+    notYet: (email: string) =>
+      `Δεν έχεις επιβεβαιώσει ακόμη το ${email}. Χωρίς επιβεβαίωση δεν σου στέλνουμε ειδοποιήσεις.`,
+    again: 'Στείλε ξανά τον σύνδεσμο',
+    sent: 'Στάλθηκε. Κοίτα και στα ανεπιθύμητα.',
   },
   schoolTypes: { GEL: 'ΓΕΛ', EPAL: 'ΕΠΑΛ' },
   classes: { A: "Α' Λυκείου", B: "Β' Λυκείου", C: "Γ' Λυκείου" },
@@ -984,4 +1028,7 @@ export const el = {
   },
   community,
   market,
+  help,
+  numbers,
+  tutor,
 } as const;

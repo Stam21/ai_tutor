@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { authClient } from '@/lib/auth-client';
+import { authError } from '@/lib/auth-error';
 import { DeleteAccountDialog } from './delete-dialog';
 import { PageHead } from '../letters';
 
@@ -14,6 +15,37 @@ const canRequestParent = (b: unknown) => {
   limit.setFullYear(limit.getFullYear() - 15);
   return new Date(b as string) <= limit;
 };
+
+function ConfirmEmail({ email }: { email: string }) {
+  const T = el.confirmEmail;
+  const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
+  const [error, setError] = useState('');
+  async function again() {
+    setState('busy');
+    setError('');
+    const { error } = await authClient.sendVerificationEmail({ email });
+    if (error) setError(authError(error));
+    setState(error ? 'idle' : 'sent');
+  }
+  return (
+    <div className="card account-card" data-testid="confirm-email">
+      <h2>{T.title}</h2>
+      <p>{T.notYet(email)}</p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {state === 'sent' ? (
+        <p role="status">{T.sent}</p>
+      ) : (
+        <button type="button" className="btn" disabled={state === 'busy'} onClick={again}>
+          {T.again}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function Account() {
   const router = useRouter();
@@ -30,6 +62,7 @@ export default function Account() {
   return (
     <>
       <PageHead title={a.title} tone="sky" letter="phi" />
+      {!data.user.emailVerified && <ConfirmEmail email={data.user.email} />}
       <div className="card account-card">
         <h2>{a.deleteHeading}</h2>
         <p className="hint">{a.deleteIntro}</p>

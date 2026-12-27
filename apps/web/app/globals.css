@@ -3006,3 +3006,118 @@ html {
   min-height: 0;
   accent-color: var(--accent);
 }
+/* AI explanations */
+.tutor {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.tutor-ask {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.tutor-text {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+.tutor-text h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  font-size: 16px;
+}
+.tutor-text p {
+  margin: 0;
+}
+.tutor-vote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.tutor-vote [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* helplines */
+.help {
+  display: grid;
+  gap: var(--s2);
+  background: var(--heat-3);
+  border-color: var(--mint-deep);
+}
+.help a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: var(--s2);
+  font: 800 20px var(--display);
+  color: var(--fg);
+}
+/* suggestions on the home page */
+.also {
+  margin-top: var(--s4);
+  border-radius: 28px;
+  padding: var(--s5);
+}
+.also h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted);
+}
+.also ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.also a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+/* help page */
+.faq {
+  display: grid;
+  gap: var(--s4);
+
+  > section {
+    display: grid;
+    gap: var(--s3);
+  }
+  h2,
+  p {
+    margin: 0;
+  }
+  details {
+    padding: 0;
+  }
+  summary {
+    min-height: 48px;
+    padding: var(--s3) var(--s4);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  details p {
+    max-width: 44rem;
+    padding: 0 var(--s4) var(--s4);
+  }
+}
+.invite {
+  display: grid;
+  gap: var(--s4);
+
+  p {
+    margin: 0;
+  }
+  input {
+    width: 100%;
+  }
+}

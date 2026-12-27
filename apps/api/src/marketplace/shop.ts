@@ -1,4 +1,4 @@
-import { and, avg, count, desc, eq, gt, inArray, isNotNull, or } from 'drizzle-orm';
+import { and, avg, count, desc, eq, gt, inArray, isNotNull, ne, notInArray, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { checkText } from '@ai-tutor/content-schema/text-filter';
 import type { Result } from '../content/exercises';
@@ -11,7 +11,7 @@ import { ageOn } from '../identity/profile';
 import { solved } from '../practice/library';
 import { itemQuality } from '../practice/quality';
 import { normalizeGreek } from '../text/greek';
-import { freeIds, onSale } from './access';
+import { marketplaceOn, freeIds, onSale } from './access';
 import { allSales, feePercent, refreshPayouts, salesOf } from './sales';
 import {
   product,
@@ -308,6 +308,27 @@ export async function shop(db: Db, q: z.infer<typeof shopQuery>): Promise<Card[]
   if (q.sort === 'rating')
     found.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews);
   return found;
+}
+
+/** For suggestions: products of a subject on sale that the student neither has nor sells, with their exercises. */
+export async function packsFor(db: Db, userId: string, subject: string) {
+  if (!marketplaceOn()) return [];
+  const has = db
+    .select({ id: purchase.productId })
+    .from(purchase)
+    .where(and(eq(purchase.studentId, userId), inArray(purchase.status, ['paid', 'disputed'])));
+  const rows = await db
+    .select({ id: product.id, live: product.live })
+    .from(product)
+    .innerJoin(teacher, eq(teacher.id, product.teacherId))
+    .where(and(onSale, ne(teacher.userId, userId), notInArray(product.id, has)))
+    .orderBy(desc(product.id));
+  return rows
+    .filter((r) => r.live!.subject === subject)
+    .map(({ id, live }) => ({
+      ...{ id, title: live!.title },
+      exercises: live!.sections.flatMap((s) => s.exercises),
+    }));
 }
 
 const cardOf = (

@@ -3,6 +3,7 @@ import type { Db } from '../db';
 import { ack, eventSchema, readBatch } from '../events/events';
 import { streakOf } from './dashboard';
 import { athensDay } from '../marketplace/entitlements';
+import { rewardInvite } from './invite';
 import { dailyActivity, userBadge, xpLedger } from './schema';
 
 const CONSUMER = 'xp';
@@ -61,6 +62,7 @@ export async function runXpBatch(db: Db, n = 100) {
             attempts: sql`${dailyActivity.attempts} + 1`,
           },
         });
+      await rewardInvite(tx, p.user_id, ev.createdAt);
       const badges = ['first_exercise'];
       if ((await userStreak(tx, p.user_id, ev.createdAt)) >= 7) badges.push('streak_7');
       const c = (

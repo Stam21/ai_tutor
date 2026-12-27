@@ -1,10 +1,13 @@
 import {
   BadRequestException,
+  Body,
   Controller,
+  ForbiddenException,
   Get,
   Headers as HeadersParam,
   Inject,
   NotFoundException,
+  Post,
   Query,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -14,6 +17,7 @@ import type { Db } from '../db';
 import type { Auth } from '../identity/auth';
 import { AUTH } from '../identity/auth.token';
 import { dashboard, dashboardQuery } from './dashboard';
+import { claimInput, claimInvite, myInvite } from './invite';
 import { weeklyLeaderboard } from './leaderboard';
 import { planQuery, studyPlan } from './plan';
 import { progressSummary } from './xp-worker';
@@ -30,6 +34,26 @@ export class ProgressController {
     const session = await this.auth.api.getSession({ headers: new Headers(headers) });
     if (!session) throw new UnauthorizedException();
     return progressSummary(this.db, session.user.id);
+  }
+
+  private async student(headers: Record<string, string>) {
+    const session = await this.auth.api.getSession({ headers: new Headers(headers) });
+    if (!session) throw new UnauthorizedException();
+    if (session.user.role !== 'student') throw new ForbiddenException();
+    return session.user;
+  }
+
+  @Get('invite')
+  async invite(@HeadersParam() headers: Record<string, string>) {
+    return myInvite(this.db, (await this.student(headers)).id);
+  }
+
+  @Post('invite')
+  async claim(@Body() raw: unknown, @HeadersParam() headers: Record<string, string>) {
+    const user = await this.student(headers);
+    const p = claimInput.safeParse(raw);
+    if (!p.success) throw new BadRequestException('code');
+    return { ok: await claimInvite(this.db, user, p.data.code) };
   }
 
   @Get('dashboard')

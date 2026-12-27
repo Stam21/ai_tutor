@@ -456,20 +456,6 @@
   display: grid;
   gap: var(--s2);
 }
-.help {
-  display: grid;
-  gap: var(--s2);
-  background: var(--heat-3);
-  border-color: var(--mint-deep);
-}
-.help a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-right: var(--s2);
-  font: 800 20px var(--display);
-  color: var(--fg);
-}
 
 @media (min-width: 768px) {
   .com-filters {

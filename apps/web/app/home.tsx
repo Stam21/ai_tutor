@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { el } from '@ai-tutor/i18n';
 import { useMe } from '@/lib/community';
 import { useMarketOn } from '@/lib/market';
@@ -66,6 +67,54 @@ export function Home({ name, next }: { name: string; next: Next | null }) {
           </Link>
         ))}
       </div>
+      <Also />
+      <p>
+        <Link href="/prosklisi">{el.invite.title}</Link>
+      </p>
     </>
+  );
+}
+
+type Suggestions = {
+  battle?: { slug: string; subject: string; chapter: { id: number; title: string } | null };
+  room?: { id: string; title: string };
+  product?: { id: number; title: string };
+};
+
+/** A battle, a room and a pack on what the student finds hard. Nothing for a new student. */
+function Also() {
+  const [s, setS] = useState<Suggestions>({});
+  useEffect(() => {
+    fetch('/api/progress/suggestions')
+      .then(async (r) => r.ok && setS(await r.json()))
+      .catch(() => {}); // the page is complete without them
+  }, []);
+  const { battle, room, product } = s;
+  if (!battle && !room && !product) return null;
+  return (
+    <section className="card also" aria-labelledby="also-h" data-testid="also">
+      <h2 id="also-h">{el.home.alsoTitle}</h2>
+      <ul>
+        {battle && (
+          <li>
+            <Link
+              href={`/monomaxies?mathima=${battle.slug}${battle.chapter ? `&kefalaio=${battle.chapter.id}` : ''}`}
+            >
+              {el.home.alsoBattle(battle.subject, battle.chapter?.title)}
+            </Link>
+          </li>
+        )}
+        {room && (
+          <li>
+            <Link href="/apodrasi">{el.home.alsoRoom(room.title)}</Link>
+          </li>
+        )}
+        {product && (
+          <li>
+            <Link href={`/agora/${product.id}`}>{el.home.alsoProduct(product.title)}</Link>
+          </li>
+        )}
+      </ul>
+    </section>
   );
 }

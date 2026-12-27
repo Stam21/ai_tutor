@@ -80,6 +80,13 @@ describe('sign-in limits in production', () => {
     expect(tries[10]).toBe(429);
   }, 60_000);
 
+  it('sends at most five reset links an hour to one address', async () => {
+    const tries = [];
+    for (let i = 0; i < 6; i++)
+      tries.push(await post('request-password-reset', 'v@example.com', `6.6.6.${i}`));
+    expect(tries).toEqual([200, 200, 200, 200, 200, 429]);
+  }, 60_000);
+
   it('does not store the address with the session', async () => {
     expect(
       await post('sign-up/email', 'p@example.com', '3.3.3.3', {

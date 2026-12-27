@@ -5,7 +5,7 @@ import { seedCurriculum } from '../curriculum/seed';
 import { createAuth, type Auth } from './auth';
 import { confirmConsent } from './consent';
 import { ageOn, completeProfile, validateProfile } from './profile';
-import { user } from './schema';
+import { session, user } from './schema';
 
 const yearsAgo = (y: number, extraDays = 0) => {
   const d = new Date();
@@ -59,12 +59,17 @@ describe('validateProfile', () => {
 describe('sign-up and parent consent (embedded Postgres)', () => {
   let db: Db;
   let auth: Auth;
-  const sent: string[] = [];
+  const sent: string[] = []; // consent requests
+  const links = { confirm: '', reset: '' }; // the last of each
 
   beforeAll(async () => {
     db = await createDb({ url: '', pgliteDir: 'memory://' });
     await seedCurriculum(db);
-    auth = createAuth(db, async (_to, _subject, text) => void sent.push(text));
+    auth = createAuth(db, async (_to, _subject, text) => {
+      if (text.includes('/verify-email?')) links.confirm = text;
+      else if (text.includes('/neos-kodikos?')) links.reset = text;
+      else sent.push(text);
+    });
   });
 
   const signUp = (email: string, birthDate: string, extra: Record<string, unknown> = {}) =>
@@ -85,6 +90,36 @@ describe('sign-up and parent consent (embedded Postgres)', () => {
     const [row] = await db.select().from(user).where(eq(user.id, res.user.id));
     expect(row.consentStatus).toBe('not_required');
     expect(sent).toHaveLength(0);
+  });
+
+  it('confirms the address with the emailed link', async () => {
+    const res = await signUp('confirm@example.com', yearsAgo(16));
+    const row = async () => (await db.select().from(user).where(eq(user.id, res.user.id)))[0];
+    expect((await row()).emailVerified).toBe(false);
+    const open = await auth.handler(new Request(/http\S+/.exec(links.confirm)![0]));
+    expect([open.status, open.headers.get('location')]).toEqual([302, '/epivevaiosi-email']);
+    expect((await row()).emailVerified).toBe(true);
+  });
+
+  it('a forgotten password: one link, used once, ends every session', async () => {
+    const email = 'forgot@example.com';
+    const { user: u } = await signUp(email, yearsAgo(16));
+    const sessions = () => db.select().from(session).where(eq(session.userId, u.id));
+    expect(await sessions()).toHaveLength(1);
+    const ask = (e: string) => auth.api.requestPasswordReset({ body: { email: e } });
+    const known = await ask(email);
+    const token = /token=(\S+)/.exec(links.reset)![1];
+    links.reset = '';
+    expect(await ask('nobody@example.com')).toEqual(known);
+    expect(links.reset).toBe('');
+    const reset = (newPassword: string) => auth.api.resetPassword({ body: { newPassword, token } });
+    await expect(reset('short')).rejects.toThrow();
+    await reset('neos-kodikos-1');
+    expect(await sessions()).toHaveLength(0);
+    await expect(reset('neos-kodikos-2')).rejects.toThrow();
+    const signIn = (password: string) => auth.api.signInEmail({ body: { email, password } });
+    await expect(signIn('kodikos123')).rejects.toThrow();
+    expect((await signIn('neos-kodikos-1')).user.id).toBe(u.id);
   });
 
   it('client cannot set role or consentStatus itself', async () => {
