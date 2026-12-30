@@ -43,7 +43,12 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.goto('/lysari/math');
         await dismissCookies(page);
         await expect(page.locator('main h1').first()).toBeVisible();
-        await page.evaluate(() => (document.activeElement as HTMLElement)?.blur()); // start from the page top
+        // Start from the page top. After the cookie notice (last in the page) is gone, Tab would leave the page first.
+        await page.evaluate(() => {
+          document.body.tabIndex = -1;
+          document.body.focus();
+          document.body.removeAttribute('tabindex');
+        });
         await page.evaluate((h) => {
           (window as any).__href = h;
         }, `/lysari/askisi/${id}`);
